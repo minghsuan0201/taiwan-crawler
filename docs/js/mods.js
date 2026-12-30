@@ -33,6 +33,7 @@ export const MODS = [
   ['track', 'gear', '脫困板', 1, '兩片橘色的，掛在車側'],
   ['can', 'gear', '備用油桶', 1, '掛在車側，貨卡放車斗'],
   ['ant', 'gear', '無線電天線', 1, '引擎蓋旁一根長的'],
+  ['trail', 'gear', '拖車', [['none', '不拖'], ['cargo', '貨斗拖車', '載裝備，比較輕'], ['camp', '露營拖車', '又高又重，過彎要慢']], '輪胎跟車子同款，過石頭會跟著扭。倒車時方向盤要反著打。'],
   ['flap', 'gear', '擋泥板', 1, '輪子後面掛一片'],
   ['tool', 'gear', '圓鍬', 1, '綁在車側'],
   ['cover', 'fun', '備胎蓋', [['none', '不蓋'], ['black', '素黑'], ['compass', '指北針'], ['paw', '貓掌'], ['boba', '珍珠奶茶'], ['smile', '笑臉'], ['tw', '台灣'], ['bear', '黑熊'], ['slip', '藍白拖']], '車尾有掛備胎的車才看得到。'],
@@ -48,10 +49,10 @@ export const MODS = [
   ['plate', 'fun', '車牌文字', 'txt', '最多 8 個字', 8],
 ];
 const fun0 = { rimc: 0, fin: 'gloss', decal: 'none', dcol: WH, roofc: -1, hoodc: -1, acc: 0, tint: 0, glow: 0, cover: 'none', driver: 0, duck: 0, flag: 0, flap: 0, tool: 0, ditch: 0, awn: 0, ladder: 0, track: 0, can: 0, ant: 0, pass: 0, hang: 'none', nose: 0, stick: 'none', honk: 'stock', num: '', plate: '', letter: 0 };
-export const STOCK = { tyre: 'stock', size: 0, lift: 0, damp: 'stock', wide: 0, lock: 0, bump: 0, snork: 0, slide: 0, ballast: 0, rim: 'stock', bead: 0, top: 'none', lamp: 'none', ...fun0 };
+export const STOCK = { tyre: 'stock', size: 0, lift: 0, damp: 'stock', wide: 0, lock: 0, bump: 0, snork: 0, slide: 0, ballast: 0, rim: 'stock', bead: 0, top: 'none', lamp: 'none', trail: 'none', ...fun0 };
 export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock: 1, bump: 1, snork: 1, slide: 1, bead: 0x2c2e30, acc: RED, top: 'gear', lamp: 'bar' };
 /** 競技車可以換的項目 */
-export const BUGGY = new Set(['rim', 'rimc', 'bead', 'letter', 'fin', 'decal', 'dcol', 'acc', 'glow', 'driver', 'flag', 'honk', 'plate', 'tyre', 'ballast', 'damp']);
+export const BUGGY = new Set(['rim', 'rimc', 'bead', 'letter', 'fin', 'decal', 'dcol', 'acc', 'glow', 'driver', 'flag', 'honk', 'plate', 'tyre', 'ballast', 'damp', 'trail']);
 /** 這台車用不到的項目：沒掛備胎、原廠就有雙鎖 */
 const BED = new Set(['hilux', 'raptor', 'gladiator', 'g6x6']), NOSP = new Set(['lc250', 'lc80', 'hilux', 'raptor', 'gladiator', 'g6x6', 'xj', 'h1', 'delica']);
 export const fits = (c, k) => c.id === 'crawler' ? BUGGY.has(k) : !(k === 'cover' && NOSP.has(c.id)) && !(k === 'ladder' && BED.has(c.id)) && !(k === 'lock' && c.lock[0] && c.lock[1]);
@@ -62,9 +63,9 @@ export const picks = (c, k, L) => c.id === 'crawler' && k === 'decal' ? L.filter
 export const norm = m => m === true ? { ...FULL } : !m ? { ...STOCK } : fix({ ...STOCK, ...m });
 const PHY = ['tyre', 'size', 'lift', 'damp', 'wide', 'lock', 'bump', 'snork', 'slide', 'ballast'];
 /** 成績分開記：只看影響性能的項目 */
-export const modKey = m => { const s = JSON.stringify(PHY.map(k => m[k])); if (s === JSON.stringify(PHY.map(k => FULL[k]))) return 'k'; if (s === JSON.stringify(PHY.map(k => STOCK[k]))) return ''; let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt()) >>> 0; return 'm' + h.toString(36); };
+export const modKey = m => { const s = JSON.stringify(PHY.map(k => m[k]).concat(m.trail && m.trail !== 'none' ? [m.trail] : [])); if (s === JSON.stringify(PHY.map(k => FULL[k]))) return 'k'; if (s === JSON.stringify(PHY.map(k => STOCK[k]))) return ''; let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt()) >>> 0; return 'm' + h.toString(36); };
 /** 隨機外觀：性能不動；外觀類多半維持原廠，配出來才像路上會看到的車 */
-export function shuffle(m) { const o = { ...m }; for (const [k, t, , L] of MODS) { if (PHY.includes(k) || L === 'txt') continue; o[k] = L === 1 ? +(Math.random() < .3) : Math.random() < (t === 'look' ? .55 : .3) ? L[0][0] : L[Math.floor(Math.random() * L.length)][0]; } return o; }
+export function shuffle(m) { const o = { ...m }; for (const [k, t, , L] of MODS) { if (PHY.includes(k) || k === 'trail' || L === 'txt') continue; o[k] = L === 1 ? +(Math.random() < .3) : Math.random() < (t === 'look' ? .55 : .3) ? L[0][0] : L[Math.floor(Math.random() * L.length)][0]; } return o; }
 
 /* 輪胎：gr 抓地倍率、mud 泥沙加成、sink 下陷倍率 */
 const TYRE = { stock: [1, 1, 1], at: [1.03, 1.05, .95], mt: [1, 1.1, .9], sticky: [1.14, .97, 1] };

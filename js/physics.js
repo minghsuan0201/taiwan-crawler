@@ -19,11 +19,11 @@ export class Vehicle {
     for (let i = 0; i < NA; i++) for (let j = 0; j < NL; j++) { const t = i / NA * Math.PI * 2, r = s.R - (j === 1 ? 0 : .013), k = (i * NL + j) * 3; L[k] = (j - 1) * s.tw * .44; L[k + 1] = -Math.cos(t) * r; L[k + 2] = -Math.sin(t) * r; }
     this.Fst = nA === 1 ? [this.M * G * (1 - s.fw) / 2] : this.ax.map((z, a) => a ? this.M * G * (1 - s.fw) / 2 / (nA - 1) : this.M * G * s.fw / 2);
     this.eng = { w: s.idle * .1047, on: true, T: 0, load: 0, flood: 0 }; this.gear = 1; this.range = 0; this.shiftT = 0; this.locks = [0, 0]; this.sway = 1; this.aid = 0; this.al = new Array(nA).fill(0); this.tug = 0; this.jam = 0; this.psi = 32; this.esc = true; this.manual = false;
-    this.steer = 0; this.rsteer = 0; this.t = 0; this.winch = null; this.scrape = 0; this.hit = 0; this.wet = 0; this.pts = this.makePts(); this.pb = new Float64Array(this.pts.length * 3); this.near = []; this.G = 0; this.speed = 0; this.damage = 0; this.contacts = [];
+    this.steer = 0; this.rsteer = 0; this.t = 0; this.winch = null; this.scrape = 0; this.hit = 0; this.wet = 0; this.tr = null; this.hook = null; this.pts = this.makePts(); this.pb = new Float64Array(this.pts.length * 3); this.near = []; this.G = 0; this.speed = 0; this.damage = 0; this.contacts = [];
     this._o = new Float64Array(4); this._c = new Float64Array(5);
   }
   makePts() { // 底盤與車身碰撞點
-    const s = this.s, P = [], y0 = s.gc + (s.bel || 0) - s.cg + .03, f = this.ax[0], r = this.zr, L = this.wb, nb = L > 3.9 ? 9 : 6, fo = f - (s.len - L) * .47, ro = r + (s.len - L) * .53, hw = s.wid / 2 - .06, rad = Math.PI / 180, buggy = s.id === 'crawler';
+    if (this.s.tl) return this.s.pts; const s = this.s, P = [], y0 = s.gc + (s.bel || 0) - s.cg + .03, f = this.ax[0], r = this.zr, L = this.wb, nb = L > 3.9 ? 9 : 6, fo = f - (s.len - L) * .47, ro = r + (s.len - L) * .53, hw = s.wid / 2 - .06, rad = Math.PI / 180, buggy = s.id === 'crawler';
     const yf = s.R * 0 + Math.tan(s.ang[0] * rad) * (Math.abs(fo - f) - s.R * .55) - s.cg, yr = Math.tan(s.ang[2] * rad) * (Math.abs(ro - r) - s.R * .55) - s.cg;
     for (let i = 0; i <= nb; i++) for (const x of [-.48, -.16, .16, .48]) P.push([x, y0 + (i < 1 || i > nb - 1 ? .03 : 0), f + .32 + (L - .64) * i / nb, .45, 0]);
     if (!buggy) for (let i = 0; i <= 4; i++) for (const d of [-1, 1]) P.push([d * hw, y0 + .1, f + s.R + .08 + (L - 2 * s.R - .16) * i / 4, .45, 1]);
@@ -39,7 +39,19 @@ export class Vehicle {
     const pit = Math.atan(((fl + fr) - (rl + rr)) / 2 / L), rol = Math.atan(((fr + rr) - (fl + rl)) / 2 / s.T[0]), mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
     const y0 = (fl + fr) / 2 * (r / L) + (rl + rr) / 2 * (-f / L); this.reset(x, y0 + s.cg / Math.cos(pit) / Math.cos(rol) + .04, z, yaw); this.q = mul(mul(this.q, [Math.sin(pit / 2), 0, 0, Math.cos(pit / 2)]), [0, 0, Math.sin(rol / 2), Math.cos(rol / 2)]); this.rot();
     this.tp = (this.tp || 0) + 1; const near = g.near(x, z, L + 1.5, y0).filter(k => !k.car), c = new Float64Array(5); let up = 0; const chk = (P, m) => { g.h(P[0], P[2], o); let d = o[0] - P[1] - m; for (const k of near) { const e = g.sdf(k, P[0], P[1], P[2], c); if (e > 0) d = Math.max(d, e / Math.max(.3, c[1]) - m); } if (d > up) up = d; };
-    for (const l of this.pts) chk(this.toWorld(l), 0); if (this.sh) { const Q = this.sh.pts, S = this.sh; for (let i = 0; i < Q.length; i += 3) chk(this.toWorld([Q[i], Q[i + 1], Q[i + 2]]), 0); for (const k of near) if (k.top) { const F = feat(k), l = [0, 0, 0]; for (let i = 0; i < F.length; i += 3) { this.toLocal(F[i], F[i + 1], F[i + 2], l); if (S.depth(l[0], l[1], l[2]) > .02 && S.at(1, l[0], l[2])) up = Math.max(up, l[1] + S.f[3]); } } } for (const w of this.wheels) for (let i = 0; i < NS; i += 3) chk(this.toWorld([w.x, this.hy + this.loc[i * 3 + 1], this.ax[w.a] + this.loc[i * 3 + 2]]), .03); this.p[1] += Math.min(up, 3); return up;
+    for (const l of this.pts) chk(this.toWorld(l), 0); if (this.sh) { const Q = this.sh.pts, S = this.sh; for (let i = 0; i < Q.length; i += 3) chk(this.toWorld([Q[i], Q[i + 1], Q[i + 2]]), 0); for (const k of near) if (k.top) { const F = feat(k), l = [0, 0, 0]; for (let i = 0; i < F.length; i += 3) { this.toLocal(F[i], F[i + 1], F[i + 2], l); if (S.depth(l[0], l[1], l[2]) > .02 && S.at(1, l[0], l[2])) up = Math.max(up, l[1] + S.f[3]); } } } for (const w of this.wheels) for (let i = 0; i < NS; i += 3) chk(this.toWorld([w.x, this.hy + this.loc[i * 3 + 1], this.ax[w.a] + this.loc[i * 3 + 2]]), .03); this.p[1] += Math.min(up, 3); return this.tr ? up + this.tr.follow(this) * .4 : up;
+  }
+  /** 掛上拖車：spec、外形、拖車球在車身的位置 */
+  hitch(spec, shell, hook) { this.hook = hook; this.tr = spec ? new Vehicle(spec, this.g, shell) : null; return this.tr; }
+  /** 整串的重量 */
+  get kg() { return this.Mt + (this.tr ? this.tr.Mt : 0); }
+  /** 拖車：在車子後面擺好，正後方有樹或大石頭就轉個角度。回傳有多不平整 */
+  follow(V) {
+    const s = this.s, g = this.g, H = V.toWorld(V.hook), y0 = Math.atan2(V.R[2], V.R[8]), o = new Float64Array(4), c = new Float64Array(5), za = s.za, near = g.near(H[0] + V.R[2] * za, H[2] + V.R[8] * za, za + 1.5, H[1]).filter(k => !k.car), mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]]; let best = null;
+    const set = d => { const y = y0 + d, sn = Math.sin(y), cs = Math.cos(y), t = s.T[0] / 2, hh = e => { g.h(H[0] + sn * za + cs * t * e, H[2] + cs * za - sn * t * e, o); return o[0]; }, l = hh(-1), r = hh(1), rol = Math.atan((r - l) / t / 2); let up = 0, pit = 0;
+      for (let k = 0; k < 2; k++) { pit = Math.asin(cl((H[1] - (s.tip[1] + s.cg - s.R) - (l + r) / 2 - s.R - up) / za, -.5, .5)); this.reset(0, 0, 0, y); this.q = mul(mul(this.q, [Math.sin(pit / 2), 0, 0, Math.cos(pit / 2)]), [0, 0, Math.sin(rol / 2), Math.cos(rol / 2)]); this.rot(); const e = this.toWorld(s.tip); this.p = [H[0] - e[0], H[1] - e[1], H[2] - e[2]]; let m = 0; for (const w of this.wheels) for (let i = 0; i < NS; i += 3) { const P = this.toWorld([w.x, this.hy + this.loc[i * 3 + 1], this.ax[0] + this.loc[i * 3 + 2]]); g.h(P[0], P[2], o); m = Math.max(m, o[0] - P[1] - .03); for (const k of near) { const q = g.sdf(k, P[0], P[1], P[2], c); if (q > 0) m = Math.max(m, q / Math.max(.3, c[1]) - .03); } } up += Math.min(m, .8); }
+      let u = up + Math.abs(pit) * .4 + Math.abs(rol) * .4 + Math.abs(d) * .15; for (const k of near) if (k.tree) { const a = k.x - this.p[0], b = k.z - this.p[2]; if (Math.abs(a * cs - b * sn) < s.wid / 2 + k.r && Math.abs(a * sn + b * cs) < s.len / 2 + k.r + .3) u += 3; } else if (this.sh && k.top) { this.toLocal(k.top[0], k.top[1], k.top[2], this._l ||= [0, 0, 0]); const e = this.sh.depth(this._l[0], this._l[1], this._l[2]); if (e > 0) u += e; } return u; };
+    for (const d of [0, .3, -.3, .65, -.65]) { const u = set(d); if (!best || u < best[0]) best = [u, d]; if (u < .2) break; } set(best[1]); this.wet = 0; this.loose = 40; return best[0];
   }
   rot() { const [x, y, z, w] = this.q, R = this.R; R[0] = 1 - 2 * (y * y + z * z); R[1] = 2 * (x * y - w * z); R[2] = 2 * (x * z + w * y); R[3] = 2 * (x * y + w * z); R[4] = 1 - 2 * (x * x + z * z); R[5] = 2 * (y * z - w * x); R[6] = 2 * (x * z - w * y); R[7] = 2 * (y * z + w * x); R[8] = 1 - 2 * (x * x + y * y); }
   toWorld(l) { const R = this.R, p = this.p; return [p[0] + R[0] * l[0] + R[1] * l[1] + R[2] * l[2], p[1] + R[3] * l[0] + R[4] * l[1] + R[5] * l[2], p[2] + R[6] * l[0] + R[7] * l[1] + R[8] * l[2]]; }
@@ -47,16 +59,23 @@ export class Vehicle {
   torque(rpm) { const t = this.s.tq; if (rpm <= t[0][0]) return t[0][1] * cl(rpm / t[0][0], .3, 1); for (let i = 1; i < t.length; i++) if (rpm < t[i][0]) return t[i - 1][1] + (t[i][1] - t[i - 1][1]) * (rpm - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); return 0; }
   ratio() { const s = this.s, g = this.gear; return g === 0 ? 0 : (g > 0 ? s.gears[g - 1] : -s.rev) * s.final * (this.range === 2 ? s.low : 1); }
   shift(g) { g = cl(g, -1, this.s.gears.length); if (g === this.gear) return; this.gear = g; this.shiftT = this.s.mt ? .3 : .16; }
-  /** 每影格呼叫一次；inp: {steer,thr,brk,hand,rsteer} */
+  /** 每影格呼叫一次；inp: {steer,thr,brk,hand,rsteer}。有拖車就一起算，每個小步都把拖車頭接好 */
   step(inp) {
+    const T = this.tr; inp = this.pre(inp); let ti; if (T) { T.aid = this.aid; T.psi = this.psi; ti = T.pre({ steer: 0, thr: 0, brk: T.loose > 0 ? 0 : inp.brk, hand: inp.hand, rsteer: 0, winch: 0 }); }
+    for (let i = 0; i < SUB; i++) { this.sub(inp); if (T) { T.sub(ti); this.link(T); } }
+    this.post(); if (T) { T.post(); if (T.loose > 0) T.loose--; /* 剛放下來先不煞車，讓它自己坐穩 */ if (T.bad) this.bad = true; this.hit = Math.max(this.hit, T.hit * .7); this.scrape = Math.max(this.scrape, T.scrape * .7); this.thud = Math.max(this.thud, T.thud * .5); }
+  }
+  pre(inp) {
     const s = this.s, near = this.g.near(this.p[0], this.p[2], this.wb + 1.4, this.p[1]); this.near = near; this.scrape = 0; this.hit = 0; this.contacts.length = 0; this.stemT = Math.max(0, (this.stemT || 0) - 1 / 60);
     this.rot(); const R = this.R, fv = -(R[2] * this.v[0] + R[5] * this.v[1] + R[8] * this.v[2]); this.fv = fv; this.speed = Math.hypot(...this.v);
     const lim = s.steer * Math.PI / 180 * cl(1.15 - Math.abs(fv) / 30, .22, 1), tgt = inp.steer * lim, rate = (Math.abs(fv) > 1 ? 1.05 : .72) * (Math.abs(tgt) < Math.abs(this.steer) ? 1.35 : 1) * (s.rc ? 2.4 : 1) / 60; // 打到底約 0.6 秒，回正較快
     this.steer += cl(tgt - this.steer, -rate, rate);
     if (s.rsteer) this.rsteer += cl((inp.rsteer || 0) * s.rsteer * Math.PI / 180 - this.rsteer, -.02, .02);
     for (const w of this.wheels) { const c = this.toWorld([w.x, this.hy + w.z - s.R, this.ax[w.a]]); w.surf = this.g.surf(c[0], c[2]); if (this.aid && w.surf.mu < .52) w.surf.mu = w.surf.mu * .35 + .338; if (s.mud !== 1 && s.mud && w.surf.soft > .1) w.surf.mu *= 1 + (s.mud - 1) * cl(w.surf.soft * 2.5, 0, 1); if (this._sf?.length) w.surf.mu *= .12; /* 推開時輪胎要能滑，不然會被推翻 */ const a = w.a ? this.rsteer : this.steer; w.st = a ? Math.atan(s.L / (s.L / Math.tan(a) + w.sd * -s.T[0] / 2 * (w.a ? -1 : 1))) : 0; if (!isFinite(w.st)) w.st = 0; }
-    this.auto(inp); this.fluid(); inp = this.help(inp); if (this.sh) this.wide();
-    for (let i = 0; i < SUB; i++) this.sub(inp);
+    if (s.tl) this.fluid(); else { this.auto(inp); this.fluid(); inp = this.help(inp); } if (this.sh) this.wide(); return inp;
+  }
+  post() {
+    const s = this.s;
     for (const w of this.wheels) { w.rot = (w.rot + w.om / 60) % 6283.185; const v = Math.hypot(this.v[0], this.v[2]); const so = w.surf.soft, st = so * (s.flot || 1) * (.045 + .10 * cl((this.psi - 8) / 30, 0, 1)) * cl(w.N / 5000, 0, 1.4), sl = Math.abs(w.slip); w.sink += (st - w.sink) * cl(v / 60 / .7, 0, 1) + (so > .05 && w.contact ? Math.min(sl, 6) * so * (this.aid ? .02 : .055) / 60 : 0); if (so < .05) w.sink *= .9; w.sink = cl(w.sink, 0, s.R * Math.min(.72, .12 + so * 1.3)); }
     this.thud = 0; for (const w of this.wheels) { const f = w.N / (this.Mt * G / this.nW), j = f - (w.lN ?? 1); w.lN = f; if (j > .9 && f > 2.6) this.thud = Math.max(this.thud, (f - 2.2) / 4); } // 輪胎載重突增 → 懸吊壓縮的悶響
     this.t += 1 / 60; const n = Math.hypot(...this.q); for (let i = 0; i < 4; i++) this.q[i] /= n; this.rot(); if (!isFinite(this.p[0] + this.q[0] + this.w[0])) { this.bad = true; }
@@ -72,7 +91,7 @@ export class Vehicle {
     return sl > 2.5 && go ? { ...inp, thr: inp.thr * cl(1.25 - sl / 10, .4, 1) } : inp;
   }
   /** 上坡時先算下一檔拉不拉得動；拉不動就留在低速檔，免得換檔斷動力往後溜 */
-  pulls(g, w, cb) { const s = this.s; return cb < .12 || this.torque(Math.max(s.idle, w * g * 9.549)) * g * .85 / s.R > this.Mt * G * (cb + .05) * 1.3; }
+  pulls(g, w, cb) { const s = this.s; return cb < .12 || this.torque(Math.max(s.idle, w * g * 9.549)) * g * .85 / s.R > this.kg * G * (cb + .05) * 1.3; }
   auto(inp) { // 自動換檔
     const s = this.s, r = this.eng.w * 9.549; if (this.shiftT > 0) { this.shiftT -= 1 / 60; return; } if (this.manual || this.gear < 1) return;
     const w = this.shaft(), G1 = g => s.gears[g - 1] * s.final * (this.range === 2 ? s.low : 1), rp = Math.abs(w) * G1(this.gear) * 9.549, cb = -this.R[5], u0 = s.idle * 1.6 + (s.red * .93 - s.idle * 1.6) * (.22 + .78 * inp.thr), up = u0 + (s.red * .97 - u0) * cl((cb - .12) / .16, 0, 1), dn = u0 * .42;
@@ -145,7 +164,7 @@ export class Vehicle {
         const x = sd * sb, y = this.hy + .1, zz = this.ax[a]; add(u0 * f, u1 * f, u2 * f, r0 * x + u0 * y + b0 * zz, r3 * x + u1 * y + b1 * zz, r6 * x + u2 * y + b2 * zz); if (solid) { F += f; M += f * x; } else Fc[a * 2 + j] = f; }
       const Mb = s.arb * (a ? .45 : up) * ph * t * 2.2; // 防傾桿力矩
       Tx += b0 * Mb; Ty += b1 * Mb; Tz += b2 * Mb; if (solid) { this._M = M; AM[a] -= M + Mb; AF[a] -= F; } else { Fc[a * 2] -= Mb / t; Fc[a * 2 + 1] += Mb / t; } }
-    if (this.tug) { const f = this.tug * this.Mt * G, l = Math.abs(f); add(-b0 * f * .62 + u0 * l * .3, -b1 * f * .62 + u1 * l * .3, -b2 * f * .62 + u2 * l * .3, 0, 0, 0); }
+    if (this.tug) { const f = this.tug * this.kg * G, l = Math.abs(f); add(-b0 * f * .62 + u0 * l * .3, -b1 * f * .62 + u1 * l * .3, -b2 * f * .62 + u2 * l * .3, 0, 0, 0); }
     this.body(add, near); if (this.winch) this.pull(add, inp); if (this.tow) this.towed(add);
     // 空氣阻力 + 重力
     const sp = Math.hypot(v[0], v[1], v[2]); add(-.6 * s.cda * sp * v[0], -.6 * s.cda * sp * v[1], -.6 * s.cda * sp * v[2], 0, 0, 0);
@@ -169,6 +188,7 @@ export class Vehicle {
     this.acc = aup;
   }
   driveline(inp, Tw) {
+    if (this.s.tl) { const k = (inp.brk * .5 + (inp.hand || 0) * .4) * this.Mt * G * this.s.R * .5; for (let i = 0; i < 2; i++) { const w = this.wheels[i], d = (k + (w.rr || 0)) / this.Iw * DT; w.om = cl(w.om + Tw[i] / this.Iw * DT, -140, 140); w.om = Math.abs(w.om) <= d ? 0 : w.om - Math.sign(w.om) * d; } return; } /* 拖車：沒有動力，跟著車子一起煞車 */
     const s = this.s, W = this.wheels, D = DT, Iw = this.Iw, nA = this.nA, nW = this.nW, E = this.eng, G1 = this.shiftT > 0 ? 0 : this.ratio(), four = this.range > 0 || !!s.awd || nA > 2, clk = this.range > 0 ? 1e9 : 260 * D / Iw; // 全時四驅：中央差速限滑
     let rpm = E.w * 9.549; const sh = this.shiftT > 0 && this.gear ? this.shaft() * this.ratio() : -1, thr = !E.on ? 0 : sh >= 0 ? cl((sh - E.w) * .012, 0, .5) : inp.thr, /* 換檔時收油門，降檔補油對轉速 */ idle = E.on ? cl((s.idle + 40 - rpm) / 160, 0, .5) : 0, cut = rpm > s.red ? 0 : 1, fr = E.on ? 8 + rpm * (s.diesel ? .0125 : .0092) : 60; let Te = Math.max(thr * cut, idle) * (this.torque(rpm) + fr) - fr; E.load = Math.max(thr * cut, idle * .5);
     for (let i = 0; i < nW; i++) W[i].om += Tw[i] / Iw * D;
@@ -195,7 +215,7 @@ export class Vehicle {
   /** 離這個前後位置最近的是第幾軸 */
   axle(z) { if (this.nA === 2) return z < 0 ? 0 : 1; let m = 0; for (let a = 1; a < this.nA; a++) if (Math.abs(z - this.ax[a]) < Math.abs(z - this.ax[m])) m = a; return m; }
   /** 車身在幾個高度的實心輪廓：[高, 半寬, 前, 後]，拿來擋樹幹 */
-  slabs() { const s = this.s, f = this.ax[0], r = this.zr, L = this.wb, fo = f - (s.len - L) * .47, ro = r + (s.len - L) * .53, bug = s.id === 'crawler', hw = s.wid / 2 - .03, y0 = s.gc - s.cg, hood = s.hgt * .6 - s.cg, top = s.hgt - s.cg, b = bug ? .62 : 1, tw = s.T[0] / 2 + s.tw / 2 - .03; return [[y0 + .20, hw * b, fo, ro], [hood * .9, hw * b, fo + .10, ro - .04], [top * .72 + hood * .28, hw * (bug ? .6 : .84), f + s.L * .38, r + .15], ...this.ax.map(z => [this.hy, tw, z - s.R * .8, z + s.R * .8])]; }
+  slabs() { if (this.s.tl) return this.s.slab; const s = this.s, f = this.ax[0], r = this.zr, L = this.wb, fo = f - (s.len - L) * .47, ro = r + (s.len - L) * .53, bug = s.id === 'crawler', hw = s.wid / 2 - .03, y0 = s.gc - s.cg, hood = s.hgt * .6 - s.cg, top = s.hgt - s.cg, b = bug ? .62 : 1, tw = s.T[0] / 2 + s.tw / 2 - .03; return [[y0 + .20, hw * b, fo, ro], [hood * .9, hw * b, fo + .10, ro - .04], [top * .72 + hood * .28, hw * (bug ? .6 : .84), f + s.L * .38, r + .15], ...this.ax.map(z => [this.hy, tw, z - s.R * .8, z + s.R * .8])]; }
   /** 樹幹不會動，車身是實心的：直接把「往樹裡面鑽」的速度消掉，任何速度都穿不過去 */
   stem(c) {
     const R = this.R, p = this.p, v = this.v, w = this.w, I = this.I, dx = c.x - p[0], dz = c.z - p[2], S = this._sl ||= this.slabs();
@@ -251,9 +271,22 @@ export class Vehicle {
     const f = this.ax[0], y0 = s.gc + (s.bel || 0) - s.cg + .03, base = P.length; if (this.pb.length < (base + 48) * 3) { const n = new Float64Array((base + 48) * 3); n.set(this.pb); this.pb = n; } let ci = 0;
     for (const c of near) { if (c.tree || !c.top) continue; const dx = c.top[0] - p[0], dy = c.top[1] - p[1], dz = c.top[2] - p[2], lx = R[0] * dx + R[3] * dy + R[6] * dz, ly = R[1] * dx + R[4] * dy + R[7] * dz, lz = R[2] * dx + R[5] * dy + R[8] * dz; if (ci >= 48) break; const k = base + ci++; let hitp = false;
       if (Math.abs(lx) < .62 && lz > f + .3 && lz < this.zr - .3 && ly > y0 && ly < y0 + .45) { con(k, dx, dy, dz, ly - y0, R[1], R[4], R[7], .45, 0); hitp = true; }
-      if (!hitp) for (let a = 0; a < this.nA; a++) if (s.sus[a] === 's') { const L = this.wheels[a * 2], r = this.wheels[a * 2 + 1], yc = this.hy + (s.prt || 0) + (L.z + r.z) / 2 + (r.z - L.z) / s.T[a] * lx, ez = lz - this.ax[a], rad = Math.abs(lx - (a ? 0 : .18)) < .2 ? .16 : .055, dd = Math.hypot(ly - yc, ez); if (Math.abs(lx) < s.T[a] / 2 - .2 && ly < yc + .1 && ly > yc - rad && dd < rad) { con(k, dx, dy, dz, rad - dd, R[1], R[4], R[7], .45, 0); hitp = true; } }
+      if (!hitp) for (let a = 0; a < this.nA; a++) if (s.sus[a] === 's') { const L = this.wheels[a * 2], r = this.wheels[a * 2 + 1], yc = this.hy + (s.prt || 0) + (L.z + r.z) / 2 + (r.z - L.z) / s.T[a] * lx, ez = lz - this.ax[a], rad = !s.tl && Math.abs(lx - (a ? 0 : .18)) < .2 ? .16 : .055, dd = Math.hypot(ly - yc, ez); if (Math.abs(lx) < s.T[a] / 2 - .2 && ly < yc + .1 && ly > yc - rad && dd < rad) { con(k, dx, dy, dz, rad - dd, R[1], R[4], R[7], .45, 0); hitp = true; } }
       if (!hitp) { const b = k * 3; this.pb[b] = this.pb[b + 1] = this.pb[b + 2] = 0; } }
     this.scrape = Math.max(this.scrape, scr / 6000); this.hit = Math.max(this.hit, hit);
+  }
+  /** 拖車頭：球形接點（三個方向都不能分開）＋左右、上下的角度極限。用衝量算，前後車的重量都會互相傳 */
+  link(T) {
+    this.rot(); T.rot(); const A = this._lk ||= { K: new Float64Array(9), b: [0, 0, 0], j: [0, 0, 0] }, B = [this, T], L = [this.hook, T.s.tip], r = B.map((V, k) => { const R = V.R, l = L[k]; return [R[0] * l[0] + R[1] * l[1] + R[2] * l[2], R[3] * l[0] + R[4] * l[1] + R[5] * l[2], R[6] * l[0] + R[7] * l[1] + R[8] * l[2]]; }), K = A.K.fill(0), b = A.b, j = A.j;
+    const spin = (V, x, y, z) => { const R = V.R, I = V.I, a = (R[0] * x + R[3] * y + R[6] * z) / I[0], c = (R[1] * x + R[4] * y + R[7] * z) / I[1], d = (R[2] * x + R[5] * y + R[8] * z) / I[2]; return [R[0] * a + R[1] * c + R[2] * d, R[3] * a + R[4] * c + R[5] * d, R[6] * a + R[7] * c + R[8] * d]; };
+    for (let k = 0; k < 2; k++) { const V = B[k], [x, y, z] = r[k], m = 1 / V.Mt, m2 = 1 / V.M - m; /* 上下方向只推得動懸吊以上的重量 */ for (let e = 0; e < 3; e++) { for (let q = 0; q < 3; q++) K[q * 3 + e] += m2 * V.R[q * 3 + 1] * V.R[e * 3 + 1]; const w = e === 0 ? spin(V, 0, z, -y) : e === 1 ? spin(V, -z, 0, x) : spin(V, y, -x, 0); K[e] += w[1] * z - w[2] * y; K[3 + e] += w[2] * x - w[0] * z; K[6 + e] += w[0] * y - w[1] * x; K[e * 4] += m; } }
+    let far = 0; for (let e = 0; e < 3; e++) { const v = (V, q) => V.v[e] + V.w[(e + 1) % 3] * q[(e + 2) % 3] - V.w[(e + 2) % 3] * q[(e + 1) % 3], g = T.p[e] + r[1][e] - this.p[e] - r[0][e]; far = Math.max(far, Math.abs(g)); b[e] = -(v(T, r[1]) - v(this, r[0]) + cl(g * 75, -2, 2)); } if (far > 1.5) { T.follow(this); return; }
+    const d = K[0] * (K[4] * K[8] - K[5] * K[7]) - K[1] * (K[3] * K[8] - K[5] * K[6]) + K[2] * (K[3] * K[7] - K[4] * K[6]); j[0] = (b[0] * (K[4] * K[8] - K[5] * K[7]) - K[1] * (b[1] * K[8] - K[5] * b[2]) + K[2] * (b[1] * K[7] - K[4] * b[2])) / d; j[1] = (K[0] * (b[1] * K[8] - K[5] * b[2]) - b[0] * (K[3] * K[8] - K[5] * K[6]) + K[2] * (K[3] * b[2] - b[1] * K[6])) / d; j[2] = (K[0] * (K[4] * b[2] - b[1] * K[7]) - K[1] * (K[3] * b[2] - b[1] * K[6]) + b[0] * (K[3] * K[7] - K[4] * K[6])) / d;
+    for (let k = 0; k < 2; k++) { const V = B[k], s = k ? 1 : -1, [x, y, z] = r[k], w = spin(V, (y * j[2] - z * j[1]) * s, (z * j[0] - x * j[2]) * s, (x * j[1] - y * j[0]) * s), m = 1 / V.Mt, jl = (j[0] * V.R[1] + j[1] * V.R[4] + j[2] * V.R[7]) * (1 / V.M - m); for (let e = 0; e < 3; e++) { V.v[e] += (j[e] * m + V.R[e * 3 + 1] * jl) * s; V.w[e] += w[e]; } } T.pullF = Math.hypot(j[0], j[1], j[2]) / DT;
+    /* 角度極限：左右 60 度、上下 34 度，再加一點接頭的摩擦 */ const R = this.R, Q = T.R, u = [R[1], R[4], R[7]], q = [Q[2], Q[5], Q[8]], bx = q[0] * R[0] + q[1] * R[3] + q[2] * R[6], by = q[0] * u[0] + q[1] * u[1] + q[2] * u[2], bz = q[0] * R[2] + q[1] * R[5] + q[2] * R[8], yaw = Math.atan2(bx, bz); T.yaw = yaw;
+    const turn = (n, f) => { const a = spin(this, n[0], n[1], n[2]), c = spin(T, n[0], n[1], n[2]), k = n[0] * (a[0] + c[0]) + n[1] * (a[1] + c[1]) + n[2] * (a[2] + c[2]), rate = (T.w[0] - this.w[0]) * n[0] + (T.w[1] - this.w[1]) * n[1] + (T.w[2] - this.w[2]) * n[2], J = f(rate) / k; if (!J) return; for (let e = 0; e < 3; e++) { T.w[e] += c[e] * J; this.w[e] -= a[e] * J; } };
+    turn(u, w => { const o = Math.abs(yaw) - 1.05, s = yaw < 0 ? -1 : 1; return o > 0 && w * s > -Math.min(o * 8, 1) ? -s * Math.min(o * 8, 1) - w : -w * .0025; });
+    const l = Math.hypot(q[1] * u[2] - q[2] * u[1], q[2] * u[0] - q[0] * u[2], q[0] * u[1] - q[1] * u[0]); if (l > .1 && Math.abs(by) > .56) { const s = by < 0 ? -1 : 1, o = Math.abs(by) - .56; turn([(q[1] * u[2] - q[2] * u[1]) / l, (q[2] * u[0] - q[0] * u[2]) / l, (q[0] * u[1] - q[1] * u[0]) / l], w => w * s > -Math.min(o * 8, 1) ? -s * Math.min(o * 8, 1) - w : 0); }
   }
   winchPoint() { const s = this.s; return [0, s.gc + .28 - s.cg, this.ax[0] - (s.len - this.wb) * .46]; }
   /** 朋友用絞盤拉我：往他的車頭方向，拉力由他那邊算好傳過來，這裡慢慢跟上 */

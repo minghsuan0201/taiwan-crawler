@@ -133,6 +133,7 @@
 - 朋友在地圖上：`hud.friends()`（大地圖：名字、超出畫面時貼邊顯示距離、按名字跳過去）、`hud.mates()`（小地圖）；位置用 `net.where()`，地圖打開時每 .2 秒重畫。
 - 測試：`dmg.mjs`（幾何、裂縫、還原，不用瀏覽器）、`dshot.mjs`（近照）、`dfix.mjs`（真的開去撞、回正、傳送、關設定）。
 
+- 拖車：`js/trailer.js`。`trailerSpec()` 依車子算規格（`tl:1`、一根軸、輪胎跟車子同款），`TrailerModel` 是外形（共用車子的材質）。物理是第二台 `Vehicle`，掛在 `V.tr`，`V.hook`＝拖車球在車身的位置；`step()` 每個小步先算車、再算拖車、最後 `link()` 用衝量把球頭接回來（左右 60 度、上下 34 度會頂住）。`place()` 會叫 `tr.follow()` 把拖車排在車後面。地面陰影 `uCt/uCe`、壓草 `uTrP`、胎痕第 7、8 條。連線旗號 2＝有拖車（多 11 個數字），朋友的拖車是另一塊 `Block`（`net.js` 的 `tail()`）。改裝鍵 `trail`（none／cargo／camp），會算進成績的分組。
 - 六輪車：軸數看 `s.T.length`（`shell.js` 的 `axles()`、`rest()`、`wbase()`；`physics.js` 的 `nA`、`nW`、`zr`、`wb`）。三軸時 `L`＝前軸到後兩軸中間、`bog`＝後兩軸距離、`bel`＝大樑抬高、`prt`＝門型軸橋殼比輪心高。連線封包 `REV 5`：28 個數字後面接旗號與第三軸兩輪（`size()`、`extra()`）。車身多了 `yc`（輪拱以上固定橫排）、`bev`（貨斗折面）、`D.Lr`（最後一軸）。
 - 車身側面的法線改用曲面公式算（`Body.shell` 的 `nf`），反光不再有鋸齒。
 

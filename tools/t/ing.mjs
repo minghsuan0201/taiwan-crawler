@@ -1,0 +1,7 @@
+/* 進遊戲拍車：node tools/t/ing.mjs 車 名稱 [畫質] [地點] [寬x高]；拍斜前、斜後、駕駛座三張 */
+import { createRequire } from 'module'; const pw=createRequire('/opt/node22/lib/node_modules/')('playwright'),[,,car,nm,q='high',spot='8',wh='960x540']=process.argv,[W,H]=wh.split('x').map(Number);
+const b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:W,height:H}}),er=[];p.on('pageerror',e=>er.push(e.message));p.setDefaultTimeout(80000);
+await p.addInitScript(([q,car,spot])=>{localStorage.setItem('twc.opt',JSON.stringify({q,qv:1,adapt:false,music:false,full:false,guide:false}));localStorage.setItem('twc.sel',JSON.stringify({spot:+spot,car,hour:9,month:11,weather:'clear',mode:'free',rc:false}))},[q,car,spot]);await p.goto('http://127.0.0.1:8137/index.html');await p.waitForFunction('window.ui');p.evaluate('ui.go();null');await p.waitForFunction('game.state==="play"');
+await p.evaluate(()=>{const g=game,D=g.draw.bind(g);g.frozen=true;let T=performance.now();window.fr=(n)=>{for(let i=0;i<n;i++){T+=33;g.last=T-33;g.draw=i===n-1?D:()=>{};g.frame(T)}};document.getElementById('hud').style.visibility='hidden'});
+for(const [i,y,pt,v] of[[0,2.5,-.05,0],[1,.6,.0,0],[2,0,0,2]]){await p.evaluate(([y,pt,v])=>{game.view=v;game.orb={yaw:y,pit:pt,z:.72};fr(14)},[y,pt,v]);await p.screenshot({path:`out/ing-${nm}-${i}.png`})}
+console.log(car,await p.evaluate(()=>[game.q,game.r.info.render.triangles,game.r.info.render.calls]),er.join('|')||'ok');await b.close();

@@ -210,7 +210,7 @@ export class CarModel {
     this.parts = []; this.axles = []; this.susp(M); this.zero();
   }
   /** 物理用的實心外形（車款＋改裝＋顏色以外都固定，算一次就好） */
-  shell() { if (this._sh) return this._sh; const D = X[this.s.id].D, [dy, zf] = this.off, fl = []; /* 大樑和傳動由底盤的點負責，這裡只補一片平的車底 */ if (D) { const w = .44, y = D.sill + dy, a = D.Zf + .10 + zf, b = D.Zr - .10 + zf; fl.push([[-w, y, a, w, y, a, w, y, b, -w, y, a, w, y, b, -w, y, b]]); } return this._sh = new Shell(fl.concat(this.body.children.filter(m => m.name !== 'glow' && m.name !== 'decal').map(m => [m.geometry.attributes.position.array, this.sk.filter(s => s[0] === m.name).map(s => [s[1], s[2]])])), { gap: X[this.s.id].buggy ? 6 : 2 }); }
+  shell(slow) { if (this._sh) return this._sh; const D = X[this.s.id].D, [dy, zf] = this.off, fl = []; /* 大樑和傳動由底盤的點負責，這裡只補一片平的車底 */ if (D) { const w = .44, y = D.sill + dy, a = D.Zf + .10 + zf, b = D.Zr - .10 + zf; fl.push([[-w, y, a, w, y, a, w, y, b, -w, y, a, w, y, b, -w, y, b]]); } return this._sh = new Shell(fl.concat(this.body.children.filter(m => m.name !== 'glow' && m.name !== 'decal').map(m => [m.geometry.attributes.position.array, this.sk.filter(s => s[0] === m.name).map(s => [s[1], s[2]])])), { slow, gap: X[this.s.id].buggy ? 6 : 2 }); }
   dyn(geo, mat, fa, fb, fix) { const m = new THREE.Mesh(geo, this.M[mat]); m.castShadow = true; this.root.add(m); this.parts.push({ m, fa, fb, fix }); }
   susp(M) {
     const s = this.s, md = s.mod || norm(true), rod = r => new THREE.CylinderGeometry(r, r, 1, 10).translate(0, .5, 0), zf = this.off[1], bug = !!X[s.id].buggy, gcY = s.gc - s.cg, hy = s.R - s.cg;

@@ -15,5 +15,5 @@ export class Ground {
     if (this.snow > 0) { const k = this.snow * (1 - o.tree * .4); m += (.34 - m) * k; s += (.45 - s) * k; r += (.06 - r) * k; if (k > .5) t = 8; } return { mu: m, soft: Math.max(0, s), rr: r, type: t, wet: wt }; }
   water(x, z) { const o = TC.sample(x, z, .5); if (o.wl < o.h + .02 || o.wl < -100) return null; const v = o.river > .3 ? .5 + Math.min(2.4, Math.sqrt(Math.max(0, o.grad || 0)) * 9) : 0; return { wl: o.wl, fx: (o.flowx || 0) * v, fz: (o.flowz || 0) * v }; }
   near(x, z, R) { const L = []; for (let t = 0; t < 2; t++) { const S = TG.RCELL[t], r = R + (t ? .7 : 3.6); for (let j = Math.floor((z - r) / S); j <= Math.floor((z + r) / S); j++) for (let i = Math.floor((x - r) / S); i <= Math.floor((x + r) / S); i++) { const l = this.src.rocks(t, i, j); if (l) for (const c of l) if (Math.hypot(c.x - x, c.z - z) < R + c.r) L.push(c); } } if (this.src.trees) for (const c of this.src.trees(x, z, R)) L.push(c); if (this.cars) for (const c of this.cars) if (Math.hypot(c.x - x, c.z - z) < R + c.r) L.push(c); if (this.extra) for (const c of this.extra) if (Math.hypot(c.x - x, c.z - z) < R + c.r) L.push(c); return L; }
-  sdf(c, x, y, z, o) { return TG.sdf(c, x, y, z, o); }
+  sdf(c, x, y, z, o) { return c.car ? c.sdf(x, y, z, o) : TG.sdf(c, x, y, z, o); }
 }

@@ -100,7 +100,7 @@
 - 操作手冊：電腦版 `guide()`，`O.guide` 記住開關，I 鍵或「?」切換；按鍵照自訂顯示。
 - 選單音樂：`js/music.js` 合成 16 小節循環，第一次點選單才開始（瀏覽器限制），開車時淡出；`O.music`。
 - 真車引擎聲：`tools/enginesnd.py` 把 ESC-50 裡 CC0／CC BY 的引擎錄音剪成 `data/snd/*.wav`，`marks.json` 是每次點火的位置；`js/engine.js` 的 `bank()` 照汽缸點火角重新排列成五段轉速、鬆油門與重油門。下載失敗時退回 `audio.js` 的合成引擎。出處寫在操作說明裡，換錄音要一起改。
-- 連線：`js/net.js`，PeerJS（`js/lib/peerjs.min.js`，MIT）牽線、WebRTC 直連，星狀、房主轉送，最多 4 人。狀態 15 Hz、28 個數字（`pack()`），改格式要把 `VER` 加一。收到的車與房間資料都經 `cleanCar`／`cleanRoom`。朋友的車碰撞是 4 顆球（`ground.cars`，`sdf` 的 `ball`）。`?room=代碼` 是邀請連結。測試時用 `window.PEER_OPT` 指到本機的 peer 伺服器。
+- 連線：`js/net.js`，PeerJS（`js/lib/peerjs.min.js`，MIT）牽線、WebRTC 直連，星狀、房主轉送，最多 4 人。狀態 15 Hz、28 個數字（`pack()`），改格式要把 `VER` 加一。收到的車與房間資料都經 `cleanCar`／`cleanRoom`。朋友的車碰撞：`shell.js` 的 `Block`＝車身實心外形（和自己的車同一套 `Shell`，`shell(true)` 分段算，`net.solid()` 每格最多 3 毫秒）加四顆圓柱輪子（`hubs`、`tyre`、`ring`），放進 `ground.cars`。`physics.js` 的 `meet()` 每影格挑出可能碰到的點（我的車身對他、他的表面對我、我的輪子對他），`solid()` 用相對速度擋：對方衝過來我被推走一半速度，對方壓在上面最多是他的重量。輪子容許壓扁 3.5 公分，踩在對方車上時交給懸吊。剛出現或剛傳送就重疊的先不擋（`p.pass`），分開後才算。測試 `tools/t/crash.mjs`（模擬 170 毫秒延遲的互撞）。`?room=代碼` 是邀請連結。測試時用 `window.PEER_OPT` 指到本機的 peer 伺服器。
 
 ## 2026-12-30 過門提示、撞樹、草木貼地、帶路、寫實塗裝
 - 車款 18 台（加 FJ Cruiser、Cherokee XJ、Hummer H1、得利卡）。

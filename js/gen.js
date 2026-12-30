@@ -60,7 +60,6 @@ function rockGeo(s, det) { const { v, f } = icos(det), p = new Float32Array(v.le
 /** 穿入深度（>0 = 在岩石內），out=世界法線。c.m = 旋轉矩陣(列主序) */
 function sdf(c, x, y, z, out) {
   const dx = x - c.x, dy = y - c.y, dz = z - c.z;
-  if (c.ball) { const l = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-6; out[0] = dx / l; out[1] = dy / l; out[2] = dz / l; return Math.min(.30, c.r - l); }
   if (c.tree) { if (dy > c.h) return -1; const l = Math.sqrt(dx * dx + dz * dz) + 1e-6; out[0] = dx / l; out[1] = 0; out[2] = dz / l; return c.r - l; }
   const m = c.m, a = m[0] * dx + m[3] * dy + m[6] * dz, b = m[1] * dx + m[4] * dy + m[7] * dz, e = m[2] * dx + m[5] * dy + m[8] * dz, l = Math.sqrt(a * a + b * b + e * e) + 1e-6; if (l > c.r) return -1;
   const o = look(SH[c.shape], a / l, b / l, e / l, _r), q = o[1], r = o[2], s = o[3], k = 1 / Math.sqrt(q * q + r * r + s * s); out[0] = (m[0] * q + m[1] * r + m[2] * s) * k; out[1] = (m[3] * q + m[4] * r + m[5] * s) * k; out[2] = (m[6] * q + m[7] * r + m[8] * s) * k;

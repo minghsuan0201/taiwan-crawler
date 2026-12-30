@@ -79,3 +79,10 @@
 - 手排：觸控＋－、鍵盤 E／Q、N 切換自排手排；換檔時自動收油與補油
 - 車燈 `env.lampOn`：null 自動、0 關、1 近燈、2 遠燈
 - 手機解析度用像素預算（`js/quality.js` 的 `px`）；影子近遠兩層各自剔除地形與樹；低畫質遠處地形減半面
+
+## 改裝與 RC 模式
+- `js/mods.js`：選項清單 `MODS`、預設 `STOCK`/`FULL`、`build(car, kit, rc)`（kit 可為 true/false/改裝物件；`vehicles.js` 只轉出）。只有 `PHY` 內的鍵影響物理，成績用 `modKey` 分開記。
+- `js/parts.js`：改裝與心情件幾何、輪圈參數 `RIM`、胎壁字與備胎蓋貼圖。彩繪在 `carkit.js` 的 `PNT`（車漆著色器，不加幾何）。
+- RC：尺度仍是全尺寸，`toRC()` 換規格，`game.ts=1.45` 加快時間；物理 `s.rc` 分支是轉速控制（油門＝目標轉速）加拖曳煞車。視角 5 為站立者，`post.js` 的 `dof` 是微縮景深。
+- 擬真：`materials.js` 的 `under/glow`（車底接地陰影、底盤燈）、岩石裂縫與地衣、`litter.js`（碎石、漂流木、枯枝，不參與物理）、`veg.js` 的 `uCut`（擋住車的枝葉淡掉）。
+- 測試：`RC=1 node tools/stuck.mjs`。

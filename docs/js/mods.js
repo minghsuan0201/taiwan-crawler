@@ -1,0 +1,70 @@
+/* 改裝：選項清單、預設組合、對規格的影響。只有「性能」與輪胎類會改物理，其餘是外觀與心情件 */
+/** [鍵, 分頁, 標題, 選項[[值,名稱,說明]], 其他]；t: chips 按鈕、sw 色票、on 開關、txt 文字 */
+const RED = 0xa3170f, INK = 0x17181a, WH = 0xe6e6e0;
+export const TABS = [['perf', '性能'], ['wheel', '輪子'], ['look', '外觀'], ['fun', '心情件']];
+export const MODS = [
+  ['tyre', 'perf', '輪胎種類', [['stock', '原廠胎', '舒適，石頭上容易滑'], ['at', '全地形 AT', '各種路面都平均'], ['mt', '泥胎 MT', '爛泥和鬆土最強'], ['sticky', '攀岩黏胎', '石頭上最黏，泥地普通']]],
+  ['size', 'perf', '輪胎大小', [[0, '原廠'], [1, '大一號'], [2, '大兩號'], [3, '特大']], '越大越好爬大石頭，但車會變高、變重。'],
+  ['lift', 'perf', '升高', [[0, '不升高'], [.05, '5 公分'], [.10, '10 公分'], [.15, '15 公分']], '底盤離石頭更遠，重心也跟著變高，比較容易翻。'],
+  ['damp', 'perf', '避震', [['stock', '原廠'], ['soft', '攀岩軟調', '輪子更貼地'], ['firm', '高速硬調', '跑快時穩']]],
+  ['wide', 'perf', '輪距加寬', [[0, '原廠'], [.05, '5 公分'], [.12, '12 公分']], '站得更穩、不容易翻，窄路就難過。'],
+  ['lock', 'perf', '前後差速鎖', 1, '輪子懸空時還推得動'],
+  ['bump', 'perf', '絞盤前保桿', 1, '真的上不去時可以拉自己'],
+  ['snork', 'perf', '涉水喉', 1, '進氣口變高，可以過更深的水'],
+  ['slide', 'perf', '側邊護桿與護板', 1, '側面可以靠著石頭滑過去'],
+  ['ballast', 'perf', '低重心配重', 1, '輪子和車軸加重，重心降低，陡坡更穩'],
+  ['rim', 'wheel', '輪圈樣式', [['stock', '原廠'], ['split', '雙肋五爪'], ['six', '粗六爪'], ['ten', '十爪'], ['steel', '圓孔鐵圈'], ['mesh', '網狀'], ['deep', '深唇五爪'], ['turbo', '渦輪扇']]],
+  ['rimc', 'wheel', '輪圈顏色', [[0, '原廠色'], [0x1b1c1e, '黑'], [0xb9bcc0, '銀'], [0xe9e8e2, '白'], [0x8a6a35, '古銅'], [0xc99a2e, '金'], [0xb3231b, '紅'], [0x1f58b0, '藍'], [0x2f7d46, '綠'], [0xd96a1b, '橘']], null, 'sw'],
+  ['bead', 'wheel', '防脫圈', [[0, '不裝'], [0x2c2e30, '黑'], [0xc4c7ca, '銀'], [0xb3231b, '紅'], [0x1f58b0, '藍'], [0xc99a2e, '金'], [0xd96a1b, '橘'], [0x7ac142, '螢光綠']], '鎖在輪圈外緣的那一圈。', 'sw'],
+  ['letter', 'wheel', '胎壁白字', 1, '胎壁印上白色字樣'],
+  ['fin', 'look', '烤漆質感', [['gloss', '亮光'], ['metal', '金屬'], ['matte', '消光'], ['pearl', '珠光']]],
+  ['decal', 'look', '車身彩繪', [['none', '素色'], ['stripe', '賽車雙線'], ['retro', '復古色帶'], ['mount', '山稜線'], ['two', '雙色下半身'], ['camo', '迷彩']]],
+  ['dcol', 'look', '彩繪顏色', [[WH, '白'], [INK, '黑'], [0xc4261c, '紅'], [0xd9801f, '橘'], [0xe0b52a, '黃'], [0x2b6a45, '綠'], [0x2460a8, '藍'], [0xd9739a, '粉紅']], null, 'sw'],
+  ['roofc', 'look', '車頂顏色', [[-1, '原廠'], [WH, '白'], [INK, '黑'], [0xc4261c, '紅'], [0x33507a, '藍'], [0xb9a47c, '沙']], null, 'sw'],
+  ['hoodc', 'look', '引擎蓋顏色', [[-1, '同車色'], [INK, '黑'], [WH, '白'], [0xc4261c, '紅'], [0xd9801f, '橘']], null, 'sw'],
+  ['acc', 'look', '拖車鉤與彈簧', [[RED, '紅'], [0xd9801f, '橘'], [0xe0b52a, '黃'], [0x5fae2f, '綠'], [0x2460a8, '藍'], [0x7a3fa8, '紫'], [0xd9739a, '粉紅'], [0xb9bcc0, '銀']], null, 'sw'],
+  ['tint', 'look', '深色隔熱紙', 1, ''],
+  ['top', 'fun', '車頂', [['none', '不裝'], ['rack', '行李架'], ['gear', '行李架加裝備'], ['tent', '車頂帳篷'], ['board', '衝浪板'], ['sofa', '懶骨頭']]],
+  ['lamp', 'fun', '車頂燈', [['none', '不裝'], ['bar', '長條燈'], ['round', '四顆圓燈']]],
+  ['glow', 'fun', '底盤燈', [[0, '不裝'], [0xfff0d8, '暖白'], [0x4aa8ff, '藍'], [0xff3a28, '紅'], [0x58ff6a, '綠'], [0xb060ff, '紫']], '晚上會照亮車底的石頭。', 'sw'],
+  ['cover', 'fun', '備胎蓋', [['none', '不蓋'], ['smile', '笑臉'], ['tw', '台灣'], ['bear', '黑熊'], ['slip', '藍白拖']], '車尾有掛備胎的車才看得到。'],
+  ['driver', 'fun', '駕駛人偶', 1, '戴安全帽的小人坐在駕駛座'],
+  ['duck', 'fun', '儀表台小鴨', 1, '三隻黃色小鴨排排站'],
+  ['flag', 'fun', '安全旗', 1, '長竿子會跟著車身晃'],
+  ['flap', 'fun', '擋泥板', 1, '輪子後面掛一片'],
+  ['tool', 'fun', '圓鍬', 1, '綁在車側'],
+  ['plate', 'fun', '車牌文字', 'txt', '最多 8 個字'],
+];
+const fun0 = { rimc: 0, fin: 'gloss', decal: 'none', dcol: WH, roofc: -1, hoodc: -1, acc: RED, tint: 0, glow: 0, cover: 'none', driver: 0, duck: 0, flag: 0, flap: 0, tool: 0, plate: '', letter: 0 };
+export const STOCK = { tyre: 'stock', size: 0, lift: 0, damp: 'stock', wide: 0, lock: 0, bump: 0, snork: 0, slide: 0, ballast: 0, rim: 'stock', bead: 0, top: 'none', lamp: 'none', ...fun0 };
+export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock: 1, bump: 1, snork: 1, slide: 1, bead: 0x2c2e30, top: 'gear', lamp: 'bar' };
+/** 競技車可以換的項目 */
+export const BUGGY = new Set(['rim', 'rimc', 'bead', 'letter', 'fin', 'decal', 'dcol', 'acc', 'glow', 'driver', 'flag', 'plate', 'tyre', 'ballast', 'damp']);
+export const norm = m => m === true ? { ...FULL } : !m ? { ...STOCK } : { ...STOCK, ...m };
+const PHY = ['tyre', 'size', 'lift', 'damp', 'wide', 'lock', 'bump', 'snork', 'slide', 'ballast'];
+/** 成績分開記：只看影響性能的項目 */
+export const modKey = m => { const s = JSON.stringify(PHY.map(k => m[k])); if (s === JSON.stringify(PHY.map(k => FULL[k]))) return 'k'; if (s === JSON.stringify(PHY.map(k => STOCK[k]))) return ''; let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt()) >>> 0; return 'm' + h.toString(36); };
+/** 隨機外觀：性能不動 */
+export function shuffle(m) { const o = { ...m }; for (const [k, , , L] of MODS) { if (PHY.includes(k) || k === 'plate') continue; o[k] = L === 1 ? +(Math.random() < .5) : L[Math.floor(Math.random() * L.length)][0]; } return o; }
+
+/* 輪胎：gr 抓地倍率、mud 泥沙加成、sink 下陷倍率 */
+const TYRE = { stock: [1, 1, 1], at: [1.03, 1.05, .95], mt: [1, 1.1, .9], sticky: [1.14, .97, 1] };
+/** 回傳套用改裝後的規格；kit 可為 true（全套）、false（原廠）或改裝物件；rc 為遙控車手感 */
+export function build(car, kit, rc) {
+  const c = JSON.parse(JSON.stringify(car)), m = c.mod = norm(kit), bug = c.id === 'crawler'; let lift = 0;
+  if (bug) { Object.assign(m, { size: 0, lift: 0, wide: 0, lock: 1, bump: 1, snork: 0, slide: 0 }); if (m.tyre === 'stock') m.tyre = 'sticky'; }
+  else {
+    const full = c.id === 'jimny' ? .16 : c.id === 'bronco' ? .06 : .095, R = c.R * (1 + [0, .5, 1, 1.5][m.size] * full), dR = R - c.R; lift = m.lift = Math.max(m.lift, Math.ceil(Math.max(0, dR - .036) * 100) / 100); const n = m.size / 2;
+    c.gc += dR + lift; c.cg += dR + lift * .8; c.hgt += dR + lift; c.R = R; c.tw *= 1 + .15 * Math.min(n, 1.2); c.trav = [c.trav[0] + Math.min(lift, .12), c.trav[1] + Math.min(lift, .1) * .4]; c.mass += m.size * 12 + (m.bump ? 45 : 0) + (m.slide ? 26 : 0); c.T = c.T.map(t => t + m.wide); if (m.lock) c.lock = [1, 1]; if (m.snork) { c.wade += .1; c.intake += .55; }
+    const a = lift * 40 + m.size, b = m.bump ? 1 : 0; c.ang = [c.ang[0] + a + b, c.ang[1] + a, c.ang[2] + a].map(v => Math.round(v)); c.k = c.k.map(k => k * (1 + lift * .8)); c.final *= 1 + (c.id === 'jimny' ? .18 : .08) * n;
+  }
+  const y = TYRE[m.tyre]; c.gr = bug ? y[0] / 1.14 : y[0]; c.mud = y[1]; c.flot = y[2]; c.lift = lift; c.kit = !!m.bump;
+  if (m.damp === 'soft') { c.k = c.k.map(k => k * .84); c.c = c.c.map(k => k * .92); c.arb *= .6; c.trav = [c.trav[0] + .04, c.trav[1] + .02]; } else if (m.damp === 'firm') { c.k = c.k.map(k => k * 1.12); c.c = c.c.map(k => k * 1.35); c.arb *= 1.25; }
+  if (m.ballast) { c.mass += 80; c.cg -= .05; }
+  c.crawl = c.gears[0] * c.final * c.low; return rc ? toRC(c) : c;
+}
+/* 遙控攀岩車：電動馬達直驅、前後軸鎖死、拖曳煞車、大轉角、軟避震、前重。尺度仍用全尺寸計算，遊戲再把時間加快，看起來就像小車 */
+function toRC(c) {
+  const w = c.mass; c.rc = 1; c.sus = 'ss'; c.mt = false; c.diesel = false; c.awd = 1; c.tc = 0; c.lock = [1, 1]; c.steer = 43; c.arb = 500; c.k = [w * .0105, w * .0105]; c.c = [w * .00125, w * .00125]; c.trav = [.30, .16]; c.fw = Math.max(c.fw, .57); c.cg -= .11; c.gc += .05; c.gr *= 1.06; c.intake = 9; /* 電子裝置都防水 */ c.wade += .25; c.cda = .6;
+  c.gears = [1]; c.rev = 1; c.final = 19; c.low = 2.1; c.idle = 0; c.red = 3400; c.Ie = .004; const T = w * 9.81 * c.R * 1.5 / (c.final * c.low); c.tq = [[1, T], [1700, T * .9], [2800, T * .5], [3500, 0]]; c.crawl = c.final * c.low; return c;
+}

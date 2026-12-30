@@ -33,10 +33,4 @@ export const CARS = [
     L: 2.79, T: [1.86, 1.86], len: 3.95, wid: 2.2, hgt: 1.85, mass: 1720, R: .51, tw: .37, fw: .52, cg: .74, gc: .46, sus: 'ss', trav: [.34, .22], k: [21, 21], c: [2.6, 2.6], arb: 1500, ang: [78, 48, 72], wade: .95, intake: 1.35,
     tq: [[700, 330], [1500, 440], [3000, 520], [4600, 575], [5900, 520], [6600, 400]], idle: 750, red: 6600, Ie: .2, gears: [2.48, 1.48, 1], rev: 2.08, final: 5.38, low: 3.8, lock: [1, 1], steer: 40, rsteer: 28, cda: 1.6, hp: 430 },
 ];
-/** 改裝套件：升高、加大胎、差速鎖、防護 */
-export function build(car, kit) {
-  const c = JSON.parse(JSON.stringify(car)); c.kit = !!kit && c.id !== 'crawler';
-  if (c.kit) { const up = c.id === 'jimny' ? 1.16 : c.id === 'bronco' ? 1.06 : 1.095, R = c.R * up, lift = .05; c.gc += R - c.R + lift; c.cg += R - c.R + lift * .8; c.hgt += R - c.R + lift; c.R = R; c.tw *= 1.15; c.trav = [c.trav[0] + .05, c.trav[1] + .02]; c.lock = [1, 1]; c.mass += 95; c.T = c.T.map(t => t + .05); c.wade += .1; c.intake += .55; c.lift = lift; c.ang = [c.ang[0] + 5, c.ang[1] + 4, c.ang[2] + 4]; c.k = c.k.map(k => k * 1.04); c.final *= c.id === 'jimny' ? 1.18 : 1.08; }
-  if (c.id === 'crawler') { c.kit = true; c.lift = 0; }
-  c.crawl = c.gears[0] * c.final * c.low; return c;
-}
+export { build } from './mods.js';

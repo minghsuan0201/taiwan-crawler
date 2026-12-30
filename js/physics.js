@@ -48,13 +48,13 @@ export class Vehicle {
   step(inp) {
     const s = this.s, near = this.g.near(this.p[0], this.p[2], s.L + 1.4, this.p[1]); this.near = near; this.scrape = 0; this.hit = 0; this.contacts.length = 0;
     this.rot(); const R = this.R, fv = -(R[2] * this.v[0] + R[5] * this.v[1] + R[8] * this.v[2]); this.fv = fv; this.speed = Math.hypot(...this.v);
-    const lim = s.steer * Math.PI / 180 * cl(1.15 - Math.abs(fv) / 30, .22, 1), tgt = inp.steer * lim, rate = (Math.abs(fv) > 1 ? 1.05 : .72) * (Math.abs(tgt) < Math.abs(this.steer) ? 1.35 : 1) / 60; // 打到底約 0.6 秒，回正較快
+    const lim = s.steer * Math.PI / 180 * cl(1.15 - Math.abs(fv) / 30, .22, 1), tgt = inp.steer * lim, rate = (Math.abs(fv) > 1 ? 1.05 : .72) * (Math.abs(tgt) < Math.abs(this.steer) ? 1.35 : 1) * (s.rc ? 2.4 : 1) / 60; // 打到底約 0.6 秒，回正較快
     this.steer += cl(tgt - this.steer, -rate, rate);
     if (s.rsteer) this.rsteer += cl((inp.rsteer || 0) * s.rsteer * Math.PI / 180 - this.rsteer, -.02, .02);
-    for (const w of this.wheels) { const c = this.toWorld([w.x, this.hy + w.z - s.R, this.ax[w.a]]); w.surf = this.g.surf(c[0], c[2]); if (this.aid && w.surf.mu < .52) w.surf.mu = w.surf.mu * .35 + .338; const a = w.a ? this.rsteer : this.steer; w.st = a ? Math.atan(s.L / (s.L / Math.tan(a) + w.sd * -s.T[0] / 2 * (w.a ? -1 : 1))) : 0; if (!isFinite(w.st)) w.st = 0; }
+    for (const w of this.wheels) { const c = this.toWorld([w.x, this.hy + w.z - s.R, this.ax[w.a]]); w.surf = this.g.surf(c[0], c[2]); if (this.aid && w.surf.mu < .52) w.surf.mu = w.surf.mu * .35 + .338; if (s.mud !== 1 && s.mud && w.surf.soft > .1) w.surf.mu *= 1 + (s.mud - 1) * cl(w.surf.soft * 2.5, 0, 1); const a = w.a ? this.rsteer : this.steer; w.st = a ? Math.atan(s.L / (s.L / Math.tan(a) + w.sd * -s.T[0] / 2 * (w.a ? -1 : 1))) : 0; if (!isFinite(w.st)) w.st = 0; }
     this.auto(inp); this.fluid(); inp = this.help(inp);
     for (let i = 0; i < SUB; i++) this.sub(inp);
-    for (const w of this.wheels) { w.rot = (w.rot + w.om / 60) % 6283.185; const v = Math.hypot(this.v[0], this.v[2]); const so = w.surf.soft, st = so * (.045 + .10 * cl((this.psi - 8) / 30, 0, 1)) * cl(w.N / 5000, 0, 1.4), sl = Math.abs(w.slip); w.sink += (st - w.sink) * cl(v / 60 / .7, 0, 1) + (so > .05 && w.contact ? Math.min(sl, 6) * so * (this.aid ? .02 : .055) / 60 : 0); if (so < .05) w.sink *= .9; w.sink = cl(w.sink, 0, s.R * Math.min(.72, .12 + so * 1.3)); }
+    for (const w of this.wheels) { w.rot = (w.rot + w.om / 60) % 6283.185; const v = Math.hypot(this.v[0], this.v[2]); const so = w.surf.soft, st = so * (s.flot || 1) * (.045 + .10 * cl((this.psi - 8) / 30, 0, 1)) * cl(w.N / 5000, 0, 1.4), sl = Math.abs(w.slip); w.sink += (st - w.sink) * cl(v / 60 / .7, 0, 1) + (so > .05 && w.contact ? Math.min(sl, 6) * so * (this.aid ? .02 : .055) / 60 : 0); if (so < .05) w.sink *= .9; w.sink = cl(w.sink, 0, s.R * Math.min(.72, .12 + so * 1.3)); }
     this.thud = 0; for (const w of this.wheels) { const f = w.N / (this.Mt * G / 4), j = f - (w.lN ?? 1); w.lN = f; if (j > .9 && f > 2.6) this.thud = Math.max(this.thud, (f - 2.2) / 4); } // 輪胎載重突增 → 懸吊壓縮的悶響
     this.t += 1 / 60; const n = Math.hypot(...this.q); for (let i = 0; i < 4; i++) this.q[i] /= n; this.rot(); if (!isFinite(this.p[0] + this.q[0] + this.w[0])) { this.bad = true; }
   }
@@ -88,7 +88,7 @@ export class Vehicle {
     const r0 = R[0], r3 = R[3], r6 = R[6], u0 = R[1], u1 = R[4], u2 = R[7], b0 = R[2], b1 = R[5], b2 = R[8];           // right, up, back
     let Fx = this.ff[0], Fy = this.ff[1], Fz = this.ff[2], Tx = this.ft[0], Ty = this.ft[1], Tz = this.ft[2];
     const add = (fx, fy, fz, x, y, z) => { Fx += fx; Fy += fy; Fz += fz; Tx += y * fz - z * fy; Ty += z * fx - x * fz; Tz += x * fy - y * fx; };
-    const pf = cl((this.psi - 6) / 28, 0, 1.3), kn = (6800 + 15500 * pf) * (s.tw / .28), d0 = .05 + .03 * pf, side = s.R * .36, near = this.near, tyreMu = (1.17 - .17 * pf) * (this.aid ? 1 + .22 * cl((9 - Math.abs(this.fv)) / 4, 0, 1) : 1), Q = [0, 0, 0, 0], Tw = this._Tw || (this._Tw = [0, 0, 0, 0]), AM = [0, 0], AF = [0, 0];
+    const pf = cl((this.psi - 6) / 28, 0, 1.3), kn = (6800 + 15500 * pf) * (s.tw / .28), d0 = .05 + .03 * pf, side = s.R * .36, near = this.near, tyreMu = (s.gr || 1) * (1.17 - .17 * pf) * (this.aid ? 1 + .22 * cl((9 - Math.abs(this.fv)) / 4, 0, 1) : 1), Q = [0, 0, 0, 0], Tw = this._Tw || (this._Tw = [0, 0, 0, 0]), AM = [0, 0], AF = [0, 0];
     for (let i = 0; i < 4; i++) {
       const W = this.wheels[i], a = W.a, solid = s.sus[a] === 's', ot = this.wheels[i ^ 1], phi = solid ? (W.sd > 0 ? W.z - ot.z : ot.z - W.z) / s.T[a] : -W.sd * W.z * .12, dphi = solid ? (W.sd > 0 ? W.dz - ot.dz : ot.dz - W.dz) / s.T[a] : 0;
       // 輪心與輪軸方向
@@ -166,18 +166,19 @@ export class Vehicle {
     let rpm = E.w * 9.549; const sh = this.shiftT > 0 && this.gear ? this.shaft() * this.ratio() : -1, thr = !E.on ? 0 : sh >= 0 ? cl((sh - E.w) * .012, 0, .5) : inp.thr, /* 換檔時收油門，降檔補油對轉速 */ idle = E.on ? cl((s.idle + 40 - rpm) / 160, 0, .5) : 0, cut = rpm > s.red ? 0 : 1, fr = E.on ? 8 + rpm * (s.diesel ? .0125 : .0092) : 60; let Te = Math.max(thr * cut, idle) * (this.torque(rpm) + fr) - fr; E.load = Math.max(thr * cut, idle * .5);
     for (let i = 0; i < 4; i++) W[i].om += Tw[i] / Iw * D;
     const ws = this.shaft(), Is = Iw * (four ? 4 : 2) + .8; let Tt = 0;                                                // 變速箱輸出（引擎側扭矩）
-    if (G1) { const wt = ws * G1; let we = E.w + Te / s.Ie * D;
+    if (s.rc) { const wt = ws * G1, J = G1 ? Is / (G1 * G1) + s.Ie : 1, mx = this.torque(Math.max(1, wt * 9.549)), pk = s.tq[0][1], thr = inp.thr < .03 ? 0 : inp.thr; E.on = true; Tt = G1 ? cl((thr * s.red * .1047 - wt) * J / D * .3, -pk, thr ? mx : 0) * Is / (Is + s.Ie * G1 * G1) : 0; E.load = cl(Tt / pk); E.w = Math.abs(wt); } /* 電變控制轉速：油門＝想要的速度 */
+    else if (G1) { const wt = ws * G1; let we = E.w + Te / s.Ie * D;
       if (s.mt) { const rs = we * 9.549, tg = s.idle * .95 + 1500 * inp.thr, lock = Math.abs(wt) * 9.549 > s.idle * .8 && Math.abs(we - wt) < 12, cap = (inp.clutch ? 0 : 1) * 260 * (lock ? 1 : Math.max(cl((rs - tg * .72) / (tg * .3), 0, 1), cl((wt - we) / 30, 0, 1))); Tt = cl((we - wt) / (D * (1 / s.Ie + G1 * G1 / Is)), -cap, cap); E.w = we - Tt / s.Ie * D; Tt *= .95; }
       else { const pk = s.tq.reduce((m, t) => Math.max(m, t[1]), 0), C = pk / Math.pow(235, 2), wr = Math.max(we, 1), sr = wt / wr; let Tp, tr = 1;
         if (sr < 1) { const r = Math.max(sr, -.3); Tp = C * wr * wr * (1 - Math.pow(Math.max(r, 0), 5)) * (1 + .15 * Math.max(0, -r)); tr = 1 + .95 * Math.max(0, 1 - Math.max(r, 0) / .86); if (r > .86) Tp += (wr - wt) * .8; } else Tp = -Math.min((wt - wr) * 1.5, pk * .8);
         const slope = Math.abs(Tp) / Math.max(12, Math.abs(wr - wt)) + .4; Tp /= 1 + D / s.Ie * slope; Tt = Tp * tr / (1 + D * G1 * G1 / Is * slope); E.w = we - Tp / s.Ie * D; Tt *= .94; } }
     else E.w += Te / s.Ie * D;
-    if (E.w < 15) { E.w = E.on ? Math.max(E.w, s.mt ? 0 : 25) : Math.max(0, E.w); if (E.on && s.mt && E.w < 25 && !this.assist) E.w = 25; } if (E.w * 9.549 < 150 && !E.on) E.w = Math.max(0, E.w - 40 * D);
+    if (!s.rc && E.w < 15) { E.w = E.on ? Math.max(E.w, s.mt ? 0 : 25) : Math.max(0, E.w); if (E.on && s.mt && E.w < 25 && !this.assist) E.w = 25; } if (E.w * 9.549 < 150 && !E.on) E.w = Math.max(0, E.w - 40 * D);
     E.T = Tt; const Tx = Tt * G1, per = Tx / (four ? 4 : 2); if (four) for (const w of W) w.om += per / Iw * D; else { W[2].om += per / Iw * D; W[3].om += per / Iw * D; }
     // 煞車（含電子循跡）與滾阻 → 限幅趨零；差速鎖與分動箱 → 投影
     const bmax = this.Mt * 9.81 * s.R * .62, hold = this.gear === 0 && inp.park ? 1 : 0;
     for (let it = 0; it < 2; it++) {
-      for (let i = 0; i < 4; i++) { const w = W[i], a = w.a; let T = inp.brk * bmax * (a ? .38 : .62) * .5 * 2 + (a ? inp.hand * bmax * .8 : 0) + hold * bmax; if (it === 0) { T += w.rr || 0; if (s.tc && this.esc && !this.locks[a] && !this.al[a] && inp.thr > .05 && Math.abs(w.om) > Math.abs(W[i ^ 1].om) + 1.2) T += 900 * cl((Math.abs(w.om) - Math.abs(W[i ^ 1].om) - 1.2) / 3, 0, 1) * (s.id === 'jimny' ? .5 : 1.3); }
+      for (let i = 0; i < 4; i++) { const w = W[i], a = w.a; let T = inp.brk * bmax * (a ? .38 : .62) * .5 * 2 + (a ? inp.hand * bmax * .8 : 0) + hold * bmax; if (s.rc) T += bmax * .5 * cl(1 - inp.thr / .05, 0, 1); /* 放開油門就煞住 */ if (it === 0) { T += w.rr || 0; if (s.tc && this.esc && !this.locks[a] && !this.al[a] && inp.thr > .05 && Math.abs(w.om) > Math.abs(W[i ^ 1].om) + 1.2) T += 900 * cl((Math.abs(w.om) - Math.abs(W[i ^ 1].om) - 1.2) / 3, 0, 1) * (s.id === 'jimny' ? .5 : 1.3); }
         const d = T / Iw * D * (it ? .5 : 1); w.om = Math.abs(w.om) <= d ? 0 : w.om - Math.sign(w.om) * d; }
       for (let a = 0; a < 2; a++) { const l = W[a * 2], r = W[a * 2 + 1], d = l.om - r.om, lk = this.locks[a] || this.al[a] ? 1e9 : a ? 60 : 18, m = lk * D / Iw; const j = cl(d / 2, -m, m); l.om -= j; r.om += j; }
       if (four) { const f = (W[0].om + W[1].om) / 2, r = (W[2].om + W[3].om) / 2, j = cl((f - r) / 2, -clk, clk); W[0].om -= j; W[1].om -= j; W[2].om += j; W[3].om += j; }

@@ -73,6 +73,8 @@
 - 新增車款要改三處：`js/vehicles.js`（規格）、`js/carmodel.js`（外觀 `X.<id>`）、`js/audio.js`（引擎聲 `ENG`）。`lc80`、`patrol`（Y60）的齒比、扭力曲線中段、接近／離去角與懸吊參數含估計值，未逐項對過原廠手冊
 - 獨立網站版：`node tools/site.mjs <輸出資料夾>` 產生可直接放到任何靜態空間的版本（加上 `manifest.webmanifest`、`sw.js` 離線快取、圖示；範本在 `tools/site/`）。約 92 MB、325 個檔案，路徑都是相對的，放在子目錄也能跑
 - 雲層：細紋理用較小的層間位移（`cl` 的 `pf`），避免貼近地平線出現橫紋；車漆底層 `specularIntensity` 壓低，避免和透明漆重複反光而褪色
+- 車子的打光都在 `sky.js` 的 `Env.car(M)`。three 會把天光加兩次（一次當環境光、一次當反射），那裡先把 `radiance`、`clearcoatRadiance` 歸零再加環境貼圖，並拿掉重複的 `getIBLIrradiance`；非金屬的底色再壓暗一點，因為曝光是照地面調的。three 升級時要重看這幾行有沒有對上（字串沒對上不會報錯，只會褪色）。
+- 側板的橫排由 `carkit.js` 的 `rows()` 決定：高度固定、折線附近加密，輪拱挖掉的地方直接收到拱邊。不要改回照每一站的高度平均分，折線會在輪拱上方起皺。
 
 ## 操控、車燈、手機效能
 - 觸控轉向四種（`js/hud.js` 的 `STEER`）：滑桿、方向盤、左右鍵、傾斜；可左右對調、調大小。鍵盤按鍵可自訂（`js/input.js` 的 `BIND`，存在 `opt.keys`）

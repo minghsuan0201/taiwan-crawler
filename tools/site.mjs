@@ -1,7 +1,9 @@
 /* node tools/site.mjs <輸出資料夾>：打包成可放到任何靜態網站空間的獨立版（可安裝、可離線） */
-import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
+import fs from 'fs'; import path from 'path'; import crypto from 'crypto'; import { execSync } from 'child_process';
 const root = path.resolve(import.meta.dirname, '..'), out = path.resolve(process.argv[2] || '../taiwan-crawler-site'), S = path.join(root, 'tools/site');
 if (fs.existsSync(out) && !fs.existsSync(path.join(out, 'sw.js')) && fs.readdirSync(out).length) { console.error('輸出資料夾已有別的檔案，請換一個：' + out); process.exit(1); }
+/* data/ 的檔案存進手機後不會重抓：內容改了就一定要換檔名，不然舊圖會配上新程式 */
+{ let m = ''; try { m = execSync('git diff HEAD --diff-filter=M --name-only -- docs/data', { cwd: root }).toString().trim(); } catch { } if (m) { console.error('這些資料檔改了內容卻沒換檔名，請換新檔名：\n' + m); process.exit(1); } }
 fs.mkdirSync(out, { recursive: true }); const same = d => { try { return fs.realpathSync(path.join(root, d)) === fs.realpathSync(path.join(out, d)); } catch { return false; } }; for (const d of ['js', 'css', 'data']) if (!same(d)) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true, force: true });
 for (const n of [512, 192, 180]) fs.copyFileSync(path.join(S, `icon-${n}.png`), path.join(out, `icon-${n}.png`));
 const head = `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0f3448"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="台灣攀岩車">\n</head>`;

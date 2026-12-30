@@ -14,19 +14,19 @@ export const MODS = [
   ['slide', 'perf', '側邊護桿與護板', 1, '側面可以靠著石頭滑過去'],
   ['ballast', 'perf', '低重心配重', 1, '輪子和車軸加重，重心降低，陡坡更穩'],
   ['rim', 'wheel', '輪圈樣式', [['stock', '原廠'], ['split', '雙肋五爪'], ['six', '粗六爪'], ['ten', '十爪'], ['steel', '圓孔鐵圈'], ['mesh', '網狀'], ['deep', '深唇五爪'], ['turbo', '渦輪扇']]],
-  ['rimc', 'wheel', '輪圈顏色', [[0, '原廠色'], [0x1b1c1e, '黑'], [0xb9bcc0, '銀'], [0xe9e8e2, '白'], [0x8a6a35, '古銅'], [0xc99a2e, '金'], [0xb3231b, '紅'], [0x1f58b0, '藍'], [0x2f7d46, '綠'], [0xd96a1b, '橘']], null, 'sw'],
-  ['bead', 'wheel', '防脫圈', [[0, '不裝'], [0x2c2e30, '黑'], [0xc4c7ca, '銀'], [0xb3231b, '紅'], [0x1f58b0, '藍'], [0xc99a2e, '金'], [0xd96a1b, '橘'], [0x7ac142, '螢光綠']], '鎖在輪圈外緣的那一圈。', 'sw'],
+  ['rimc', 'wheel', '輪圈顏色', [[0, '原廠色'], [0x1b1c1e, '黑'], [0x55595d, '槍灰'], [0xb9bcc0, '銀'], [0xe9e8e2, '白'], [0x8a6a35, '古銅'], [0x9c8c68, '沙']], null, 'sw'],
+  ['bead', 'wheel', '防脫圈', [[0, '不裝'], [0x2c2e30, '黑'], [0x55595d, '槍灰'], [0xc4c7ca, '銀'], [0xb3231b, '紅'], [0x1f58b0, '藍']], '鎖在輪圈外緣的那一圈。', 'sw'],
   ['letter', 'wheel', '胎壁白字', 1, '胎壁印上白色字樣'],
-  ['fin', 'look', '烤漆質感', [['gloss', '亮光'], ['metal', '金屬'], ['matte', '消光'], ['pearl', '珠光']]],
-  ['decal', 'look', '車身彩繪', [['none', '素色'], ['stripe', '賽車雙線'], ['retro', '復古色帶'], ['mount', '山稜線'], ['two', '雙色下半身'], ['camo', '迷彩']]],
-  ['dcol', 'look', '彩繪顏色', [[WH, '白'], [INK, '黑'], [0xc4261c, '紅'], [0xd9801f, '橘'], [0xe0b52a, '黃'], [0x2b6a45, '綠'], [0x2460a8, '藍'], [0xd9739a, '粉紅']], null, 'sw'],
-  ['roofc', 'look', '車頂顏色', [[-1, '原廠'], [WH, '白'], [INK, '黑'], [0xc4261c, '紅'], [0x33507a, '藍'], [0xb9a47c, '沙']], null, 'sw'],
-  ['hoodc', 'look', '引擎蓋顏色', [[-1, '同車色'], [INK, '黑'], [WH, '白'], [0xc4261c, '紅'], [0xd9801f, '橘']], null, 'sw'],
-  ['acc', 'look', '拖車鉤與彈簧', [[0, '原廠'], [RED, '紅'], [0xd9801f, '橘'], [0xe0b52a, '黃'], [0x5fae2f, '綠'], [0x2460a8, '藍'], [0x7a3fa8, '紫'], [0xd9739a, '粉紅'], [0xb9bcc0, '銀']], null, 'sw'],
+  ['fin', 'look', '烤漆質感', [['gloss', '亮光'], ['metal', '金屬'], ['matte', '消光']]],
+  ['decal', 'look', '塗裝', [['none', '素色'], ['two', '雙色下半身'], ['pin', '側邊細線'], ['glare', '引擎蓋防眩黑'], ['guard', '下緣防刮黑漆']], '都是原廠車和老越野車常見的樣式。'],
+  ['dcol', 'look', '雙色與細線的顏色', [[WH, '白'], [0xb2b5b5, '銀'], [0x4b4f53, '槍灰'], [INK, '黑'], [0xb8a684, '沙'], [0x2b4334, '墨綠'], [0x22344e, '深藍'], [0x5d1d1a, '酒紅']], null, 'sw'],
+  ['roofc', 'look', '車頂顏色', [[-1, '原廠'], [WH, '白'], [INK, '黑'], [0x4b4f53, '槍灰'], [0xb9a47c, '沙']], null, 'sw'],
+  ['hoodc', 'look', '引擎蓋顏色', [[-1, '同車色'], [INK, '消光黑']], null, 'sw'],
+  ['acc', 'look', '拖車鉤與彈簧', [[0, '原廠'], [INK, '黑'], [0xb9bcc0, '銀'], [RED, '紅'], [0xd8a826, '黃'], [0x2460a8, '藍']], null, 'sw'],
   ['tint', 'look', '深色隔熱紙', 1, ''],
   ['top', 'fun', '車頂', [['none', '不裝'], ['rack', '行李架'], ['gear', '行李架加裝備'], ['tent', '車頂帳篷'], ['board', '衝浪板'], ['sofa', '懶骨頭']]],
   ['lamp', 'fun', '車頂燈', [['none', '不裝'], ['bar', '長條燈'], ['round', '四顆圓燈']]],
-  ['glow', 'fun', '底盤燈', [[0, '不裝'], [0xfff0d8, '暖白'], [0x4aa8ff, '藍'], [0xff3a28, '紅'], [0x58ff6a, '綠'], [0xb060ff, '紫']], '晚上會照亮車底的石頭。', 'sw'],
+  ['glow', 'fun', '底盤燈', [[0, '不裝'], [0xfff0d8, '暖白'], [0xdfeaff, '冷白'], [0xffa030, '琥珀'], [0x4aa8ff, '藍'], [0xff3a28, '紅'], [0x58ff6a, '綠']], '晚上會照亮車底的石頭。', 'sw'],
   ['cover', 'fun', '備胎蓋', [['none', '不蓋'], ['smile', '笑臉'], ['tw', '台灣'], ['bear', '黑熊'], ['slip', '藍白拖']], '車尾有掛備胎的車才看得到。'],
   ['driver', 'fun', '駕駛人偶', 1, '戴安全帽的小人坐在駕駛座'],
   ['duck', 'fun', '儀表台小鴨', 1, '三隻黃色小鴨排排站'],
@@ -41,14 +41,18 @@ export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock:
 /** 競技車可以換的項目 */
 export const BUGGY = new Set(['rim', 'rimc', 'bead', 'letter', 'fin', 'decal', 'dcol', 'acc', 'glow', 'driver', 'flag', 'plate', 'tyre', 'ballast', 'damp']);
 /** 這台車用不到的項目：沒掛備胎、原廠就有雙鎖 */
-const NOSP = new Set(['lc250', 'lc80', 'hilux', 'raptor', 'gladiator']);
+const NOSP = new Set(['lc250', 'lc80', 'hilux', 'raptor', 'gladiator', 'xj', 'h1', 'delica']);
 export const fits = (c, k) => c.id === 'crawler' ? BUGGY.has(k) : !(k === 'cover' && NOSP.has(c.id)) && !(k === 'lock' && c.lock[0] && c.lock[1]);
-export const norm = m => m === true ? { ...FULL } : !m ? { ...STOCK } : { ...STOCK, ...m };
+/** 清單裡已經沒有的選項（例如拿掉的花俏塗裝）自動換回預設 */
+const fix = o => { for (const [k, , , L] of MODS) if (Array.isArray(L) && !L.some(q => q[0] === o[k])) o[k] = STOCK[k]; return o; };
+/** 這台車可以選的選項（管架車沒有引擎蓋可以貼防眩黑） */
+export const picks = (c, k, L) => c.id === 'crawler' && k === 'decal' ? L.filter(o => o[0] !== 'glare') : L;
+export const norm = m => m === true ? { ...FULL } : !m ? { ...STOCK } : fix({ ...STOCK, ...m });
 const PHY = ['tyre', 'size', 'lift', 'damp', 'wide', 'lock', 'bump', 'snork', 'slide', 'ballast'];
 /** 成績分開記：只看影響性能的項目 */
 export const modKey = m => { const s = JSON.stringify(PHY.map(k => m[k])); if (s === JSON.stringify(PHY.map(k => FULL[k]))) return 'k'; if (s === JSON.stringify(PHY.map(k => STOCK[k]))) return ''; let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt()) >>> 0; return 'm' + h.toString(36); };
-/** 隨機外觀：性能不動 */
-export function shuffle(m) { const o = { ...m }; for (const [k, , , L] of MODS) { if (PHY.includes(k) || k === 'plate') continue; o[k] = L === 1 ? +(Math.random() < .5) : L[Math.floor(Math.random() * L.length)][0]; } return o; }
+/** 隨機外觀：性能不動；外觀類多半維持原廠，配出來才像路上會看到的車 */
+export function shuffle(m) { const o = { ...m }; for (const [k, t, , L] of MODS) { if (PHY.includes(k) || k === 'plate') continue; o[k] = L === 1 ? +(Math.random() < .4) : Math.random() < (t === 'look' ? .55 : .3) ? L[0][0] : L[Math.floor(Math.random() * L.length)][0]; } return o; }
 
 /* 輪胎：gr 抓地倍率、mud 泥沙加成、sink 下陷倍率 */
 const TYRE = { stock: [1, 1, 1], at: [1.03, 1.05, .95], mt: [1, 1.1, .9], sticky: [1.14, .97, 1] };

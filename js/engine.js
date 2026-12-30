@@ -1,5 +1,5 @@
 /* 引擎聲：把真實錄音切成一次一次的點火，照轉速和汽缸順序重新排列。音色來自錄音，不會因為轉速變高就變尖 */
-export const RPM = [800, 1350, 2200, 3500, 5400], SRC = { jimny: 'samurai', wrangler: 'four', bronco: 'six', raptor: 'six', defender: 'six', lc250: 'light', lc80: 'truck', patrol: 'truck', hilux: 'light', gclass: 'v8', d90: 'diesel', lc70: 'truck', gladiator: 'six', crawler: 'v8' };
+export const RPM = [800, 1350, 2200, 3500, 5400], SRC = { jimny: 'samurai', wrangler: 'four', bronco: 'six', raptor: 'six', defender: 'six', lc250: 'light', lc80: 'truck', patrol: 'truck', hilux: 'light', gclass: 'v8', d90: 'diesel', lc70: 'truck', gladiator: 'six', crawler: 'v8', fj: 'six', xj: 'six', h1: 'truck', delica: 'four' };
 const TAU = Math.PI * 2;
 /** x 錄音、m 點火位置、e 汽缸設定、rpm；load 重油門。回傳 [Float32Array]，整數個循環，首尾相接 */
 export function bank(x, m, e, rpm, load, sr) {

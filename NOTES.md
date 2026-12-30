@@ -100,3 +100,12 @@
 - 選單音樂：`js/music.js` 合成 16 小節循環，第一次點選單才開始（瀏覽器限制），開車時淡出；`O.music`。
 - 真車引擎聲：`tools/enginesnd.py` 把 ESC-50 裡 CC0／CC BY 的引擎錄音剪成 `data/snd/*.wav`，`marks.json` 是每次點火的位置；`js/engine.js` 的 `bank()` 照汽缸點火角重新排列成五段轉速、鬆油門與重油門。下載失敗時退回 `audio.js` 的合成引擎。出處寫在操作說明裡，換錄音要一起改。
 - 連線：`js/net.js`，PeerJS（`js/lib/peerjs.min.js`，MIT）牽線、WebRTC 直連，星狀、房主轉送，最多 4 人。狀態 15 Hz、28 個數字（`pack()`），改格式要把 `VER` 加一。收到的車與房間資料都經 `cleanCar`／`cleanRoom`。朋友的車碰撞是 4 顆球（`ground.cars`，`sdf` 的 `ball`）。`?room=代碼` 是邀請連結。測試時用 `window.PEER_OPT` 指到本機的 peer 伺服器。
+
+## 2026-12-30 過門提示、撞樹、草木貼地、帶路、寫實塗裝
+- 車款 18 台（加 FJ Cruiser、Cherokee XJ、Hummer H1、得利卡）。
+- `course.js`：下一門有黃色光幕，過了變綠、漏掉變灰並提示。`guide` 是內部模式，由「帶路箭頭」開關觸發，不在 `MODES` 裡。
+- `route.js`：路線一定避開樹幹（`dodge` 推開整段線段，擠在樹叢裡就把那叢封掉重找）。改這裡後跑「路線有沒有穿過樹」的檢查。
+- `physics.js`：`slabs()`＋`stem()` 把車身當實心箱體對樹幹，不再從取樣點中間穿過去。
+- 遠處地形用較粗的網格畫，草木高度改讀 `uGH`（目前實際畫出來的高度），否則會浮空或埋進地裡。`W.ground()` 每次 LOD 更新時重填。
+- 塗裝只留寫實選項；舊存檔裡被拿掉的值由 `mods.js` 的 `fix()` 換回預設。
+- 畫質多一級 `ultra`；`quality.js` 的 `tier()` 判斷電腦顯示卡、`phone()` 判斷手機晶片。`twc.run` 是中斷旗標：載入或剛開始玩時整頁被系統關掉，下次自動降一級。

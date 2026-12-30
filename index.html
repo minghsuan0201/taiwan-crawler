@@ -35,7 +35,7 @@
     <div id="p-sky" class="body" hidden></div>
   </aside>
   <footer>
-    <div id="mode" role="radiogroup" aria-label="玩法"></div>
+    <div id="play"><div id="mode" role="radiogroup" aria-label="玩法"></div><button id="lead" role="switch" title="地上出現黃色箭頭帶你走。遊戲中按 J 也能開關"><i></i>帶路箭頭</button></div>
     <p id="sum"></p>
     <div class="row"><button id="b-help" class="ghost">操作說明</button><button id="b-set" class="ghost">設定</button><button id="go">出發</button></div>
   </footer>
@@ -47,6 +47,7 @@
 
 <section id="hud" hidden>
   <div id="h-place"><b id="h-name"></b><span id="h-alt"></span><span id="h-xy"></span></div>
+  <div id="gatep" aria-live="polite"></div>
   <div id="h-course" hidden><b id="c-time">0:00.0</b><span id="c-info"></span><span id="c-pen"></span></div>
   <div id="arrow" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 34 20 27 6 34Z"/></svg><span id="a-d"></span></div>
   <div id="names" aria-hidden="true"></div>

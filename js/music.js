@@ -31,6 +31,6 @@ export class Music {
   async set(want = this.want) {
     this.want = want; const go = want && this.on && !document.hidden, c = this.au.c; if (!c) return; if (!go) { if (this.s) { const s = this.s, g = this.g, t = c.currentTime; this.s = null; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .35); s.stop(t + 2.2); } return; } if (this.s || this.busy) return;
     if (!this.buf) { this.busy = true; try { const d = await render(), b = c.createBuffer(2, d.L, d.sr); b.copyToChannel(d.l, 0); b.copyToChannel(d.r, 1); this.buf = b; } finally { this.busy = false; } return this.set(); }
-    const s = this.s = c.createBufferSource(), g = this.g = c.createGain(); s.buffer = this.buf; s.loop = true; g.gain.setValueAtTime(0, c.currentTime); g.gain.setTargetAtTime(.42, c.currentTime, .5); s.connect(g).connect(this.au.out); s.start();
+    const s = this.s = c.createBufferSource(), g = this.g = c.createGain(); s.buffer = this.buf; s.loop = true; g.gain.setValueAtTime(0, c.currentTime); g.gain.setTargetAtTime(.42, c.currentTime, .5); s.connect(g).connect(this.au.mus); s.start();
   }
 }

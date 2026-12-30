@@ -1,7 +1,8 @@
 /* 卡車測試：node tools/stuck.mjs <餘數> <除數> [車 id] [秒數] — 模擬一般玩家（踩油門朝大方向開，卡住就倒車換邊），統計卡住次數與原因
-   環境變數：ONLY=0,8 只跑指定地點；STOCK=1 不裝套件；RC=1 遙控車手感；LOCK=1 開差速鎖；AID=1 開越野輔助；WET=1 雨天 */
-import fs from 'fs'; import '../js/core.js'; import '../js/gen.js';
+   環境變數：ONLY=0,8 只跑指定地點；STOCK=1 不裝套件；RC=1 遙控車手感；LOCK=1 開差速鎖；AID=1 開越野輔助；WET=1 雨天；OLD=1 用舊的車身碰撞點 */
+import './t/node3.mjs'; import fs from 'fs'; import '../js/core.js'; import '../js/gen.js';
 const { Ground } = await import('../js/ground.js'), { Vehicle } = await import('../js/physics.js'), { CARS, build } = await import('../js/vehicles.js'), TC = globalThis.TC, TG = globalThis.TG;
+const { CarModel } = await import('../js/carmodel.js'), SP = build(CARS.find(c => c.id === (process.argv[4] || 'wrangler')), !process.env.STOCK, +process.env.RC || 0), SH = process.env.OLD ? null : new CarModel(SP).shell();
 const R = new URL('../data/', import.meta.url).pathname, ix = JSON.parse(fs.readFileSync(R + 'index.json')), ab = q => { const b = fs.readFileSync(q); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const m = +process.argv[2] || 0, n = +process.argv[3] || 1, car = process.argv[4] || 'wrangler', sec = +process.argv[5] || 40, only = process.env.ONLY?.split(',').map(Number);
 for (let q = m; q < ix.spots.length; q += n) {
@@ -12,7 +13,7 @@ for (let q = m; q < ix.spots.length; q += n) {
   const src = { chunk: (X, Z) => memo(cc, X + ':' + Z, () => TG.chunk(0, X, Z).h), rocks: (t, i, j) => memo(rc, t + ':' + i + ':' + j, () => TG.rockList(TG.rocks(t, i, j))), trees };
   const x0 = s[4] - TC.W.cx, z0 = TC.W.cy - s[5], tot = { n: 0, d: 0, t: 0 }, why = {};
   for (const off of [0, 1.2, -1.2]) {
-    const V = new Vehicle(build(CARS.find(c => c.id === car), !process.env.STOCK, +process.env.RC || 0), new Ground(src)); V.place(x0, z0, s[7]); V.range = 2; V.psi = s[3] === 3 ? 14 : s[3] === 1 ? 16 : 20; V.g.wet = +process.env.WET || 0; V.aid = process.env.AID ? 1 : 0; if (process.env.LOCK || process.env.RC) V.locks = [1, 1];
+    const V = new Vehicle(SP, new Ground(src), SH); V.place(x0, z0, s[7]); V.range = 2; V.psi = s[3] === 3 ? 14 : s[3] === 1 ? 16 : 20; V.g.wet = +process.env.WET || 0; V.aid = process.env.AID ? 1 : 0; if (process.env.LOCK || process.env.RC) V.locks = [1, 1];
     let head = s[7] + off, last = [V.p[0], V.p[2]], lt = 0, rev = 0, side = 1;
     for (let t = 0; t < sec; t += 1 / 60) {
       const yaw = Math.atan2(V.R[2], V.R[8]), e = Math.atan2(Math.sin(yaw - head), Math.cos(yaw - head)), I = { hand: 0, rsteer: 0, winch: 0, brk: 0, thr: 1, steer: Math.max(-1, Math.min(1, e * 1.6)) };

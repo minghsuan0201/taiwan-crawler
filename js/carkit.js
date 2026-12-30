@@ -9,6 +9,8 @@ const sg = n => Math.max(5, Math.round(n * Kit.q));
 export class Kit {
   static q = 1;
   constructor() { this.b = new Map(); this.T = new THREE.Matrix4(); }
+  /** 後照鏡、擋泥板這類會讓開的零件：記下範圍，算實心車身時略過 */
+  soft(tag, f) { const a = new Map([...this.b].map(([k, b]) => [k, b.p.length])); f(); for (const [k, b] of this.b) { const s = a.get(k) || 0; if (b.p.length > s) (this.sk ||= []).push([k, s, b.p.length, tag]); } }
   bucket(m) { let b = this.b.get(m); if (!b) this.b.set(m, b = { p: [], n: [] }); return b; }
   /** 加入幾何；o:{at,rot,s,m(左右鏡射)} */
   add(mat, g, o = {}) { const M = new THREE.Matrix4().compose(new V3(...(o.at || [0, 0, 0])), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.rot || [0, 0, 0]))), new V3(...(o.s || [1, 1, 1]))), h = g.index ? g.toNonIndexed() : g; if (!h.attributes.normal) h.computeVertexNormals(); const N = new THREE.Matrix3().getNormalMatrix(M), P = h.attributes.position, Q = h.attributes.normal, v = new V3(), w = new V3(), b = this.bucket(mat), a = [], c = [];

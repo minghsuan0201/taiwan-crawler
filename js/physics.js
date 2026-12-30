@@ -1,10 +1,12 @@
 /* 車輛動力學：車身 6 自由度 + 每軸 2 自由度（整體橋上下/側傾或獨立）+ 4 輪轉動 + 引擎/變速箱。
    ground 介面：h(x,z,out)->out[0]=高, out[1..3]=法線；surf(x,z)->{mu,soft,rr,type}；rocks/trees 近鄰清單；water(x,z)->{wl,fx,fz} */
+import { feat } from './shell.js';
 const G = 9.81, SUB = 10, DT = 1 / 60 / SUB, NA = 22, NL = 3, NS = NA * NL;
 const cl = (v, a, b) => v < a ? a : v > b ? b : v;
 export class Vehicle {
-  constructor(spec, ground) {
-    this.s = spec; this.g = ground; const s = spec;
+  /** shell：車身實心外形（shell.js）。沒給就用舊的取樣點 */
+  constructor(spec, ground, shell = null) {
+    this.sh = shell; this.bumps = []; this.s = spec; this.g = ground; const s = spec;
     this.p = [0, 0, 0]; this.q = [0, 0, 0, 1]; this.v = [0, 0, 0]; this.w = [0, 0, 0]; this.R = new Float64Array(9);
     const mu = s.sus.split('').map((t, i) => (t === 's' ? 95 : 60) + 2 * (18 + 62 * (s.R - .3) * (s.tw / .25)));   // 簧下質量/軸
     this.ma = mu; this.M = s.mass + 90 - mu[0] - mu[1]; this.Mt = s.mass + 90;
@@ -28,7 +30,7 @@ export class Vehicle {
     for (const x of [-1, -.5, 0, .5, 1]) { P.push([x * hw * .9, Math.max(yf, y0 + .06), fo, .4, 2]); P.push([x * hw * .9, Math.max(yr, y0 + .06), ro, .4, 2]); P.push([x * hw * .5, Math.max(yf * .5 + y0 * .5, y0 + .03), (fo + f) / 2, .45, 0]); }
     const top = s.hgt - s.cg - .04, tw = hw * (buggy ? .62 : .8), hood = s.hgt * .6 - s.cg;
     for (const d of [-1, 1]) { P.push([d * tw, top, f + s.L * .42, .4, 3], [d * tw, top, f + s.L * .75, .4, 3], [d * tw, top, r + .1, .4, 3], [d * hw, hood, fo + .1, .4, 2], [d * hw, hood, ro - .05, .4, 2], [d * hw, hood, 0, .4, 2], [d * tw * .98, top * .7 + hood * .3, f + s.L * .35, .4, 3]); }
-    P.push([0, top + .02, f + s.L * .6, .4, 3]); return P;
+    P.push([0, top + .02, f + s.L * .6, .4, 3]); return this.sh ? P.filter(p => p[4] === 0) : P; /* 有實心外形時只留底盤的點 */
   }
   reset(x, y, z, yaw) { this.p = [x, y, z]; this.q = [0, Math.sin(yaw / 2), 0, Math.cos(yaw / 2)]; this.v = [0, 0, 0]; this.w = [0, 0, 0]; for (const w of this.wheels) { w.z = 0; w.dz = 0; w.om = 0; w.br.fill(0); w.sink = 0; } this.pb.fill(0); this.winch = null; this.eng.on = true; this.eng.flood = 0; this.eng.w = this.s.idle * .1047; }
   /** 把車放到 (x,z)：貼合坡面、離開岩石與地面 */
@@ -37,10 +39,11 @@ export class Vehicle {
     const pit = Math.atan(((fl + fr) - (rl + rr)) / 2 / s.L), rol = Math.atan(((fr + rr) - (fl + rl)) / 2 / s.T[0]), mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
     const y0 = (fl + fr) / 2 * (r / s.L) + (rl + rr) / 2 * (-f / s.L); this.reset(x, y0 + s.cg / Math.cos(pit) / Math.cos(rol) + .04, z, yaw); this.q = mul(mul(this.q, [Math.sin(pit / 2), 0, 0, Math.cos(pit / 2)]), [0, 0, Math.sin(rol / 2), Math.cos(rol / 2)]); this.rot();
     const near = g.near(x, z, s.L + 1.5, y0), c = new Float64Array(5); let up = 0; const chk = (P, m) => { g.h(P[0], P[2], o); let d = o[0] - P[1] - m; for (const k of near) { const e = g.sdf(k, P[0], P[1], P[2], c); if (e > 0) d = Math.max(d, e / Math.max(.3, c[1]) - m); } if (d > up) up = d; };
-    for (const l of this.pts) chk(this.toWorld(l), 0); for (const w of this.wheels) for (let i = 0; i < NS; i += 3) chk(this.toWorld([w.x, this.hy + this.loc[i * 3 + 1], this.ax[w.a] + this.loc[i * 3 + 2]]), .03); this.p[1] += Math.min(up, 3); return up;
+    for (const l of this.pts) chk(this.toWorld(l), 0); if (this.sh) { const Q = this.sh.pts, S = this.sh; for (let i = 0; i < Q.length; i += 3) chk(this.toWorld([Q[i], Q[i + 1], Q[i + 2]]), 0); for (const k of near) if (k.top) { const F = feat(k), l = [0, 0, 0]; for (let i = 0; i < F.length; i += 3) { this.toLocal(F[i], F[i + 1], F[i + 2], l); if (S.depth(l[0], l[1], l[2]) > .02 && S.at(1, l[0], l[2])) up = Math.max(up, l[1] + S.f[3]); } } } for (const w of this.wheels) for (let i = 0; i < NS; i += 3) chk(this.toWorld([w.x, this.hy + this.loc[i * 3 + 1], this.ax[w.a] + this.loc[i * 3 + 2]]), .03); this.p[1] += Math.min(up, 3); return up;
   }
   rot() { const [x, y, z, w] = this.q, R = this.R; R[0] = 1 - 2 * (y * y + z * z); R[1] = 2 * (x * y - w * z); R[2] = 2 * (x * z + w * y); R[3] = 2 * (x * y + w * z); R[4] = 1 - 2 * (x * x + z * z); R[5] = 2 * (y * z - w * x); R[6] = 2 * (x * z - w * y); R[7] = 2 * (y * z + w * x); R[8] = 1 - 2 * (x * x + y * y); }
   toWorld(l) { const R = this.R, p = this.p; return [p[0] + R[0] * l[0] + R[1] * l[1] + R[2] * l[2], p[1] + R[3] * l[0] + R[4] * l[1] + R[5] * l[2], p[2] + R[6] * l[0] + R[7] * l[1] + R[8] * l[2]]; }
+  toLocal(x, y, z, o) { const R = this.R, p = this.p, a = x - p[0], b = y - p[1], c = z - p[2]; o[0] = R[0] * a + R[3] * b + R[6] * c; o[1] = R[1] * a + R[4] * b + R[7] * c; o[2] = R[2] * a + R[5] * b + R[8] * c; return o; }
   torque(rpm) { const t = this.s.tq; if (rpm <= t[0][0]) return t[0][1] * cl(rpm / t[0][0], .3, 1); for (let i = 1; i < t.length; i++) if (rpm < t[i][0]) return t[i - 1][1] + (t[i][1] - t[i - 1][1]) * (rpm - t[i - 1][0]) / (t[i][0] - t[i - 1][0]); return 0; }
   ratio() { const s = this.s, g = this.gear; return g === 0 ? 0 : (g > 0 ? s.gears[g - 1] : -s.rev) * s.final * (this.range === 2 ? s.low : 1); }
   shift(g) { g = cl(g, -1, this.s.gears.length); if (g === this.gear) return; this.gear = g; this.shiftT = this.s.mt ? .3 : .16; }
@@ -52,7 +55,7 @@ export class Vehicle {
     this.steer += cl(tgt - this.steer, -rate, rate);
     if (s.rsteer) this.rsteer += cl((inp.rsteer || 0) * s.rsteer * Math.PI / 180 - this.rsteer, -.02, .02);
     for (const w of this.wheels) { const c = this.toWorld([w.x, this.hy + w.z - s.R, this.ax[w.a]]); w.surf = this.g.surf(c[0], c[2]); if (this.aid && w.surf.mu < .52) w.surf.mu = w.surf.mu * .35 + .338; if (s.mud !== 1 && s.mud && w.surf.soft > .1) w.surf.mu *= 1 + (s.mud - 1) * cl(w.surf.soft * 2.5, 0, 1); const a = w.a ? this.rsteer : this.steer; w.st = a ? Math.atan(s.L / (s.L / Math.tan(a) + w.sd * -s.T[0] / 2 * (w.a ? -1 : 1))) : 0; if (!isFinite(w.st)) w.st = 0; }
-    this.auto(inp); this.fluid(); inp = this.help(inp);
+    this.auto(inp); this.fluid(); inp = this.help(inp); if (this.sh) this.wide();
     for (let i = 0; i < SUB; i++) this.sub(inp);
     for (const w of this.wheels) { w.rot = (w.rot + w.om / 60) % 6283.185; const v = Math.hypot(this.v[0], this.v[2]); const so = w.surf.soft, st = so * (s.flot || 1) * (.045 + .10 * cl((this.psi - 8) / 30, 0, 1)) * cl(w.N / 5000, 0, 1.4), sl = Math.abs(w.slip); w.sink += (st - w.sink) * cl(v / 60 / .7, 0, 1) + (so > .05 && w.contact ? Math.min(sl, 6) * so * (this.aid ? .02 : .055) / 60 : 0); if (so < .05) w.sink *= .9; w.sink = cl(w.sink, 0, s.R * Math.min(.72, .12 + so * 1.3)); }
     this.thud = 0; for (const w of this.wheels) { const f = w.N / (this.Mt * G / 4), j = f - (w.lN ?? 1); w.lN = f; if (j > .9 && f > 2.6) this.thud = Math.max(this.thud, (f - 2.2) / 4); } // 輪胎載重突增 → 懸吊壓縮的悶響
@@ -159,6 +162,7 @@ export class Vehicle {
     v[0] += aX * D; v[1] += aY * D; v[2] += aZ * D; const k = 1 - .02 * D;
     w[0] = (w[0] + (e0 * r0 + e1 * u0 + e2 * b0) * D) * k; w[1] = (w[1] + (e0 * r3 + e1 * u1 + e2 * b1) * D) * k; w[2] = (w[2] + (e0 * r6 + e1 * u2 + e2 * b2) * D) * k;
     if (Math.abs(u1) > .35) for (const c of near) if (c.tree) this.stem(c);
+    if (this.sh) this.solid();
     for (let i = 0; i < 3; i++) { v[i] = cl(v[i], -70, 70); w[i] = cl(w[i], -12, 12); p[i] += v[i] * D; }
     const q = this.q, h = D / 2, q0 = q[0], q1 = q[1], q2 = q[2], q3 = q[3]; q[0] += h * (w[0] * q3 + w[1] * q2 - w[2] * q1); q[1] += h * (w[1] * q3 + w[2] * q0 - w[0] * q2); q[2] += h * (w[2] * q3 + w[0] * q1 - w[1] * q0); q[3] += h * (-w[0] * q0 - w[1] * q1 - w[2] * q2);
     const n = 1 / Math.sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] + q[3] * q[3]); q[0] *= n; q[1] *= n; q[2] *= n; q[3] *= n;
@@ -202,6 +206,31 @@ export class Vehicle {
       const out = Math.min(d * 5, .5), soft = 1 - Math.exp(-DT / .008), [J, u] = hitv(nx, 0, nz, u => u >= out ? u : u < -1.2 ? u + (out - u) * soft : out, 0, 1e9); if (J <= 0) continue;
       const m = (this.aid ? .16 : .4) * J; hitv(-nz, 0, nx, () => 0, -m, m); hitv(0, 1, 0, () => 0, -m, m); this.stemT = .4; if (-u > this.hit) this.hit = -u; this.scrape = Math.max(this.scrape, Math.min(1.2, J / DT / 60000 * Math.min(2, Math.abs(u) + .1)));
     }
+  }
+  /** 每影格一次：挑出這一格可能碰到的車身點與石頭稜角 */
+  wide() {
+    const S = this.sh, P = S.pts, R = this.R, p = this.p, near = this.near, lay = Math.abs(R[4]) <= .35, m = .06 + (this.speed + Math.hypot(...this.w) * 2.6) / 60, A = this._ca ||= [], B = this._cb ||= [], l = this._l ||= [0, 0, 0], o = this._o, lo = S.lo, hi = S.hi, C = this._cc ||= []; A.length = B.length = C.length = 0; this.bumps.length = 0;
+    for (const c of near) { if (c.tree ? !lay : false) continue; if (c.tree) { C.push([c, 0, 0, 0, 1e9]); continue; } this.toLocal(c.x, c.y, c.z, l); const dx = Math.max(lo[0] - l[0], l[0] - hi[0], 0), dy = Math.max(lo[1] - l[1], l[1] - hi[1], 0), dz = Math.max(lo[2] - l[2], l[2] - hi[2], 0), r = c.r + m; if (dx * dx + dy * dy + dz * dz > r * r) continue; C.push([c, l[0], l[1], l[2], r * r]);
+      if (c.top) { const F = feat(c); for (let i = 0; i < F.length; i += 3) { this.toLocal(F[i], F[i + 1], F[i + 2], l); if (l[0] > lo[0] - m && l[0] < hi[0] + m && l[1] > lo[1] - m && l[1] < hi[1] + m && l[2] > lo[2] - m && l[2] < hi[2] + m && S.depth(l[0], l[1], l[2]) > -m) B.push(F[i], F[i + 1], F[i + 2]); } } }
+    for (let i = 0; i < P.length; i += 3) { const x = P[i], y = P[i + 1], z = P[i + 2], X = p[0] + R[0] * x + R[1] * y + R[2] * z, Y = p[1] + R[3] * x + R[4] * y + R[5] * z, Z = p[2] + R[6] * x + R[7] * y + R[8] * z; this.g.h(X, Z, o); const gr = (o[0] - Y) * o[2] > -m; let k = null; for (const c of C) { const a = c[1] - x, b = c[2] - y, d = c[3] - z; if (c[4] > 1e8 ? Math.hypot(c[0].x - X, c[0].z - Z) < c[0].r + m : a * a + b * b + d * d < c[4]) (k ||= []).push(c[0]); } if (gr || k) A.push([x, y, z, gr, k]); }
+  }
+  /** 車身是實心的：在速度層面擋住石頭和地面。車身分 12 區，每區只處理陷最深的一點 */
+  solid() {
+    const S = this.sh, R = this.R, p = this.p, v = this.v, w = this.w, I = this.I, A = this._ca, B = this._cb, g = this.g, o = this._o, c4 = this._c, l = this._l, n = this._n3 ||= [0, 0, 0], M = 1 / this.Mt, Q = this._q12 ||= Array.from({ length: 12 }, () => new Float64Array(8)); if (!A.length && !B.length) return;
+    const f0 = this.ax[0] + .3, f1 = this.ax[1] - .3, hw = this.s.wid * .36, zt = (S.hi[2] - S.lo[2]) / 3, ym = (S.lo[1] + S.hi[1]) / 2; for (const q of Q) q[0] = 0;
+    const put = (d, x, y, z, a, b, c) => { /* a,b,c＝把車推開的方向（車身座標）。車底中央交給底盤的點，陷得更深才接手 */ if (b > .6 && z > f0 && z < f1 && Math.abs(x) < hw) d -= .08; if (d <= 0) return; const q = Q[(z < S.lo[2] + zt ? 0 : z < S.hi[2] - zt ? 1 : 2) * 4 + (x < 0 ? 0 : 1) + (y < ym ? 0 : 2)]; if (d <= q[0]) return; q[0] = d; q[1] = x; q[2] = y; q[3] = z; q[4] = a; q[5] = b; q[6] = c; };
+    for (const [x, y, z, gr, k] of A) { const X = p[0] + R[0] * x + R[1] * y + R[2] * z, Y = p[1] + R[3] * x + R[4] * y + R[5] * z, Z = p[2] + R[6] * x + R[7] * y + R[8] * z; let d = 0, a = 0, b = 0, c = 0; if (gr) { g.h(X, Z, o); d = (o[0] - Y) * o[2]; a = o[1]; b = o[2]; c = o[3]; } if (k) for (const r of k) { const e = g.sdf(r, X, Y, Z, c4); if (e > d) { d = e; a = c4[0]; b = c4[1]; c = c4[2]; } } if (d > 0) put(d, x, y, z, R[0] * a + R[3] * b + R[6] * c, R[1] * a + R[4] * b + R[7] * c, R[2] * a + R[5] * b + R[8] * c); }
+    for (let i = 0; i < B.length; i += 3) { this.toLocal(B[i], B[i + 1], B[i + 2], l); const d = S.depth(l[0], l[1], l[2], n); if (d > 0) put(d, l[0], l[1], l[2], -n[0], -n[1], -n[2]); }
+    const mu = this.aid ? .16 : .4, soft = 1 - Math.exp(-DT / .004); let scr = 0;
+    for (const q of Q) { if (q[0] <= 0) continue; const d = q[0], x = q[1], y = q[2], z = q[3], ax = q[4], ay = q[5], az = q[6];
+      const vx = R[0] * v[0] + R[3] * v[1] + R[6] * v[2], vy = R[1] * v[0] + R[4] * v[1] + R[7] * v[2], vz = R[2] * v[0] + R[5] * v[1] + R[8] * v[2], wx = R[0] * w[0] + R[3] * w[1] + R[6] * w[2], wy = R[1] * w[0] + R[4] * w[1] + R[7] * w[2], wz = R[2] * w[0] + R[5] * w[1] + R[8] * w[2];
+      const px = vx + wy * z - wz * y, py = vy + wz * x - wx * z, pz = vz + wx * y - wy * x, u = px * ax + py * ay + pz * az, out = Math.min(d * 5, .5); if (u >= out) continue;
+      const K = (a, b, c) => { const e = y * c - z * b, f = z * a - x * c, h = x * b - y * a; return M + e * e / I[0] + f * f / I[1] + h * h / I[2]; }, J = (u < -1.2 ? (out - u) * soft : out - u) / K(ax, ay, az); let jx = ax * J, jy = ay * J, jz = az * J;
+      const tx = px - u * ax, ty = py - u * ay, tz = pz - u * az, tm = Math.sqrt(tx * tx + ty * ty + tz * tz); if (tm > 1e-4) { const a = tx / tm, b = ty / tm, c = tz / tm, F = Math.min(mu * J, tm / K(a, b, c)); jx -= a * F; jy -= b * F; jz -= c * F; }
+      const e = (y * jz - z * jy) / I[0], f = (z * jx - x * jz) / I[1], h = (x * jy - y * jx) / I[2]; for (let i = 0; i < 3; i++) { const r = i * 3; v[i] += (R[r] * jx + R[r + 1] * jy + R[r + 2] * jz) * M; w[i] += R[r] * e + R[r + 1] * f + R[r + 2] * h; }
+      const N = J / DT; scr += N * Math.min(tm, 4); if (-u > this.hit) this.hit = -u; const part = az > .55 || az < -.55 ? 2 : y > S.hi[1] * .72 ? 3 : 1; if (this.contacts.length < 24) this.contacts.push([p[0] + R[0] * x + R[1] * y + R[2] * z, p[1] + R[3] * x + R[4] * y + R[5] * z, p[2] + R[6] * x + R[7] * y + R[8] * z, tm, part, N / SUB]);
+      this.bumps.push([x, y, z, ax, ay, az, -u, tm, N]); }
+    this.scrape = Math.max(this.scrape, Math.min(1.5, scr / 6000 / SUB));
   }
   body(add, near) { // 車身/底盤對地形、岩石、樹
     const P = this.pts, R = this.R, p = this.p, v = this.v, w = this.w, g = this.g, o = this._o, c4 = this._c, s = this.s, lay = Math.abs(R[4]) > .35; let scr = 0, hit = 0;

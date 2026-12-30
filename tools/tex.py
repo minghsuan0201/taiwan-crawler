@@ -111,5 +111,21 @@ def leaf():
             a=-np.pi/2+r.normal(0,.13); L=W*r.uniform(.62,.80); x0,y0=W/2,W*.99; x1,y1=x0+np.cos(a)*L,y0+np.sin(a)*L; tw(D,(x0,y0),(x1,y1),4,(150,135,85))
             for k in range(130): t=r.random(); q=a+r.normal(0,.35)*(1-t*.4); l=W*.055; xx,yy=x1+np.cos(a)*t*W*.16,y1+np.sin(a)*t*W*.16; c=np.array([.62,.53,.40])*r.uniform(.75,1.2); D.line([(xx,yy),(xx+np.cos(q)*l,yy+np.sin(q)*l)],fill=tuple((np.clip(c,0,1)*255).astype(int))+(255,),width=2)
     cell(7,plume)
-    A=A.resize((2048,1024),Image.LANCZOS); a=np.asarray(A).astype(np.float32); al=a[...,3:]/255; g=[nd.gaussian_filter(a[...,c]*al[...,0],14) for c in range(3)]; ga=nd.gaussian_filter(al[...,0],14)+1e-3; fill=np.stack(g,2)/ga[...,None]; rgb=np.where(al>.6,a[...,:3],fill); Image.fromarray(np.concatenate([np.clip(rgb,0,255),a[...,3:]],2).astype(np.uint8)).save(f'{OUT}/leaf.webp',quality=90,exact=True,method=5); print('leaf',al.reshape(2,512,4,512).mean((1,3)).round(2).tolist())
+    # 第三排：一整簇枝葉（把上面的小枝縮小、沿著分枝排成扇形），樹冠用這排，葉子才會細又密
+    src=[A.crop(((i%4)*W,(i//4)*W,(i%4+1)*W,(i//4+1)*W)) for i in range(8)]; B=Image.new('RGBA',(W*4,W*3),(0,0,0,0)); B.paste(A,(0,0)); A=B
+    def clump(i,s,py,sc,nb,per,sp,up=0.,bark=(84,66,46),L0=.62):
+        im=Image.new('RGBA',(W,W),(0,0,0,0)); D=ImageDraw.Draw(im); J=[]; x0,y0=W/2,W*.95
+        for b in range(nb):
+            u=b/(nb-1)-.5; a=-np.pi/2+u*sp; L=W*L0*(1-.42*abs(u))*r.uniform(.88,1.1); P=[]; x,y=x0,y0
+            for k in range(13): P.append((x,y)); q=a-np.sign(u)*up*(k/12)**1.5+r.normal(0,.05); x+=np.cos(q)*L/12; y+=np.sin(q)*L/12
+            for k in range(12): D.line([P[k],P[k+1]],fill=bark+(255,),width=int(max(3,W*.013*(1-k/13))))
+            for k in range(per):
+                t=.26+.74*(k+r.random()*.6)/per; j=min(11,int(t*12)); p=P[j]; q=np.arctan2(P[j+1][1]-P[j][1],P[j+1][0]-P[j][0]); J.append((t+r.normal(0,.12),p,q+(1 if k&1 else -1)*r.uniform(.25,.95)*(1.15-t)-up*.25*np.sign(np.cos(q)),sc*r.uniform(.8,1.18)))
+            J.append((1.1,P[12],a,sc))
+        J.sort(key=lambda j:j[0])
+        for t,p,q,k in J:
+            n=max(8,int(W*k)); g=s[r.integers(len(s))].resize((n,n),Image.LANCZOS); c=Image.new('RGBA',(n*2,n*2),(0,0,0,0)); c.paste(g,(n//2,int(n-n*py))); g=c.rotate(-np.degrees(q+np.pi/2),Image.BICUBIC); v=np.asarray(g).astype(np.float32); m=(.62+.50*min(1,max(0,t)))*r.uniform(.84,1.18); v[...,0]*=m*r.uniform(.94,1.10); v[...,1]*=m; v[...,2]*=m; g=Image.fromarray(np.clip(v,0,255).astype(np.uint8)); im.alpha_composite(g,(max(0,int(p[0]-n)),max(0,int(p[1]-n)))) if p[0]>n and p[1]>n else im.alpha_composite(g.crop((max(0,int(n-p[0])),max(0,int(n-p[1])),2*n,2*n)),(max(0,int(p[0]-n)),max(0,int(p[1]-n))))
+        v=np.asarray(im).copy(); v[:6]=0; v[-3:]=0; v[:,:6]=0; v[:,-6:]=0; A.paste(Image.fromarray(v),((i%4)*W,(i//4)*W))
+    clump(8,[src[0]],.80,.235,7,8,2.1,L0=.62); clump(9,[src[1]],.80,.215,8,9,2.1,L0=.62); clump(10,[src[2]],.76,.25,7,7,2.2,up=.5,L0=.60); clump(11,[src[4]],.72,.31,7,6,2.2,bark=(120,128,70),L0=.60)
+    A=A.resize((2048,1536),Image.LANCZOS); a=np.asarray(A).astype(np.float32); al=a[...,3:]/255; g=[nd.gaussian_filter(a[...,c]*al[...,0],14) for c in range(3)]; ga=nd.gaussian_filter(al[...,0],14)+1e-3; fill=np.stack(g,2)/ga[...,None]; rgb=np.where(al>.6,a[...,:3],fill); Image.fromarray(np.concatenate([np.clip(rgb,0,255),a[...,3:]],2).astype(np.uint8)).save(f'{OUT}/leaf.webp',quality=90,exact=True,method=5); print('leaf',al.reshape(3,512,4,512).mean((1,3)).round(2).tolist())
 for a in sys.argv[1:]: {'leaf':leaf,'noise':noise}.get(a,globals().get('L'+a))()

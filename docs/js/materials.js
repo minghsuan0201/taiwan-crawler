@@ -19,7 +19,7 @@ vec3 root(vec3 b,float H,vec3 cam){vec2 g=gnd(b.xz,cam);return g.x<-9e4?b:vec3(b
 const ARR = `uniform sampler2DArray uTC,uTN;`;
 /** 直射光乘上山體與雲的遮蔽；背光面柔化陰影邊界 */
 /* 車底接地陰影與底盤燈：uCs＝車底中心與高度、uCd＝車身朝向與半寬半長、uCt／uCe＝拖車的、uGl＝燈色 */
-const UND = 'uniform vec4 uCs,uCd,uCt,uCe;uniform vec3 uGl;\n', under = 'float occ=0.,glw=0.;{vec3 d=vP-uCs.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCd.y,-uCd.x)),dot(d.xz,uCd.xy)))/uCd.zw;float a=length(max(k-.45,0.)/vec2(.85,.62)),b=length(max(k-.55,0.)/vec2(1.5,.75)),h=1.-smoothstep(.1,1.2,-d.y);occ=(1.-smoothstep(0.,1.,a))*h;glw=pow(1.-smoothstep(0.,1.,b),1.6)*(1.-smoothstep(.5,2.2,abs(d.y)));}if(uCt.w>.5){vec3 d=vP-uCt.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCe.y,-uCe.x)),dot(d.xz,uCe.xy)))/uCe.zw;occ=max(occ,(1.-smoothstep(0.,1.,length(max(k-.45,0.)/vec2(.85,.62))))*(1.-smoothstep(.1,1.2,-d.y)));}c*=1.-.52*occ;', glow = 'totalEmissiveRadiance+=uGl*(diffuseColor.rgb+.012)*glw*(1.+occ);';
+const UND = 'uniform vec4 uCs,uCd,uCt,uCe;uniform vec3 uGl;\n', under = 'float occ=0.,glw=0.;{vec3 d=vP-uCs.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCd.y,-uCd.x)),dot(d.xz,uCd.xy)))/uCd.zw;float a=length(max(k-.45,0.)/vec2(.85,.62)),b=length(max(k-.55,0.)/vec2(1.5,.75)),h=1.-smoothstep(.1,1.2,-d.y);occ=(1.-smoothstep(0.,1.,a))*h;glw=pow(1.-smoothstep(0.,1.,b),1.6)*(1.-smoothstep(.5,2.2,abs(d.y)));}if(uCt.w>.5){vec3 d=vP-uCt.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCe.y,-uCe.x)),dot(d.xz,uCe.xy)))/uCe.zw;occ=max(occ,(1.-smoothstep(0.,1.,length(max(k-.45,0.)/vec2(.85,.62))))*(1.-smoothstep(.1,1.2,-d.y)));}c*=1.-(.52+.24*uWx.x)*occ;', glow = 'totalEmissiveRadiance+=uGl*(diffuseColor.rgb+.012)*glw*(1.+occ);';
 export const lit = (f, soft = true) => f.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight ); directLight.color*=sunv(vP.xz); vec3 lc0=directLight.color; float nl0=dot(nonPerturbedNormal,directLight.direction);' + (soft ? 'directLight.color*=smoothstep(-.03,.07,nl0);' : '')).replace(/(directLight\.color \*= [^;]*getSunShadow\([^;]*;)/, soft ? '$1 directLight.color=mix(lc0,directLight.color,smoothstep(.0,.05,nl0));' : '$1')).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + AIR);
 /** 載入 8 層色彩與法線陣列。size 可降為 512（手機） */
 export async function textures(W, root = './', size = 1024, on = () => {}) {
@@ -54,21 +54,29 @@ vec4 c=textureGrad(uTC,vec3(uv,i),dx,dy),n=textureGrad(uTN,vec3(uv,i),dx,dy);mat
 c.rgb*=mix(vec3(1.),c2/(avg+.01),.35+.4*far);float ww=w*(.12+n.b)*(.12+n.b)*(.2+w);aC+=vec4(c.rgb,n.b)*ww;vec2 q=(n.xy*2.-1.)*str;aN+=(ax*q.x+ay*q.y)*ww;aR+=ro*ww;aS+=sh*ww;aW+=ww;}
 vec2 rip(vec2 p,float t){vec2 i=floor(p),f=fract(p)-.5;float h=h21(i),a=fract(t*1.3+h);f-=vec2(h21(i+3.1),h21(i+7.7))*.5-.25;float d=length(f)+1e-4;return f/d*sin((d-a*.45)*46.)*smoothstep(.07,.0,abs(d-a*.45))*(1.-a);}`)
     .replace('#include <map_fragment>', `
-vec3 S=sat(vP.xz),G=normalize(vG);float dc=distance(vP,uCam),far=smoothstep(12.,120.,dc),dt_=1.-smoothstep(260.,1100.,dc);vec2 q=vP.xz;vec4 nz=texture2D(uNoise,q/61.),nw=texture2D(uNoise,q/410.);
+vec3 G=normalize(vG);float dc=distance(vP,uCam),far=smoothstep(12.,120.,dc),dt_=1.-smoothstep(260.,1100.,dc);vec2 q=vP.xz;vec4 nz=texture2D(uNoise,q/61.),nw=texture2D(uNoise,q/410.);
+// 衛星圖一格十幾公尺，遠看邊界是糊的：用雜訊把邊界弄碎
+vec3 S=sat(q+((nz.rg-.5)*26.+(texture2D(uNoise,q/233.).gr-.5)*70.)*smoothstep(120.,800.,dc));
 aC=vec4(0.);aN=vec3(0.);aW=1e-5;aR=0.;aS=0.;gV=normalize(uCam-vP);pk=1.-smoothstep(9.,30.,dc);
 // 陡坡留不住落葉與草，換成泥土與岩面
 vec4 w0=vW0,w1=vW1;{float k=smoothstep(.90,.70,G.y+(nz.g-.5)*.16),m=w0.w*.7*k+w1.x*k;w0.w*=1.-.7*k;w1.x*=1.-k;w0.z+=m*.62;w0.y+=m*.38;}
 const vec3 X=vec3(1.,0.,0.),Y=vec3(0.,1.,0.),Z=vec3(0.,0.,1.);
 vec3 Dx=dFdx(vRel),Dy=dFdy(vRel);if(dt_>0.){
-float ap=abs(G.x)>abs(G.z)?1.:0.;vec2 sd=ap>.5?vec2(vP.z,-vP.y):vec2(vP.x,-vP.y);float st=smoothstep(.80,.62,G.y+(nz.g-.5)*.2);vec3 sx=ap>.5?Z:X;vec2 sX=ap>.5?vec2(Dx.z,-Dx.y):vec2(Dx.x,-Dx.y),sY=ap>.5?vec2(Dy.z,-Dy.y):vec2(Dy.x,-Dy.y);
-vec3 sn_=ap>.5?X*sign(G.x):Z*sign(G.z);
-#define LY(i,w,sz,str,ro,dp) if(w>.02){if(st>.02)lay(i,w*st,sd/sz,sX/sz,sY/sz,str,ro,far,sx,-Y,sn_,dp/sz);if(st<.98)lay(i,w*(1.-st),q/sz,Dx.xz/sz,Dy.xz/sz,str,ro,far,X,Z,Y,dp/sz);}
+// 貼圖從三種角度貼：平放、斜 45 度、直立，選最貼近坡面的那個，石頭才不會在坡上被拉長
+float ap=abs(G.x)-abs(G.z)+(nz.b-.5)*.22>0.?1.:0.,gy_=G.y+(nz.g-.5)*.10,s2=smoothstep(.44,.32,gy_),st=s2>0.?s2:smoothstep(.91,.85,gy_);vec3 sx=ap>.5?Z:X,sn_=ap>.5?X*sign(G.x):Z*sign(G.z),kn=(sn_+Y)*.70710678,kd=(sn_-Y)*.70710678;
+vec3 ax_=X,ay_=Z,az_=Y,by_=kd,bz_=kn;if(s2>0.){ax_=sx;ay_=kd;az_=kn;by_=-Y;bz_=sn_;}
+vec2 qa=vec2(dot(vP,ax_),dot(vP,ay_)),aX=vec2(dot(Dx,ax_),dot(Dx,ay_)),aY=vec2(dot(Dy,ax_),dot(Dy,ay_)),sd=vec2(dot(vP,sx),dot(vP,by_)),sX=vec2(dot(Dx,sx),dot(Dx,by_)),sY=vec2(dot(Dy,sx),dot(Dy,by_));
+#define LY(i,w,sz,str,ro,dp) if(w>.02){if(st>.02)lay(i,w*st,sd/sz,sX/sz,sY/sz,str,ro,far,sx,by_,bz_,dp/sz);if(st<.98)lay(i,w*(1.-st),qa/sz,aX/sz,aY/sz,str,ro,far,ax_,ay_,az_,dp/sz);}
 LY(0.,w0.x,2.7,1.5,.86,.10)LY(2.,w0.z,3.3,1.1,.95,.05)LY(3.,w0.w,2.1,1.,.93,.05)LY(4.,w1.x,2.3,1.1,.92,.05)if(w1.y>.02)lay(5.,w1.y,q/3.7,Dx.xz/3.7,Dy.xz/3.7,.8,.9,far,X,Z,Y,.02/3.7);if(w1.w>.02)lay(7.,w1.w,q/3.1,Dx.xz/3.1,Dy.xz/3.1,.55,.88,far,X,Z,Y,.02/3.1);LY(1.,w0.y,6.5,1.5,.85,.16)LY(6.,w1.z,4.3,1.,.82,.06)}
 aC/=aW;aN/=aW;aR/=aW;aS=aS/aW;if(dt_<=0.)aS=1.;float L=dot(S,vec3(.3,.6,.1));
 // 遠景：衛星色 + 樹冠起伏
 float cr=texture2D(uNoise,q/118.).b,cm=vA.y*smoothstep(450.,1150.,dc)*(1.-smoothstep(3000.,10000.,dc));vec3 dn=vec3(0.);if(cm>.01){float e=.9/118.;dn=vec3(cr-texture2D(uNoise,q/118.+vec2(e,0.)).b,0.,cr-texture2D(uNoise,q/118.+vec2(0.,e)).b)*1.7*cm;}
-vec3 sc=S*(1.45+.25*nw.g)/(1.+L*1.1)+.006;sc*=mix(1.,.42+1.25*cr*cr+.25*nz.g,cm);
-vec3 c=aC.rgb*mix(vec3(1.),clamp(sc/(L*1.35+.03),.8,1.45),.42)*(.92+.42*nw.r);c*=1.-.26*vA.y*vW1.x*(1.-far*.6);c*=mix(1.,(.60+.80*aC.a)*mix(1.,aS,1.-uWx.x*.7),1.-far);
+// 順著坡往下的溝：近處是雨水沖的小溝，遠處是山腹的支谷。左右兩個方向混合，才看不到接縫
+float gu=.5,ga=0.;{float sp=smoothstep(.95,.74,G.y),wx=smoothstep(-.18,.18,abs(G.x)-abs(G.z));
+#define GUL(z,w,n,k) {float w_=(w);if(w_>.01){vec2 o=(texture2D(uNoise,q/(730.*z)).rg-.5)*95.*z,a=vec2(q.y+o.x,vP.y*.42)/(560.*z),b=vec2(q.x+o.y,vP.y*.42)/(560.*z);float a0=texture2D(uNoise,a).n,b0=texture2D(uNoise,b).n;gu+=(mix(b0,a0,wx)-.5)*w_;ga=max(ga,w_);dn+=vec3((b0-texture2D(uNoise,b+vec2(.010,0.)).n)*(1.-wx),0.,(a0-texture2D(uNoise,a+vec2(.010,0.)).n)*wx)*w_*k;}}
+${W.hq > 0 ? 'GUL(.034,sp*(1.-smoothstep(60.,240.,dc))*(1.-vA.y*.4)*.62,r,1.3)' : ''}GUL(1.,sp*smoothstep(260.,1400.,dc)*(1.-smoothstep(6e3,14e3,dc)),g,2.6)${W.hq > 0 ? 'GUL(6.,smoothstep(.985,.90,G.y)*smoothstep(2500.,7000.,dc)*.75,g,2.0)' : ''}}
+vec3 sc=S*(1.45+.25*nw.g)/(1.+L*1.1)+.006;sc*=mix(1.,.42+1.25*cr*cr+.25*nz.g,cm);float gd_=.55+.9*gu;gd_=mix(1.,gd_,step(.001,ga));sc*=gd_;
+vec3 c=aC.rgb*mix(vec3(1.),clamp(sc/(L*1.35+.03),.8,1.45),.42)*(.92+.42*nw.r);c*=1.-.26*vA.y*vW1.x*(1.-far*.6);c*=mix(1.,(.60+.80*aC.a)*mix(1.,aS,1.-uWx.x*.7),1.-far);c*=mix(1.,gd_,.8);
 float mixS=1.-dt_*(1.-smoothstep(30.,420.,dc)*.86);c=mix(c,sc*mix(1.,.75+.5*aC.a,dt_),mixS);float rough=mix(aR,.97,mixS);
 // 濕地、積水
 float open=1.-vA.y*.35,hol=smoothstep(.60,.74,nz.r*.45+texture2D(uNoise,q/17.).r*.40+(1.-aC.a)*.22)*smoothstep(.984,.997,G.y),wet=max(vA.x,uWx.x*open),pud=clamp(hol*(vW0.z*1.3+vW1.w+vW0.w*.5+vW1.z)*smoothstep(.55,.95,uWx.x)*1.3,0.,1.)*(1.-smoothstep(90.,260.,dc));
@@ -114,8 +122,10 @@ vec4 ssr(vec3 p,vec3 d,float j){float t=.12+p.z*-.012,st=t;for(int i=0;i<30;i++)
 float rip(vec2 p,float t){vec2 i=floor(p),f=fract(p)-.5;float h=h21(i),a=fract(t*1.3+h);f-=vec2(h21(i+3.1),h21(i+7.7))*.5-.25;float d=length(f);return smoothstep(.05,.0,abs(d-a*.45))*(1.-a);}
 vec3 wv(vec2 u){vec3 a=texture2D(uNoise,u).rgb;return vec3(a.r-texture2D(uNoise,u+vec2(.006,0.)).r+(a.g-texture2D(uNoise,u+vec2(.006,0.)).g),a.r-texture2D(uNoise,u+vec2(0.,.006)).r+(a.g-texture2D(uNoise,u+vec2(0.,.006)).g),a.g);}`).replace('#include <map_fragment>', `if(vF.x<0.)discard;vec2 fl=normalize(vF.zw+1e-4);float sp=.5+min(vF.y*26.,2.4),al=dot(vP.xz,fl),ac=dot(vP.xz,vec2(-fl.y,fl.x)),dp=max(vF.x,0.),dw=distance(vP,uCam);
 vec2 fu=vec2(al*.55,ac*1.25)/9.;float p0=fract(uTime*.16),p1=fract(uTime*.16+.5),m0=abs(p0*2.-1.);vec2 adv=vec2(sp*3.4/9.,0.);vec3 a0=wv(fu*1.3-adv*p0),a1=wv(fu*1.3-adv*p1+.41),b0=wv(fu*4.7-adv*2.*p0),b1=wv(fu*4.7-adv*2.*p1+.7);vec3 A=mix(a0,a1,m0),B=mix(b0,b1,m0);
-float turb=min(vF.y*8.,1.),nf=1.-smoothstep(60.,700.,dw)*.85;float px=length(fwidth(vP.xz)),fo=smoothstep(.74-min(px*.3,.06),1.06+min(px*.4,.10),A.z*.5+B.z*.5+min(vF.y*3.2,.24)+(1.-smoothstep(0.,.16,dp))*.08)*smoothstep(.0,.02,vF.y+.002);
-vec3 bed=mix(vec3(.105,.135,.115),vec3(.030,.070,.068),smoothstep(.1,1.5,dp));bed=mix(bed,vec3(.20,.165,.115),smoothstep(.4,1.,uWx.x)*.75);diffuseColor.rgb=mix(bed,vec3(.78),fo);diffuseColor.a=max(clamp(1.-exp(-dp*(1.7+uWx.x*3.)),0.,.95)*smoothstep(0.,.05,dp)+.10*smoothstep(0.,.14,dp),fo*.85);
+float turb=min(vF.y*8.,1.),nf=1.-smoothstep(60.,700.,dw)*.85;float px=length(fwidth(vP.xz)),fo=0.;{float e=A.z*.62+B.z*.38+min(vF.y*3.2,.27)+(1.-smoothstep(0.,.16,dp))*.05,m=smoothstep(.62,1.10,e)*smoothstep(.0,.03,vF.y);if(m>.01){vec2 fv=vec2(al*.8,ac)/3.1+A.xy*.35;float c0=texture2D(uNoise,fv-adv*p0*2.4).b,c1=texture2D(uNoise,fv-adv*p1*2.4+.37).b,lc=1.-mix(c0,c1,m0),wd=min(px*1.6,.45);
+// 白沫：外圍是細網狀的泡沫，越急的地方越實
+fo=m*mix(smoothstep(.55-m*.6-wd,1.05-m*.30+wd,lc),1.,m*m*.5);}}
+vec3 bed=mix(vec3(.105,.135,.115),vec3(.030,.070,.068),smoothstep(.1,1.5,dp));bed=mix(bed,vec3(.20,.165,.115),smoothstep(.4,1.,uWx.x)*.75);diffuseColor.rgb=mix(bed,vec3(.34,.365,.37)*(.7+.5*A.z),fo);diffuseColor.a=max(clamp(1.-exp(-dp*(1.7+uWx.x*3.)),0.,.95)*smoothstep(0.,.05,dp)+.10*smoothstep(0.,.14,dp),fo*.85);
 #ifdef WSS
 vec3 Tr=vec3(0.);
 #endif`)

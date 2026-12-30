@@ -22,19 +22,21 @@ export async function textures(W, root = './', size = 1024, on = () => {}) {
 }
 export function materials(W) {
   const sh = W.shared; if (!sh.uSunMap.value) { const t = new THREE.DataTexture(new Uint8Array([255]), 1, 1, THREE.RedFormat); t.needsUpdate = true; sh.uSunMap.value = t; }
+  const PRE = 'float sz=modelMatrix[0][0];vec3 wp=vec3(modelMatrix[3][0]+position.x*sz,hh.x,modelMatrix[3][2]+position.z*sz);float dd=distance(wp,uCam);float mo=smoothstep(.72,1.,dd/(sz*uLodK));';
   const vtx = (s, dep) => { Object.assign(s.uniforms, sh); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-attribute vec2 hh,nn;attribute vec4 w0,w1,aux;uniform vec3 uCam;uniform float uLodK;varying vec4 vW0,vW1,vA;varying vec3 vP,vG;`)
-    .replace('#include <beginnormal_vertex>', 'vec3 objectNormal=normalize(vec3(nn.x*modelMatrix[0][0],sqrt(max(0.,1.-dot(nn,nn))),nn.y*modelMatrix[2][2]));')
-    .replace('#include <begin_vertex>', `float sz=modelMatrix[0][0];vec3 wp=vec3(modelMatrix[3][0]+position.x*sz,hh.x,modelMatrix[3][2]+position.z*sz);float dd=distance(wp,uCam);float mo=smoothstep(.72,1.,dd/(sz*uLodK));
-wp.y=mix(hh.x,hh.y,mo)${dep === 1 ? '-sz*.0016' : '-position.y*sz*.045'};vec3 transformed=vec3(position.x,wp.y-dd*dd*6.7e-8,position.z);vW0=w0;vW1=w1;vA=aux;vP=wp;vG=vec3(nn.x,sqrt(max(0.,1.-dot(nn,nn))),nn.y);`).replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>
+attribute vec2 hh;attribute vec4 nn;attribute vec4 w0,w1,aux;uniform vec3 uCam;uniform float uLodK;varying vec4 vW0,vW1,vA;varying vec3 vP,vG,vRel;`)
+    /* 高度和法線都慢慢變成上一層的樣子，換細節時明暗才不會跳 */
+    .replace('#include <beginnormal_vertex>', `${dep === 1 ? '' : PRE}vec2 nm=mix(nn.xy,nn.zw,mo);vec3 objN=vec3(nm.x,sqrt(max(0.,1.-dot(nm,nm))),nm.y);vec3 objectNormal=normalize(vec3(objN.x*sz,objN.y,objN.z*sz));`)
+    .replace('#include <begin_vertex>', `${dep === 1 ? PRE + 'vec3 objN=vec3(0.,1.,0.);' : ''}wp.y=mix(hh.x,hh.y,mo)${dep === 1 ? '-sz*.0016' : '-position.y*sz*.045'};vec3 transformed=vec3(position.x,wp.y-dd*dd*6.7e-8,position.z);vW0=w0;vW1=w1;vA=aux;vP=wp;vRel=wp-uCam;vG=objN;`).replace('#include <shadowmap_vertex>', `#include <shadowmap_vertex>
 #if defined(USE_SHADOWMAP)&&NUM_SUN_LIGHT_SHADOWS>0
 vSunShadowWorldPosition.y+=position.y*sz*.045;vSunShadowWorldPosition.xyz+=shadowWorldNormal*sz*.011;
 #endif`); };
   W.mat = new THREE.MeshStandardMaterial({ roughness: 1 });
-  W.mat.onBeforeCompile = s => { vtx(s); s.fragmentShader = lit(s.fragmentShader).replace('#include <common>', '#include <common>\n' + UND + ARR + SAT + NOISE + `varying vec4 vW0,vW1,vA;varying vec3 vP,vG;
+  W.mat.onBeforeCompile = s => { vtx(s); s.fragmentShader = lit(s.fragmentShader).replace('#include <common>', '#include <common>\n' + UND + ARR + SAT + NOISE + `varying vec4 vW0,vW1,vA;varying vec3 vP,vG,vRel;
 ${W.hq > 1 ? '#define POM' : ''}
 vec4 aC;vec3 aN,gV;float aW,aR,aS,pk;
-void lay(float i,float w,vec2 uv,float str,float ro,float far,vec3 ax,vec3 ay,vec3 az,float dep){vec2 dx=dFdx(uv),dy=dFdy(uv);float sh=1.;
+// 導數一律在分支外先算好再傳進來：在分支裡取導數，真的顯示卡會在交界處冒出亂跳的雜點
+void lay(float i,float w,vec2 uv,vec2 dx,vec2 dy,float str,float ro,float far,vec3 ax,vec3 ay,vec3 az,float dep){float sh=1.;
 #ifdef POM
 // 視差：沿視線在高度圖裡走 7 步，再朝太陽看兩點做小石頭的影子
 if(pk>.01&&w>.12){vec3 v=vec3(dot(gV,ax),dot(gV,ay),max(abs(dot(gV,az)),.22));vec2 fs=v.xy/v.z*dep*pk,st=-fs/7.;vec2 u=uv+fs*.5;float lh=1.,h=0.,ph=0.,pl=1.;for(int k=0;k<8;k++){h=textureGrad(uTN,vec3(u,i),dx,dy).b;if(h>=lh)break;ph=h;pl=lh;u+=st;lh-=1./7.;}
@@ -49,11 +51,11 @@ aC=vec4(0.);aN=vec3(0.);aW=1e-5;aR=0.;aS=0.;gV=normalize(uCam-vP);pk=1.-smoothst
 // 陡坡留不住落葉與草，換成泥土與岩面
 vec4 w0=vW0,w1=vW1;{float k=smoothstep(.90,.70,G.y+(nz.g-.5)*.16),m=w0.w*.7*k+w1.x*k;w0.w*=1.-.7*k;w1.x*=1.-k;w0.z+=m*.62;w0.y+=m*.38;}
 const vec3 X=vec3(1.,0.,0.),Y=vec3(0.,1.,0.),Z=vec3(0.,0.,1.);
-if(dt_>0.){vec2 qs=q+(nz.rg-.5)*.7;
-float ap=abs(G.x)>abs(G.z)?1.:0.;vec2 sd=ap>.5?vec2(vP.z,-vP.y):vec2(vP.x,-vP.y);float st=smoothstep(.80,.62,G.y+(nz.g-.5)*.2);vec3 sx=ap>.5?Z:X;
+vec3 Dx=dFdx(vRel),Dy=dFdy(vRel);if(dt_>0.){
+float ap=abs(G.x)>abs(G.z)?1.:0.;vec2 sd=ap>.5?vec2(vP.z,-vP.y):vec2(vP.x,-vP.y);float st=smoothstep(.80,.62,G.y+(nz.g-.5)*.2);vec3 sx=ap>.5?Z:X;vec2 sX=ap>.5?vec2(Dx.z,-Dx.y):vec2(Dx.x,-Dx.y),sY=ap>.5?vec2(Dy.z,-Dy.y):vec2(Dy.x,-Dy.y);
 vec3 sn_=ap>.5?X*sign(G.x):Z*sign(G.z);
-#define LY(i,w,sz,str,ro,dp) if(w>.02){if(st>.02)lay(i,w*st,sd/sz,str,ro,far,sx,-Y,sn_,dp/sz);if(st<.98)lay(i,w*(1.-st),q/sz,str,ro,far,X,Z,Y,dp/sz);}
-LY(0.,w0.x,2.7,1.5,.86,.10)LY(2.,w0.z,3.3,1.1,.95,.05)LY(3.,w0.w,2.1,1.,.93,.05)LY(4.,w1.x,2.3,1.1,.92,.05)if(w1.y>.02)lay(5.,w1.y,q/3.7,.8,.9,far,X,Z,Y,.02/3.7);if(w1.w>.02)lay(7.,w1.w,q/3.1,.55,.88,far,X,Z,Y,.02/3.1);LY(1.,w0.y,6.5,1.5,.85,.16)LY(6.,w1.z,4.3,1.,.82,.06)}
+#define LY(i,w,sz,str,ro,dp) if(w>.02){if(st>.02)lay(i,w*st,sd/sz,sX/sz,sY/sz,str,ro,far,sx,-Y,sn_,dp/sz);if(st<.98)lay(i,w*(1.-st),q/sz,Dx.xz/sz,Dy.xz/sz,str,ro,far,X,Z,Y,dp/sz);}
+LY(0.,w0.x,2.7,1.5,.86,.10)LY(2.,w0.z,3.3,1.1,.95,.05)LY(3.,w0.w,2.1,1.,.93,.05)LY(4.,w1.x,2.3,1.1,.92,.05)if(w1.y>.02)lay(5.,w1.y,q/3.7,Dx.xz/3.7,Dy.xz/3.7,.8,.9,far,X,Z,Y,.02/3.7);if(w1.w>.02)lay(7.,w1.w,q/3.1,Dx.xz/3.1,Dy.xz/3.1,.55,.88,far,X,Z,Y,.02/3.1);LY(1.,w0.y,6.5,1.5,.85,.16)LY(6.,w1.z,4.3,1.,.82,.06)}
 aC/=aW;aN/=aW;aR/=aW;aS=aS/aW;if(dt_<=0.)aS=1.;float L=dot(S,vec3(.3,.6,.1));
 // 遠景：衛星色 + 樹冠起伏
 float cr=texture2D(uNoise,q/118.).b,cm=vA.y*smoothstep(450.,1150.,dc)*(1.-smoothstep(3000.,10000.,dc));vec3 dn=vec3(0.);if(cm>.01){float e=.9/118.;dn=vec3(cr-texture2D(uNoise,q/118.+vec2(e,0.)).b,0.,cr-texture2D(uNoise,q/118.+vec2(0.,e)).b)*1.7*cm;}
@@ -71,15 +73,16 @@ ${under}diffuseColor.rgb=c;`).replace('#include <roughnessmap_fragment>', 'float
     .replace('uniform sampler2D uSky', 'uniform vec3 uAmbU;uniform sampler2D uSky'); };
   W.depthMat = new THREE.MeshDepthMaterial(); W.depthMat.onBeforeCompile = s => vtx(s, 1);
 
+  sh.uRf = { value: (W.rockR || [620, 90])[1] - 7 }; sh.uRk = { value: .0022 * (W.rockL || 1) };
   W.rockMat = new THREE.MeshStandardMaterial({ roughness: .9 }); const HQ = W.hq > 0 ? '#define HQ\n' : '';
-  W.rockMat.onBeforeCompile = s => { Object.assign(s.uniforms, sh); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float moss;attribute vec2 base;varying vec3 vB;varying float vM,vR;varying vec3 vP,vN,vQ,vI;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=mod(moss,2.);vR=step(2.,moss);vP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vN=normalize(mat3(instanceMatrix)*normal);float is=length(instanceMatrix[0].xyz);vB=vec3(base,is);vQ=transformed*is+instanceMatrix[3].xyz*.37;vI=vec3(fract(instanceMatrix[3].x*3.71),fract(instanceMatrix[3].z*5.13),transformed.y);');
-    s.fragmentShader = lit(s.fragmentShader).replace('#include <common>', '#include <common>\n' + HQ + UND + ARR + SAT + 'varying vec3 vB;varying float vM,vR;varying vec3 vP,vN,vQ,vI;float dn3(vec3 p){return texture2D(uNoise,p.xz*.43+p.y*.29).r*.65+texture2D(uNoise,p.xy*1.1-p.z*.63).g*.35;}').replace('#include <map_fragment>', `vec3 aw=pow(abs(normalize(vN)),vec3(4.));aw/=aw.x+aw.y+aw.z;float ly=mix(1.,7.,vR),sc=mix(.42,.55,vR);vec3 q=vQ*sc,rc=vec3(0.),rn=vec3(0.);
-if(aw.x>.05){rc+=texture(uTC,vec3(q.zy,ly)).rgb*aw.x;vec3 t=texture(uTN,vec3(q.zy,ly)).xyz-.5;rn+=vec3(0.,t.y,t.x)*aw.x;}if(aw.y>.05){rc+=texture(uTC,vec3(q.xz,ly)).rgb*aw.y;vec3 t=texture(uTN,vec3(q.xz,ly)).xyz-.5;rn+=vec3(t.x,0.,t.y)*aw.y;}if(aw.z>.05){rc+=texture(uTC,vec3(q.xy,ly)).rgb*aw.z;vec3 t=texture(uTN,vec3(q.xy,ly)).xyz-.5;rn+=vec3(t.x,t.y,0.)*aw.z;}
+  W.rockMat.onBeforeCompile = s => { Object.assign(s.uniforms, sh); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uRk,uRf;uniform vec3 uCam;attribute float moss;attribute vec2 base;varying vec3 vB;varying float vM,vR;varying vec3 vP,vN,vQ,vI;').replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed*=smoothstep(uRk,uRk*1.5,length(instanceMatrix[0].xyz)/max(distance(instanceMatrix[3].xz,uCam.xz),1.))*(1.-step(4.,moss)*smoothstep(uRf*.72,uRf,distance(instanceMatrix[3].xz,uCam.xz)));vM=mod(moss,2.);vR=step(2.,mod(moss,4.));vP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;vN=normalize(mat3(instanceMatrix)*normal);float is=length(instanceMatrix[0].xyz);vB=vec3(base,is);vQ=transformed*is+instanceMatrix[3].xyz*.37;vI=vec3(fract(instanceMatrix[3].x*3.71),fract(instanceMatrix[3].z*5.13),transformed.y);');
+    s.fragmentShader = lit(s.fragmentShader).replace('#include <common>', '#include <common>\n' + HQ + UND + ARR + SAT + 'varying vec3 vB;varying float vM,vR;varying vec3 vP,vN,vQ,vI;float dn3(vec3 p){return texture2D(uNoise,p.xz*.43+p.y*.29).r*.65+texture2D(uNoise,p.xy*1.1-p.z*.63).g*.35;}').replace('#include <map_fragment>', `vec3 aw=pow(abs(normalize(vN)),vec3(4.));aw/=aw.x+aw.y+aw.z;float ly=mix(1.,7.,vR),sc=mix(.42,.55,vR);vec3 q=vQ*sc,qx=dFdx(q),qy=dFdy(q),rc=vec3(0.),rn=vec3(0.);
+if(aw.x>.05){rc+=textureGrad(uTC,vec3(q.zy,ly),qx.zy,qy.zy).rgb*aw.x;vec3 t=textureGrad(uTN,vec3(q.zy,ly),qx.zy,qy.zy).xyz-.5;rn+=vec3(0.,t.y,t.x)*aw.x;}if(aw.y>.05){rc+=textureGrad(uTC,vec3(q.xz,ly),qx.xz,qy.xz).rgb*aw.y;vec3 t=textureGrad(uTN,vec3(q.xz,ly),qx.xz,qy.xz).xyz-.5;rn+=vec3(t.x,0.,t.y)*aw.y;}if(aw.z>.05){rc+=textureGrad(uTC,vec3(q.xy,ly),qx.xy,qy.xy).rgb*aw.z;vec3 t=textureGrad(uTN,vec3(q.xy,ly),qx.xy,qy.xy).xyz-.5;rn+=vec3(t.x,t.y,0.)*aw.z;}
 float n1=texture2D(uNoise,vQ.xz*.21+vQ.y*.13).r,n2=texture2D(uNoise,vQ.xy*.9+vQ.z*.5).g;vec3 tint=mix(mix(vec3(1.45,1.43,1.38),vec3(1.22,1.27,1.28),vI.x),vec3(1.5,1.38,1.20),step(.72,vI.y));vec3 c=rc*tint*(.72+.5*vI.y)*(.78+.44*n1);
 {float s=clamp(vB.z*1.6,0.,1.),k=abs(texture2D(uNoise,vQ.xy*.33+vQ.z*.21).g+n1*.55-.78),w=fwidth(k);float ck=(1.-smoothstep(.004,.016+w,k))*clamp(.02/(w+.01),0.,1.)*s*mix(.35,1.,vR);c*=1.-.62*ck;float li=smoothstep(.60,.72,n2*.6+texture2D(uNoise,vQ.xz*1.7+vQ.y).b*.4)*s*(1.-uWx.x*.6);c=mix(c,vec3(.36,.37,.31)*(.7+.6*n1),li*.32*mix(.5,1.,vI.x));}
 float dR=distance(vP,uCam),nr=1.-smoothstep(5.,34.,dR);
 #ifdef HQ
-if(nr>.01){vec2 dq=aw.x>max(aw.y,aw.z)?q.zy:aw.y>aw.z?q.xz:q.xy;vec3 d2=texture(uTC,vec3(dq*3.9+.3,ly)).rgb,a2=textureLod(uTC,vec3(.5,.5,ly),9.).rgb;c*=mix(1.,clamp(dot(d2,vec3(1.))/(dot(a2,vec3(1.))+.01),.45,1.8),.62*nr);vec2 t2=texture(uTN,vec3(dq*3.9+.3,ly)).xy-.5;rn+=(aw.x>max(aw.y,aw.z)?vec3(0.,t2.y,t2.x):aw.y>aw.z?vec3(t2.x,0.,t2.y):vec3(t2,0.))*.55*nr;
+if(nr>.01){vec2 dq=aw.x>max(aw.y,aw.z)?q.zy:aw.y>aw.z?q.xz:q.xy;vec2 gx=(aw.x>max(aw.y,aw.z)?qx.zy:aw.y>aw.z?qx.xz:qx.xy)*3.9,gy=(aw.x>max(aw.y,aw.z)?qy.zy:aw.y>aw.z?qy.xz:qy.xy)*3.9;vec3 d2=textureGrad(uTC,vec3(dq*3.9+.3,ly),gx,gy).rgb,a2=textureLod(uTC,vec3(.5,.5,ly),9.).rgb;c*=mix(1.,clamp(dot(d2,vec3(1.))/(dot(a2,vec3(1.))+.01),.45,1.8),.62*nr);vec2 t2=textureGrad(uTN,vec3(dq*3.9+.3,ly),gx,gy).xy-.5;rn+=(aw.x>max(aw.y,aw.z)?vec3(0.,t2.y,t2.x):aw.y>aw.z?vec3(t2.x,0.,t2.y):vec3(t2,0.))*.55*nr;
 float g0=dn3(vQ);rn-=(vec3(dn3(vQ+vec3(.05,0.,0.)),dn3(vQ+vec3(0.,.05,0.)),dn3(vQ+vec3(0.,0.,.05)))-g0)*.42*nr;c*=mix(1.,.82+.36*g0,nr);}
 #endif
 // 石英脈：寬度隨距離放寬，避免閃爍的虛線

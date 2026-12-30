@@ -56,6 +56,7 @@
   <div id="dash"></div>
 </section>
 
+<button id="flip" hidden>回正</button>
 <section id="touch" hidden>
   <div id="t-steer"></div>
   <div id="t-right"><div id="t-shift"><button id="s-up" aria-label="升檔">＋</button><b id="s-g">1</b><button id="s-dn" aria-label="降檔">－</button></div><div id="t-brk" class="ped">煞車</div><div id="t-gas" class="ped">油門</div></div>
@@ -70,7 +71,7 @@
 
 <section id="photo" hidden><label for="ph-f">焦段</label><input id="ph-f" type="range" min="12" max="75" value="40"><button id="ph-x">離開拍照</button></section>
 
-<dialog id="d-pause"><h2>暫停</h2><div class="col" id="pz"></div></dialog>
+<dialog id="d-pause"><h2>暫停</h2><p id="pr" class="sub" style="margin:0 0 12px"></p><div class="col" id="pz"></div></dialog>
 <dialog id="d-set"><h2>設定</h2><div id="set"></div><div class="row end"><button data-close>完成</button></div></dialog>
 <dialog id="d-help"><h2>操作說明</h2><div id="help"></div><div class="row end"><button data-close>知道了</button></div></dialog>
 <dialog id="d-wx"><h2>天氣與時間</h2><div id="wx2"></div><div class="row end"><button id="wx-ok">套用</button><button data-close class="ghost">取消</button></div></dialog>

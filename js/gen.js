@@ -17,17 +17,18 @@ function topology(st = 1) { // st=2：同一組頂點，只取偶數格（低畫
 /** 一塊地形。回傳 h=[高, 父層高]、n=法線、w0/w1=材質權重、aux=[濕, 樹冠, 岩, 路] */
 function chunk(L, ix, iz) {
   const cell = C0 * (1 << L), size = cell * N, x0 = ix * size, z0 = iz * size, M = V + 2, H = chunk.b || (chunk.b = new Float32Array(M * M));
-  const h = new Float32Array(NV * 2), n = new Int16Array(NV * 2), w0 = new Uint8Array(NV * 4), w1 = new Uint8Array(NV * 4), aux = new Uint8Array(NV * 4); let mn = 1e9, mx = -1e9;
+  const h = new Float32Array(NV * 2), n = new Int16Array(NV * 4), w0 = new Uint8Array(NV * 4), w1 = new Uint8Array(NV * 4), aux = new Uint8Array(NV * 4); let mn = 1e9, mx = -1e9;
   for (let j = -1; j <= V; j++) for (let i = -1; i <= V; i++) {
     const o = T.sample(x0 + i * cell, z0 + j * cell, cell), y = H[(j + 1) * M + i + 1] = o.h; if (i < 0 || j < 0 || i >= V || j >= V) continue;
     const k = j * V + i, q = k * 4, w = o.w; h[k * 2] = y; if (y < mn) mn = y; if (y > mx) mx = y;
     for (let c = 0; c < 4; c++) { w0[q + c] = w[c] * 255 + .5; w1[q + c] = w[c + 4] * 255 + .5; } aux[q] = o.wet * 255; aux[q + 1] = o.tree * 255; aux[q + 2] = o.rough * 255; aux[q + 3] = o.road * 255;
   }
-  for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) { const k = j * V + i, c = (j + 1) * M + i + 1, nx = H[c - 1] - H[c + 1], nz = H[c - M] - H[c + M], l = 1 / Math.hypot(nx, 2 * cell, nz); n[k * 2] = nx * l * 32767; n[k * 2 + 1] = nz * l * 32767; }
+  for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) { const k = j * V + i, c = (j + 1) * M + i + 1, nx = H[c - 1] - H[c + 1], nz = H[c - M] - H[c + M], l = 1 / Math.hypot(nx, 2 * cell, nz); n[k * 4] = nx * l * 32767; n[k * 4 + 1] = nz * l * 32767; }
   // 父層高度：供幾何漸變
-  const P = V >> 1, pw = P + 1, ph = chunk.p || (chunk.p = new Float32Array(pw * pw)); for (let j = 0; j <= P; j++) for (let i = 0; i <= P; i++) ph[j * pw + i] = T.sample(x0 + i * 2 * cell, z0 + j * 2 * cell, cell * 2).h;
-  for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) { const a = i >> 1, b = j >> 1, u = i & 1, v = j & 1, k = b * pw + a; h[(j * V + i) * 2 + 1] = u && v ? ((((a + b) & 1) ? ph[k + 1] + ph[k + pw] : ph[k] + ph[k + pw + 1]) / 2) : u ? (ph[k] + ph[k + 1]) / 2 : v ? (ph[k] + ph[k + pw]) / 2 : ph[k]; }
-  const edge = [i => i, i => N * V + i, i => i * V, i => i * V + N]; edge.forEach((f, e) => { for (let i = 0; i < V; i++) { const s = f(i), d = V * V + e * V + i; h[d * 2] = h[s * 2]; h[d * 2 + 1] = h[s * 2 + 1]; n[d * 2] = n[s * 2]; n[d * 2 + 1] = n[s * 2 + 1]; for (let c = 0; c < 4; c++) { w0[d * 4 + c] = w0[s * 4 + c]; w1[d * 4 + c] = w1[s * 4 + c]; aux[d * 4 + c] = aux[s * 4 + c]; } } });
+  const P = V >> 1, pw = P + 1, pm = P + 3, ph = chunk.p || (chunk.p = new Float32Array(pw * pw)), pb = chunk.q || (chunk.q = new Float32Array(pm * pm)), pn = chunk.r || (chunk.r = new Float32Array(pw * pw * 2)); for (let j = -1; j <= P + 1; j++) for (let i = -1; i <= P + 1; i++) { const y = pb[(j + 1) * pm + i + 1] = (i < 0 && (j < 0 || j > P)) || (i > P && (j < 0 || j > P)) ? 0 : T.sample(x0 + i * 2 * cell, z0 + j * 2 * cell, cell * 2).h; if (i >= 0 && j >= 0 && i <= P && j <= P) ph[j * pw + i] = y; }
+  for (let j = 0; j <= P; j++) for (let i = 0; i <= P; i++) { const c = (j + 1) * pm + i + 1, nx = pb[c - 1] - pb[c + 1], nz = pb[c - pm] - pb[c + pm], l = 32767 / Math.hypot(nx, 4 * cell, nz), k = (j * pw + i) * 2; pn[k] = nx * l; pn[k + 1] = nz * l; }
+  for (let j = 0; j < V; j++) for (let i = 0; i < V; i++) { const a = i >> 1, b = j >> 1, u = i & 1, v = j & 1, k = b * pw + a; h[(j * V + i) * 2 + 1] = u && v ? ((((a + b) & 1) ? ph[k + 1] + ph[k + pw] : ph[k] + ph[k + pw + 1]) / 2) : u ? (ph[k] + ph[k + 1]) / 2 : v ? (ph[k] + ph[k + pw]) / 2 : ph[k]; const g = ((a + b) & 1) ? [k + 1, k + pw] : [k, k + pw + 1], q0 = u && v ? g[0] : k, q1 = u && v ? g[1] : u ? k + 1 : v ? k + pw : k, m = (j * V + i) * 4; n[m + 2] = (pn[q0 * 2] + pn[q1 * 2]) / 2; n[m + 3] = (pn[q0 * 2 + 1] + pn[q1 * 2 + 1]) / 2; }
+  const edge = [i => i, i => N * V + i, i => i * V, i => i * V + N]; edge.forEach((f, e) => { for (let i = 0; i < V; i++) { const s = f(i), d = V * V + e * V + i; h[d * 2] = h[s * 2]; h[d * 2 + 1] = h[s * 2 + 1]; for (let c = 0; c < 4; c++) { n[d * 4 + c] = n[s * 4 + c]; w0[d * 4 + c] = w0[s * 4 + c]; w1[d * 4 + c] = w1[s * 4 + c]; aux[d * 4 + c] = aux[s * 4 + c]; } } });
   return { h, n, w0, w1, aux, mn, mx };
 }
 

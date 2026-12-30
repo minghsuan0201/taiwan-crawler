@@ -3,8 +3,8 @@
 const RED = 0xa3170f, INK = 0x17181a, WH = 0xe6e6e0;
 export const TABS = [['perf', '性能'], ['wheel', '輪子'], ['look', '外觀'], ['fun', '心情件']];
 export const MODS = [
-  ['tyre', 'perf', '輪胎種類', [['stock', '原廠胎', '舒適，石頭上容易滑'], ['at', '全地形 AT', '各種路面都平均'], ['mt', '泥胎 MT', '爛泥和鬆土最強'], ['sticky', '攀岩黏胎', '石頭上最黏，泥地普通']]],
-  ['size', 'perf', '輪胎大小', [[0, '原廠'], [1, '大一號'], [2, '大兩號'], [3, '特大']], '越大越好爬大石頭，但車會變高、變重。'],
+  ['tyre', 'wheel', '輪胎款式', [['stock', '原廠胎', '舒適，石頭上容易滑'], ['at', '全地形 AT', '各種路面都平均'], ['mt', '泥胎 MT', '爛泥和鬆土最強'], ['sticky', '攀岩黏胎', '石頭上最黏，泥地普通']]],
+  ['size', 'wheel', '輪胎大小', [[0, '原廠'], [1, '大一號'], [2, '大兩號'], [3, '特大']], '越大越好爬大石頭，但車會變高、變重。'],
   ['lift', 'perf', '升高', [[0, '不升高'], [.05, '5 公分'], [.10, '10 公分'], [.15, '15 公分']], '底盤離石頭更遠，重心也跟著變高，比較容易翻。'],
   ['damp', 'perf', '避震', [['stock', '原廠'], ['soft', '攀岩軟調', '輪子更貼地'], ['firm', '高速硬調', '跑快時穩']]],
   ['wide', 'perf', '輪距加寬', [[0, '原廠'], [.05, '5 公分'], [.12, '12 公分']], '站得更穩、不容易翻，窄路就難過。'],
@@ -22,7 +22,7 @@ export const MODS = [
   ['dcol', 'look', '彩繪顏色', [[WH, '白'], [INK, '黑'], [0xc4261c, '紅'], [0xd9801f, '橘'], [0xe0b52a, '黃'], [0x2b6a45, '綠'], [0x2460a8, '藍'], [0xd9739a, '粉紅']], null, 'sw'],
   ['roofc', 'look', '車頂顏色', [[-1, '原廠'], [WH, '白'], [INK, '黑'], [0xc4261c, '紅'], [0x33507a, '藍'], [0xb9a47c, '沙']], null, 'sw'],
   ['hoodc', 'look', '引擎蓋顏色', [[-1, '同車色'], [INK, '黑'], [WH, '白'], [0xc4261c, '紅'], [0xd9801f, '橘']], null, 'sw'],
-  ['acc', 'look', '拖車鉤與彈簧', [[RED, '紅'], [0xd9801f, '橘'], [0xe0b52a, '黃'], [0x5fae2f, '綠'], [0x2460a8, '藍'], [0x7a3fa8, '紫'], [0xd9739a, '粉紅'], [0xb9bcc0, '銀']], null, 'sw'],
+  ['acc', 'look', '拖車鉤與彈簧', [[0, '原廠'], [RED, '紅'], [0xd9801f, '橘'], [0xe0b52a, '黃'], [0x5fae2f, '綠'], [0x2460a8, '藍'], [0x7a3fa8, '紫'], [0xd9739a, '粉紅'], [0xb9bcc0, '銀']], null, 'sw'],
   ['tint', 'look', '深色隔熱紙', 1, ''],
   ['top', 'fun', '車頂', [['none', '不裝'], ['rack', '行李架'], ['gear', '行李架加裝備'], ['tent', '車頂帳篷'], ['board', '衝浪板'], ['sofa', '懶骨頭']]],
   ['lamp', 'fun', '車頂燈', [['none', '不裝'], ['bar', '長條燈'], ['round', '四顆圓燈']]],
@@ -35,11 +35,14 @@ export const MODS = [
   ['tool', 'fun', '圓鍬', 1, '綁在車側'],
   ['plate', 'fun', '車牌文字', 'txt', '最多 8 個字'],
 ];
-const fun0 = { rimc: 0, fin: 'gloss', decal: 'none', dcol: WH, roofc: -1, hoodc: -1, acc: RED, tint: 0, glow: 0, cover: 'none', driver: 0, duck: 0, flag: 0, flap: 0, tool: 0, plate: '', letter: 0 };
+const fun0 = { rimc: 0, fin: 'gloss', decal: 'none', dcol: WH, roofc: -1, hoodc: -1, acc: 0, tint: 0, glow: 0, cover: 'none', driver: 0, duck: 0, flag: 0, flap: 0, tool: 0, plate: '', letter: 0 };
 export const STOCK = { tyre: 'stock', size: 0, lift: 0, damp: 'stock', wide: 0, lock: 0, bump: 0, snork: 0, slide: 0, ballast: 0, rim: 'stock', bead: 0, top: 'none', lamp: 'none', ...fun0 };
-export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock: 1, bump: 1, snork: 1, slide: 1, bead: 0x2c2e30, top: 'gear', lamp: 'bar' };
+export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock: 1, bump: 1, snork: 1, slide: 1, bead: 0x2c2e30, acc: RED, top: 'gear', lamp: 'bar' };
 /** 競技車可以換的項目 */
 export const BUGGY = new Set(['rim', 'rimc', 'bead', 'letter', 'fin', 'decal', 'dcol', 'acc', 'glow', 'driver', 'flag', 'plate', 'tyre', 'ballast', 'damp']);
+/** 這台車用不到的項目：沒掛備胎、原廠就有雙鎖 */
+const NOSP = new Set(['lc250', 'lc80', 'hilux', 'raptor', 'gladiator']);
+export const fits = (c, k) => c.id === 'crawler' ? BUGGY.has(k) : !(k === 'cover' && NOSP.has(c.id)) && !(k === 'lock' && c.lock[0] && c.lock[1]);
 export const norm = m => m === true ? { ...FULL } : !m ? { ...STOCK } : { ...STOCK, ...m };
 const PHY = ['tyre', 'size', 'lift', 'damp', 'wide', 'lock', 'bump', 'snork', 'slide', 'ballast'];
 /** 成績分開記：只看影響性能的項目 */

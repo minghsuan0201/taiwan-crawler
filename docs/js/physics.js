@@ -68,11 +68,13 @@ export class Vehicle {
     const climb = -this.R[5] * dir; this.tug = go && up ? cl((this.jam - 1) / 1.6, 0, 1) * cl((1.8 - this.fv * dir) / 1.2, 0, 1) * cl((.66 - climb) / .14, 0, 1) * dir * cl(inp.thr * 1.6, 0, 1) : 0;
     return sl > 2.5 && go ? { ...inp, thr: inp.thr * cl(1.25 - sl / 10, .4, 1) } : inp;
   }
+  /** 上坡時先算下一檔拉不拉得動；拉不動就留在低速檔，免得換檔斷動力往後溜 */
+  pulls(g, w, cb) { const s = this.s; return cb < .12 || this.torque(Math.max(s.idle, w * g * 9.549)) * g * .85 / s.R > this.Mt * G * (cb + .05) * 1.3; }
   auto(inp) { // 自動換檔
     const s = this.s, r = this.eng.w * 9.549; if (this.shiftT > 0) { this.shiftT -= 1 / 60; return; } if (this.manual || this.gear < 1) return;
-    const w = this.shaft(), G1 = g => s.gears[g - 1] * s.final * (this.range === 2 ? s.low : 1), rp = Math.abs(w) * G1(this.gear) * 9.549, up = s.idle * 1.6 + (s.red * .93 - s.idle * 1.6) * (.22 + .78 * inp.thr), dn = up * .42;
+    const w = this.shaft(), G1 = g => s.gears[g - 1] * s.final * (this.range === 2 ? s.low : 1), rp = Math.abs(w) * G1(this.gear) * 9.549, cb = -this.R[5], u0 = s.idle * 1.6 + (s.red * .93 - s.idle * 1.6) * (.22 + .78 * inp.thr), up = u0 + (s.red * .97 - u0) * cl((cb - .12) / .16, 0, 1), dn = u0 * .42;
     this.holdT = Math.max(0, (this.holdT || 0) - 1 / 60);
-    if (this.gear < s.gears.length && rp > up && !this.holdT && this.gripOK()) { this.shift(this.gear + 1); this.holdT = .7; } else if (this.gear > 1 && Math.abs(w) * G1(this.gear) * 9.549 < dn) { this.shift(this.gear - 1); this.holdT = .5; }
+    if (this.gear < s.gears.length && rp > up && !this.holdT && this.gripOK() && this.pulls(G1(this.gear + 1), Math.abs(w), cb)) { this.shift(this.gear + 1); this.holdT = .7; } else if (this.gear > 1 && Math.abs(w) * G1(this.gear) * 9.549 < dn) { this.shift(this.gear - 1); this.holdT = .5; }
   }
   gripOK() { let m = 0; for (const w of this.wheels) m = Math.max(m, Math.abs(w.slip)); return m < 2.5; }
   shaft() { const w = this.wheels; const f = (w[0].om + w[1].om) / 2, r = (w[2].om + w[3].om) / 2; return this.range === 0 && !this.s.awd ? r : (f + r) / 2; }
@@ -168,7 +170,7 @@ export class Vehicle {
     const ws = this.shaft(), Is = Iw * (four ? 4 : 2) + .8; let Tt = 0;                                                // 變速箱輸出（引擎側扭矩）
     if (s.rc) { const wt = ws * G1, J = G1 ? Is / (G1 * G1) + s.Ie : 1, mx = this.torque(Math.max(1, wt * 9.549)), pk = s.tq[0][1], thr = inp.thr < .03 ? 0 : inp.thr; E.on = true; Tt = G1 ? cl((thr * s.red * .1047 - wt) * J / D * .3, -pk, thr ? mx : 0) * Is / (Is + s.Ie * G1 * G1) : 0; E.load = cl(Tt / pk); E.w = Math.abs(wt); } /* 電變控制轉速：油門＝想要的速度 */
     else if (G1) { const wt = ws * G1; let we = E.w + Te / s.Ie * D;
-      if (s.mt) { const rs = we * 9.549, tg = s.idle * .95 + 1500 * inp.thr, lock = Math.abs(wt) * 9.549 > s.idle * .8 && Math.abs(we - wt) < 12, cap = (inp.clutch ? 0 : 1) * 260 * (lock ? 1 : Math.max(cl((rs - tg * .72) / (tg * .3), 0, 1), cl((wt - we) / 30, 0, 1))); Tt = cl((we - wt) / (D * (1 / s.Ie + G1 * G1 / Is)), -cap, cap); E.w = we - Tt / s.Ie * D; Tt *= .95; }
+      if (s.mt) { const rs = we * 9.549, tg = s.idle * .95 + 1500 * inp.thr, lock = Math.abs(wt) * 9.549 > s.idle * .8 && Math.abs(we - wt) < 12, cap = (inp.clutch ? 0 : 1) * (this.clu ||= Math.max(260, 1.5 * Math.max(...s.tq.map(t => t[1])))) * (lock ? 1 : Math.max(cl((rs - tg * .72) / (tg * .3), 0, 1), cl((wt - we) / 30, 0, 1))); Tt = cl((we - wt) / (D * (1 / s.Ie + G1 * G1 / Is)), -cap, cap); E.w = we - Tt / s.Ie * D; Tt *= .95; }
       else { const pk = s.tq.reduce((m, t) => Math.max(m, t[1]), 0), C = pk / Math.pow(235, 2), wr = Math.max(we, 1), sr = wt / wr; let Tp, tr = 1;
         if (sr < 1) { const r = Math.max(sr, -.3); Tp = C * wr * wr * (1 - Math.pow(Math.max(r, 0), 5)) * (1 + .15 * Math.max(0, -r)); tr = 1 + .95 * Math.max(0, 1 - Math.max(r, 0) / .86); if (r > .86) Tp += (wr - wt) * .8; } else Tp = -Math.min((wt - wr) * 1.5, pk * .8);
         const slope = Math.abs(Tp) / Math.max(12, Math.abs(wr - wt)) + .4; Tp /= 1 + D / s.Ie * slope; Tt = Tp * tr / (1 + D * G1 * G1 / Is * slope); E.w = we - Tp / s.Ie * D; Tt *= .94; } }

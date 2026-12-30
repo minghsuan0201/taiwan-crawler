@@ -84,6 +84,7 @@ class SunLightShadow extends LightShadow {
 		this._cameras = [];
 		this._matrices = [];
 		this._frustums = [];
+		this._radii = [];
 		this._cascadeSplits = new Array( _cascadeCount + 1 ).fill( 0 );
 
 		// per cascade ( begin, end, fade start ) view depths, consumed by the renderer
@@ -275,6 +276,12 @@ class SunLightShadow extends LightShadow {
 			}
 
 			let radius = Math.sqrt( radiusSq );
+
+			// keep the previous size while it still fits: a changing field of view would
+			// otherwise rescale the texel grid every frame and make all shadows crawl
+
+			const kept = this._radii[ i ];
+			radius = this._radii[ i ] = kept >= radius && kept < radius * 1.35 ? kept : radius * 1.12;
 
 			// snap to the texel grid to avoid shimmering when the view camera moves
 

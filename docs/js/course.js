@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import { findPath, sampleAt, lenOf } from './route.js';
 const TC = globalThis.TC, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 export const MODES = { free: { name: '自由探索', note: '不計時，12 公里見方隨你開。可在地形圖上把車拖到任何地方。' }, gate: { name: '攀岩過門', note: '沿崎嶇路線穿過關門。倒車、碰桿、絞盤、扶正都會罰秒。' }, route: { name: '計時路線', note: '沿林道或河床跑完全程，越快越好。' } };
-export const PEN = { rev: ['倒車', 2], post: ['碰桿', 10], winch: ['絞盤', 15], recover: ['扶正', 30], miss: ['漏門', 20] };
+export const PEN = { rev: ['倒車', 2], post: ['碰桿', 10], winch: ['絞盤', 15], recover: ['回正', 30], miss: ['漏門', 20] };
 export class Course {
   constructor(scene, env, W, mode, spec) {
     this.mode = mode; this.g = new THREE.Group(); scene.add(this.g); this.scene = scene; this.gates = []; this.i = 0; this.time = 0; this.pen = {}; this.sec = 0; this.state = 'ready'; if (mode === 'free') return;

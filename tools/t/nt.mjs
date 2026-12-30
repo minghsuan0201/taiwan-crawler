@@ -9,7 +9,7 @@ A.evaluate('ui.go();null');B.evaluate('ui.go();null');await Promise.all([A,B].ma
 for(const p of[A,B])await p.evaluate(()=>{const g=game;g.dr=g.draw;g.draw=()=>{}});const st=(p,n,k)=>p.evaluate(([n,k])=>{for(let i=0;i<n;i++){game.last=performance.now()-33;if(k)game.in.keys?.add?.(k);game.frame(performance.now())}},[n,k]);
 for(let i=0;i<30;i++){await A.waitForTimeout(40);await Promise.all([st(A,2),st(B,2)]);}
 const rep=p=>p.evaluate(()=>[...ui.net.peers.values()].map(q=>({n:q.name,el:q.el.textContent,hid:q.el.hidden,d:+Math.hypot(q.pos[0]-game.V.p[0],q.pos[2]-game.V.p[2]).toFixed(2),vis:q.cg?.root.visible,blk:game.g.cars.length,html:q.el.children.length})));
-lg('A',JSON.stringify(await rep(A)));lg('B',JSON.stringify(await rep(B)));const err=await Promise.all([A.evaluate(()=>[...game.V.p]),B.evaluate(()=>ui.net.peers.get(0).pos)]);lg('位置誤差 m',Math.hypot(...err[0].map((v,i)=>v-err[1][i])).toFixed(3));
+await A.evaluate(()=>{game.turn=3});for(let i=0;i<14;i++){await A.waitForTimeout(40);await Promise.all([st(A,1),st(B,1)])}lg('B 看到 A 的方向燈',await B.evaluate(()=>ui.net.peers.get(0).cg.bn));await A.evaluate(()=>{game.turn=0});lg('A',JSON.stringify(await rep(A)));lg('B',JSON.stringify(await rep(B)));const err=await Promise.all([A.evaluate(()=>[...game.V.p]),B.evaluate(()=>ui.net.peers.get(0).pos)]);lg('位置誤差 m',Math.hypot(...err[0].map((v,i)=>v-err[1][i])).toFixed(3));
 for(const [p,n] of[[A,'nt_a'],[B,'nt_b']]){await p.evaluate(()=>{game.draw=game.dr;game.last=performance.now()-16;game.frame(performance.now());game.draw=()=>{}});await p.screenshot({path:T(n)})}lg('截圖');
 // 撞車：B 往 A 的側面推
 for(let i=0;i<40;i++){await B.waitForTimeout(20);await st(B,1)}

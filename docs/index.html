@@ -21,6 +21,7 @@
   <section id="stage">
     <div id="s-spot"><div id="isl"><img id="relief" src="data/relief.webp" alt="台灣地形圖" draggable="false"><div id="pins"></div></div></div>
     <div id="s-car" hidden><p id="carhint">拖曳可以轉動車子</p></div>
+    <button id="m-snd" aria-pressed="true" aria-label="選單音樂" title="選單音樂"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.500 20 2v13.200a3.300 3 0 1 1-2.200-2.800V7.200L11.200 8.700v9a3.300 3 0 1 1-2.200-2.800z"/><path class="off" d="M3 3 21 21" stroke-width="2.400" stroke-linecap="round"/></svg></button>
     <div id="s-sky" hidden><canvas id="sky" aria-label="當地天際線與太陽軌跡"></canvas></div>
   </section>
   <aside id="panel">
@@ -51,6 +52,8 @@
   <div id="toast" role="status"></div>
   <button id="h-pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
   <button id="h-full" aria-label="全螢幕" hidden><svg viewBox="0 0 24 24"><path class="in" d="M4 9V4h5v2.4H6.400V9zM15 4h5v5h-2.400V6.400H15zM4 15h2.400v2.600H9V20H4zM17.600 15H20v5h-5v-2.400h2.600z"/><path class="out" d="M6.600 4H9v5H4V6.600h2.600zM15 4h2.400v2.600H20V9h-5zM4 15h5v5H6.600v-2.600H4zM15 15h5v2.400h-2.600V20H15z"/></svg></button>
+  <button id="h-help" aria-label="操作手冊" title="操作手冊" hidden>?</button>
+  <aside id="guide" aria-label="操作手冊" hidden></aside>
   <canvas id="mini" width="360" height="360" aria-label="小地圖"></canvas>
   <div id="tilt"></div>
   <div id="dash"></div>

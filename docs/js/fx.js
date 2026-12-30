@@ -1,4 +1,4 @@
-/* 車輪特效：揚塵、泥塊、碎石、水花（單一實例化粒子池）、胎痕、絞盤鋼索 */
+/* 車輪特效：揚塵、泥塊、碎石、水花（單一實例化粒子池）、胎痕 */
 import * as THREE from 'three';
 const N = 900, TR = 700, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, R = Math.random;
 //           礫石            岩盤           泥土            草              林床            沙              泥岩            鋪面            雪
@@ -15,9 +15,8 @@ export class Fx {
 }` })); this.m.frustumCulled = false; this.m.renderOrder = 8; scene.add(this.m);
     // 胎痕：每輪一條環狀緩衝帶
     /* 胎痕貼地，要在水面之前畫 */ this.t = [0, 1, 2, 3].map(() => { const b = new THREE.BufferGeometry(), p = new Float32Array(TR * 6), a = new Float32Array(TR * 6), ix = []; b.setAttribute('position', new THREE.BufferAttribute(p, 3).setUsage(THREE.DynamicDrawUsage)); b.setAttribute('ta', new THREE.BufferAttribute(a, 3).setUsage(THREE.DynamicDrawUsage)); for (let i = 0; i < TR; i++) { const j = (i + 1) % TR; ix.push(i * 2, i * 2 + 1, j * 2, j * 2, i * 2 + 1, j * 2 + 1); } b.setIndex(ix); const m = new THREE.Mesh(b, this.tm ||= new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: 2, vertexShader: 'attribute vec3 ta;varying vec3 t;void main(){t=ta;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec3 t;void main(){float e=1.-smoothstep(.8,1.,abs(t.x)),q=fract(t.y*9.+abs(t.x)*.8),l=.62+.38*smoothstep(.1,.25,q)*(1.-smoothstep(.6,.8,q));gl_FragColor=vec4(vec3(0.),t.z*e*l);}' })); m.material.userData.low = true; m.frustumCulled = false; m.renderOrder = 3; scene.add(m); return { m, p, a, i: 0, d: 0, x: 0, z: 0, on: false }; });
-    this.rope = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, 1, 6).translate(0, .5, 0), new THREE.MeshStandardMaterial({ color: 0xc23a22, roughness: .7 })); this.rope.visible = false; this.rope.castShadow = true; this.rope.frustumCulled = false; scene.add(this.rope); this.strap = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 8, 28).rotateX(Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe8b21c, roughness: .9 })); this.strap.visible = false; scene.add(this.strap); this._q = new THREE.Vector3(); this._u = new THREE.Vector3(0, 1, 0);
   }
-  clear() { for (const p of this.p) p.l = 0; for (const t of this.t) { t.a.fill(0); t.m.geometry.attributes.ta.needsUpdate = true; t.on = false; } this.rope.visible = this.strap.visible = false; }
+  clear() { for (const p of this.p) p.l = 0; for (const t of this.t) { t.a.fill(0); t.m.geometry.attributes.ta.needsUpdate = true; t.on = false; } }
   emit(x, y, z, vx, vy, vz, r, gr, l, c, a, k, g, dr) { const p = this.p[this.i = (this.i + 1) % N]; p.x = x; p.y = y; p.z = z; p.vx = vx; p.vy = vy; p.vz = vz; p.r = r; p.gr = gr; p.l = p.L = l; p.c = c; p.a = a; p.k = k; p.g = g; p.dr = dr; }
   wheels(V, dt, wet, q = 1) {
     const s = V.s, B = [V.R[2], V.R[5], V.R[8]];
@@ -38,6 +37,5 @@ export class Fx {
     const e = this.env.u, wv = e.uWindV.value; this.u.uS.value.copy(e.uSunCol.value).multiplyScalar(e.uCarSun.value); this.u.uA.value.copy(e.uAmbU.value).multiplyScalar(.36); let n = 0; const o = this._h ||= new Float64Array(4);
     for (const p of this.p) { if (p.l <= 0) continue; p.l -= dt; if (p.l <= 0) continue; const k = Math.exp(-p.dr * dt), w = p.k === 0 ? (1 - k) : 0; p.vx = p.vx * k + wv.x * .35 * w; p.vz = p.vz * k + wv.z * .35 * w; p.vy = p.vy * k - p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.r += p.gr * dt; if (p.k === 2 && V) { V.g.h(p.x, p.z, o); if (p.y < o[0]) { p.l = 0; continue; } } const q = n * 4, a = p.l / p.L, f = p.k === 2 ? 1 : Math.min(1, (1 - a) * 7) * a; this.P[q] = p.x; this.P[q + 1] = p.y; this.P[q + 2] = p.z; this.P[q + 3] = p.r; this.C[q] = p.c[0]; this.C[q + 1] = p.c[1]; this.C[q + 2] = p.c[2]; this.C[q + 3] = p.a * f; const st = p.k ? .022 : 0; this.D[q] = p.vx * st; this.D[q + 1] = p.vy * st; this.D[q + 2] = p.vz * st; this.D[q + 3] = p.k; n++; }
     this.m.geometry.instanceCount = n; this.m.visible = n > 0; if (n) this.aP.needsUpdate = this.aC.needsUpdate = this.aD.needsUpdate = true;
-    const W = V?.winch; this.rope.visible = !!W; this.strap.visible = !!(W && W.r); if (W) { const a = V.toWorld(V.winchPoint()), q = this._q.set(W.a[0] - a[0], W.a[1] - a[1], W.a[2] - a[2]), L = q.length(); this.rope.position.set(...a); this.rope.scale.set(1, L, 1); this.rope.quaternion.setFromUnitVectors(this._u, q.divideScalar(L)); if (W.r) { this.strap.position.set(W.c[0], W.a[1], W.c[1]); this.strap.scale.set(W.r, 1.4, W.r); } }
   }
 }

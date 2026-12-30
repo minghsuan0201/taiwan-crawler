@@ -146,7 +146,7 @@ export class Vehicle {
       const Mb = s.arb * (a ? .45 : up) * ph * t * 2.2; // 防傾桿力矩
       Tx += b0 * Mb; Ty += b1 * Mb; Tz += b2 * Mb; if (solid) { this._M = M; AM[a] -= M + Mb; AF[a] -= F; } else { Fc[a * 2] -= Mb / t; Fc[a * 2 + 1] += Mb / t; } }
     if (this.tug) { const f = this.tug * this.Mt * G, l = Math.abs(f); add(-b0 * f * .62 + u0 * l * .3, -b1 * f * .62 + u1 * l * .3, -b2 * f * .62 + u2 * l * .3, 0, 0, 0); }
-    this.body(add, near); if (this.winch) this.pull(add, inp);
+    this.body(add, near); if (this.winch) this.pull(add, inp); if (this.tow) this.towed(add);
     // 空氣阻力 + 重力
     const sp = Math.hypot(v[0], v[1], v[2]); add(-.6 * s.cda * sp * v[0], -.6 * s.cda * sp * v[1], -.6 * s.cda * sp * v[2], 0, 0, 0);
     const Fu = Fx * u0 + Fy * u1 + Fz * u2, m1 = 1 / this.Mt, m2 = 1 / this.M - m1, aX = Fx * m1 + u0 * Fu * m2, aY = Fy * m1 + u1 * Fu * m2 - G, aZ = Fz * m1 + u2 * Fu * m2;
@@ -254,8 +254,10 @@ export class Vehicle {
     this.scrape = Math.max(this.scrape, scr / 6000); this.hit = Math.max(this.hit, hit);
   }
   winchPoint() { const s = this.s; return [0, s.gc + .28 - s.cg, this.ax[0] - (s.len - s.L) * .46]; }
+  /** 朋友用絞盤拉我：往他的車頭方向，拉力由他那邊算好傳過來，這裡慢慢跟上 */
+  towed(add) { const W = this.tow, s = this.s, l = W.e ? [0, s.gc + .30 - s.cg, this.ax[1] + (s.len - s.L) * .46] : this.winchPoint(), R = this.R, p = this.p, rx = R[0] * l[0] + R[1] * l[1] + R[2] * l[2], ry = R[3] * l[0] + R[4] * l[1] + R[5] * l[2], rz = R[6] * l[0] + R[7] * l[1] + R[8] * l[2], dx = W.a[0] - p[0] - rx, dy = W.a[1] - p[1] - ry, dz = W.a[2] - p[2] - rz, d = Math.hypot(dx, dy, dz) + 1e-6; W.s += (cl(W.T, 0, 30000) - W.s) * Math.min(1, DT / .15); if (d < 1.2) return; const v = (this.v[0] * dx + this.v[1] * dy + this.v[2] * dz) / d, T = Math.max(0, W.s - Math.max(0, v) * 5200); add(dx / d * T, dy / d * T, dz / d * T, rx, ry, rz); }
   attach(a) { const c = this.toWorld(this.winchPoint()); this.winch = { a, L: Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) + .05, T: 0 }; }
   pull(add, inp) { const W = this.winch, l = this.winchPoint(), R = this.R, p = this.p, rx = R[0] * l[0] + R[1] * l[1] + R[2] * l[2], ry = R[3] * l[0] + R[4] * l[1] + R[5] * l[2], rz = R[6] * l[0] + R[7] * l[1] + R[8] * l[2], dx = W.a[0] - p[0] - rx, dy = W.a[1] - p[1] - ry, dz = W.a[2] - p[2] - rz, d = Math.hypot(dx, dy, dz) + 1e-6, vx = this.v[0] + this.w[1] * rz - this.w[2] * ry, vy = this.v[1] + this.w[2] * rx - this.w[0] * rz, vz = this.v[2] + this.w[0] * ry - this.w[1] * rx, vr = -(vx * dx + vy * dy + vz * dz) / d, e = d - W.L; W.d = d;
-    if (inp.winch > 0 && W.T < 52000) W.L = Math.max(1.2, W.L - (.22 - .15 * Math.min(1, W.T / 45000)) * DT * (d > 1.4 ? 1 : 0)); if (inp.winch < 0) W.L += .5 * DT; if (e < -.3 && inp.winch > 0) W.L = d + .02;
-    let T = e > 0 ? 95000 * e + vr * 4500 : 0; T = cl(T, 0, 60000); W.T = T; add(dx / d * T, dy / d * T, dz / d * T, rx, ry, rz); }
+    if (inp.winch > 0 && W.T < (W.max || 52000) - 200) W.L = Math.max(1.2, W.L - (.22 - .15 * Math.min(1, W.T / 45000)) * DT * (d > 1.4 ? 1 : 0)); if (inp.winch < 0) W.L += .5 * DT; if (e < -.3 && inp.winch > 0) W.L = d + .02;
+    let T = e > 0 ? (W.k || 95000) * e + vr * (W.kc || 4500) : 0; T = cl(T, 0, W.max || 60000); W.T = T; add(dx / d * T, dy / d * T, dz / d * T, rx, ry, rz); }
 }

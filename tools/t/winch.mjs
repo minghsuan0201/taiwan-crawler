@@ -1,0 +1,20 @@
+/* 絞盤：選點、掛各種東西、收線會不會動、鋼索看不看得到、面板。node tools/t/winch.mjs [寬x高] [地點] [名稱] */
+import { createRequire } from 'module'; import fs from 'fs'; const pw=createRequire('/opt/node22/lib/node_modules/')('playwright'),[W,H]=(process.argv[2]||'844x390').split('x').map(Number),spot=+(process.argv[3]||8),nm=process.argv[4]||W,mob=W<900||H<500;fs.mkdirSync('out',{recursive:true});
+const b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),c=await b.newContext({viewport:{width:W,height:H},hasTouch:mob,isMobile:mob}),p=await c.newPage(),er=[];p.on('pageerror',e=>er.push(e.message));p.setDefaultTimeout(60000);
+await p.addInitScript(spot=>{localStorage.setItem('twc.opt','{"q":"low","adapt":false,"music":false,"full":false,"guide":false}');localStorage.setItem('twc.sel',JSON.stringify({spot,car:'wrangler',hour:10,month:11,weather:'clear',mode:'free',rc:false}))},spot);await p.goto('http://127.0.0.1:8137/index.html');await p.waitForFunction('window.ui');p.evaluate('ui.go();null');await p.waitForFunction('game.state==="play"');
+await p.evaluate(()=>{const g=game,D=g.draw.bind(g);g.frozen=true;g.opt.shake=false;let T=performance.now();window.fr=(n,d)=>{for(let i=0;i<n;i++){T+=33;g.last=T-33;g.draw=d&&i===n-1?D:()=>{};g.frame(T)}}});
+const shot=async n=>{await p.evaluate('fr(2,1)');await p.screenshot({path:`out/winch-${nm}-${n}.png`})},say=(k,v)=>console.log(k,JSON.stringify(v)),st=()=>p.evaluate(()=>{const w=game.V.winch;return w?{掛:w.n,種類:w.kind,距離:+w.d?.toFixed(1),面板:document.getElementById('h-winch').innerText.replace(/\s+/g,' ')}:{掛:null,選點:game.wn.on}});
+// 1 進選點
+if(mob){await p.tap('#t-btn [data-a=more]');await p.tap('#t-more [data-a=winch]')}else{await p.evaluate(()=>{game.in.kind='key'});await p.keyboard.press('f')}await shot('1');say('選點',{...await st(),標記:await p.evaluate(()=>[...document.querySelectorAll('#wpins button')].filter(e=>!e.hidden).map(e=>e.innerText.trim())),候選:await p.evaluate(()=>game.wn.P.length)});
+// 2 點地面
+const g=await p.evaluate(()=>{const w=game.wn;for(let y=.32;y<.75;y+=.03)for(const x of[.36,.62,.3,.68,.5]){const X=innerWidth*x,Y=innerHeight*y,b=w.pick(X,Y);if(b&&b.kind==='ground'&&!w.ok(b.a)[1]&&document.elementFromPoint(X,Y)?.id==='gl')return[X,Y]}return null});say('地面點',g);
+if(g){if(mob)await p.touchscreen.tap(...g);else{await p.mouse.move(...g);await p.evaluate('fr(2)');await shot('2');say('游標',await p.evaluate(()=>document.getElementById('w-cur').innerText));await p.mouse.click(...g)}await p.evaluate('fr(20)');await shot('3');say('掛地面',await st())}
+// 3 收線：車有沒有往那邊動、拉力
+const pull=async n=>{say(n,await p.evaluate(()=>{const g=game,V=g.V,a=[...V.p],d0=V.winch.d;g.in.k.KeyG=1;g.in.kind='key';let T=0;for(let i=0;i<150;i++){fr(1);T=Math.max(T,V.winch?.T||0)}g.in.k={};return{移動:+Math.hypot(V.p[0]-a[0],V.p[2]-a[2]).toFixed(2),短了:+(d0-V.winch.d).toFixed(2),最大噸:+(T/9810).toFixed(2),bad:V.bad}}))};if(await p.evaluate('!!game.V.winch')){await pull('收線5秒');await shot('4')}
+if(mob){await p.evaluate(()=>{game.in.kind='touch';fr(2)});await p.evaluate('ui.tsync?.()');say('按鈕',await p.evaluate(()=>['wi','wo','wx'].map(a=>{const r=document.querySelector(`#t-btn [data-a=${a}]`).getBoundingClientRect();return[r.x|0,r.y|0,r.width|0,r.height|0]})));}
+// 4 收起，再掛樹和石頭
+for(const k of['tree','rock']){await p.evaluate(()=>{game.V.winch=null;fr(2);game.wn.aim(true);fr(2)});const ok=await p.evaluate(k=>{const q=game.wn.list().find(b=>b.kind===k);if(!q)return 0;game.wn.hook(q);fr(50);return 1},k);if(ok){await shot(k);say(k,await st());await pull(k+' 收線')}else say(k,'附近沒有')}
+await p.evaluate(()=>{game.V.winch=null;fr(2)});say('收起',await p.evaluate(()=>({鋼索:game.wn.r.m.visible,面板:document.getElementById('h-winch').hidden})));
+// 5 自動選、太遠、後面
+say('自動',await p.evaluate(()=>{game.wn.aim(true);game.wn.press();fr(3);const n=game.V.winch?.n;game.wn.press();const f=game.wn.from(),y=game.yaw(),o=(d,a)=>game.wn.ok([f[0]-Math.sin(y+a)*d,f[1],f[2]-Math.cos(y+a)*d])[1];return[n,o(40,0),o(8,3.1),o(8,1.2)]}));
+console.log(er.join('|')||'ok');await b.close();

@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset=utf-8><title>地形檢視</title><style>body{margin:0;background:#9fb7c8;overflow:hidden;font:14px sans-serif}#i{position:fixed;left:10px;top:10px;color:#fff;text-shadow:0 1px 3px #000;white-space:pre}</style><div id=i></div>
+<script type=importmap>{"imports":{"three":"./js/lib/three.module.js"}}</script><script src=js/core.js></script><script src=js/gen.js></script>
+<script type=module>
+import * as THREE from 'three';import {SunLight} from './js/lib/SunLight.js';import {World} from './js/world.js';import {materials,textures} from './js/materials.js';import {Env} from './js/sky.js';import {Veg} from './js/veg.js';import {Post} from './js/post.js';
+const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);
+const S=new THREE.Scene();const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.3,90000);
+const sun=new SunLight(0xfff0dc,3.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.far=160;sun.shadow.normalBias=1.5;sun.shadow.bias=-.0002;S.add(sun);
+const {QUALITY}=await import('./js/quality.js'),Q=QUALITY[new URLSearchParams(location.search).get('q')||'high'];sun.shadow.mapSize.set(Q.shadow,Q.shadow);sun.shadow.camera.far=Q.shadowFar;const W=window.W=new World(),env=window.env=new Env(r,S,W,sun,Q.env);W.k=W.shared.uLodK.value=Q.k;W.rockR=Q.rocks;materials(W);const PP=window.PP=new Post(r,Q.post,Q.msaa);const veg=window.veg=new Veg(W,r,Q.veg);await Promise.all([env.load(),textures(W,'./',Q.tex),veg.load()]);S.add(veg.group);S.add(W.group);const inf=document.getElementById('i'),f=new THREE.Frustum(),m=new THREE.Matrix4();window.cam=cam;window.THREE=THREE;let yaw=0,pit=-.12,key={};
+window.go=async(i,free)=>{const ix=W.index||await W.meta(),s=free||ix.spots[i];await W.load(s[4],s[5],(p,t)=>inf.textContent=t+' '+(p*100|0)+'%');veg.reset();env.set({alt:TC.height(W.start.x,W.start.z)});await env.shade();
+ yaw=s[7]||0;const q=W.start;cam.position.set(q.x,TC.height(q.x,q.z)+2.2,q.z);window.look(yaw,pit);W.name=s[1];};
+window.look=(y,p)=>{yaw=y;pit=p;cam.rotation.set(p,y,0,'YXZ')};window.busy=()=>W.stats.jobs;window.sel=()=>{cam.updateMatrixWorld();f.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));W.update(cam,f);veg.update(cam.position,f)};
+window.render=(dt=.016)=>{if(window.V)env.u.uCarSun.value=env.sunAt(V.p[0],V.p[2]);if(window.V)veg.u.uCarP.value.set(V.p[0],V.p[1],V.p[2],1.9);env.update(dt,cam);PP.render(S,cam,env.t,env.wx.rain);inf.textContent=`${W.name}  海拔 ${cam.position.y.toFixed(0)} m\n節點 ${W.stats.vis}/${W.stats.nodes} 工作 ${W.stats.jobs} 岩石 ${W.rockCount} 樹 ${veg.cnt}+${veg.vis} 三角形 ${((PP.info||r.info.render).triangles/1e6).toFixed(2)}M 呼叫 ${(PP.info||r.info.render).calls}`};
+if(!location.hash.includes('manual')){addEventListener('keydown',e=>key[e.code]=1);addEventListener('keyup',e=>key[e.code]=0);addEventListener('mousemove',e=>{if(e.buttons)look(yaw-e.movementX*.003,pit-e.movementY*.003)});await go(+location.hash.slice(1)||0);r.setAnimationLoop(()=>{const v=key.ShiftLeft?4:.4;if(key.KeyW)cam.translateZ(-v);if(key.KeyS)cam.translateZ(v);if(key.KeyA)cam.translateX(-v);if(key.KeyD)cam.translateX(v);sel();render()})}
+// 簡易試駕：WASD／方向鍵，C 切換 2H/4H/4L，X 差速鎖
+const {Vehicle}=await import('./js/physics.js'),{Ground}=await import('./js/ground.js'),{CARS,build}=await import('./js/vehicles.js');
+const {CarModel}=await import('./js/carmodel.js');
+window.car=(id,kit)=>{const s=build(CARS.find(c=>c.id===id),kit),V=window.V=new Vehicle(s,new Ground(W.source()));V.place(W.start.x,W.start.z,yaw);V.range=2;V.locks=[...s.lock];env.ground(V.g,W.start.y||TC.height(W.start.x,W.start.z));V.psi=16;if(window.cg)S.remove(cg.root);window.cg=new CarModel(s,{});cg.dirt=.45;env.car(cg.M);env.lamps(cg.root,s);env.onLamp=o=>cg.lights(o);env._l=null;S.add(cg.root)};
+window.drive=i=>{V.step({steer:0,thr:0,brk:0,hand:0,rsteer:0,winch:0,...i});cg.update(V,i)};
+window.chase=(d=6.5,h=2.2,a=.5)=>{const b=Math.atan2(V.R[2],V.R[8])+a;cam.position.set(V.p[0]+Math.sin(b)*d,0,V.p[2]+Math.cos(b)*d);cam.position.y=Math.max(V.p[1]+h,TC.height(cam.position.x,cam.position.z)+.6);cam.lookAt(V.p[0],V.p[1]+.2,V.p[2]);inf.textContent=''};
+window.ok=1;
+</script>

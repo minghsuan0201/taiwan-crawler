@@ -1,0 +1,5 @@
+import fs from 'fs'; import '/home/user/taiwan-crawler/js/core.js'; const C=globalThis.TC, R='/home/user/taiwan-crawler/data/',ix=JSON.parse(fs.readFileSync(R+'index.json')),have=new Set(ix.tiles.map(t=>t[0]+'_'+t[1])),cache={};
+const ab=f=>{const b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};
+for(const s of ix.spots){const [cx,cy]=[s[4],s[5]],ts=[];for(let i=Math.floor((cx-6200-C.OX)/C.TS);i<=Math.floor((cx+6200-C.OX)/C.TS);i++)for(let j=Math.floor((cy-6200-C.OY)/C.TS);j<=Math.floor((cy+6200-C.OY)/C.TS);j++){const k=i+'_'+j;if(have.has(k))ts.push({i,j,...(cache[k]??=await C.decodeTile(ab(`${R}t/${k}.png`)))})}
+ C.init(C.assemble(cx,cy,ts)); let bad=0,lo=1e9,hi=-1e9;const t=performance.now();for(let a=-60;a<60;a++)for(let b=-60;b<60;b++){const o=C.sample(a*.5,b*.5,.25);if(!isFinite(o.h))bad++;lo=Math.min(lo,o.h);hi=Math.max(hi,o.h)}const us=(performance.now()-t)/14.4;C.sample(0,0,.25);const w=[...C.W&&C.sample(0,0,.25).w].map(v=>v.toFixed(1)).join(' ');
+ console.log(s[1].padEnd(9,'　'),'海拔',lo.toFixed(0)+'~'+hi.toFixed(0),'線段',C.W.seg.length/12,'NaN',bad,us.toFixed(1)+'us',w)}

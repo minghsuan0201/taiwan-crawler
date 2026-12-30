@@ -1,0 +1,14 @@
+/* node tools/site.mjs <輸出資料夾>：打包成可放到任何靜態網站空間的獨立版（可安裝、可離線） */
+import fs from 'fs'; import path from 'path'; import crypto from 'crypto';
+const root = path.resolve(import.meta.dirname, '..'), out = path.resolve(process.argv[2] || '../taiwan-crawler-site'), S = path.join(root, 'tools/site');
+if (fs.existsSync(out) && !fs.existsSync(path.join(out, 'sw.js')) && fs.readdirSync(out).length) { console.error('輸出資料夾已有別的檔案，請換一個：' + out); process.exit(1); }
+fs.mkdirSync(out, { recursive: true }); const same = d => { try { return fs.realpathSync(path.join(root, d)) === fs.realpathSync(path.join(out, d)); } catch { return false; } }; for (const d of ['js', 'css', 'data']) if (!same(d)) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true, force: true });
+for (const n of [512, 192, 180]) fs.copyFileSync(path.join(S, `icon-${n}.png`), path.join(out, `icon-${n}.png`));
+const head = `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0f3448"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="台灣攀岩車">\n</head>`;
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('</head>', head).replace('</body>', `<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>\n</body>`); fs.writeFileSync(path.join(out, 'index.html'), html);
+fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({ name: '台灣攀岩車', short_name: '攀岩車', lang: 'zh-Hant', start_url: './', scope: './', display: 'fullscreen', orientation: 'landscape', background_color: '#0f3448', theme_color: '#0f3448', icons: [192, 512].map(n => ({ src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose: 'any' })) }));
+fs.writeFileSync(path.join(out, '.nojekyll'), '');
+const walk = d => fs.readdirSync(path.join(out, d), { withFileTypes: true }).flatMap(f => f.isDirectory() ? walk(d + '/' + f.name) : [d + '/' + f.name]), app = ['./', './index.html', ...walk('js').map(f => './' + f), ...walk('css').map(f => './' + f)];
+const h = crypto.createHash('sha1'); for (const f of app.slice(1)) h.update(fs.readFileSync(path.join(out, f)));
+fs.writeFileSync(path.join(out, 'sw.js'), fs.readFileSync(path.join(S, 'sw.js'), 'utf8').replace('__VER__', h.digest('hex').slice(0, 10)).replace('__APP__', JSON.stringify(app)));
+console.log('完成', out, app.length, '個程式檔');

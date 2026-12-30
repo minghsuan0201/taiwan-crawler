@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>台灣攀岩車</title>
+<meta name="claude:search" content="台灣攀岩車是在瀏覽器裡玩的 3D 越野攀岩車（rock crawler）模擬遊戲。玩家在台灣地形圖上選溪谷、林道、沙丘或惡地，挑一台越野車，設定天氣與時間，然後在 1:1 真實高程的地形上慢慢爬。有四驅、差速鎖、胎壓、絞盤，以及過門與計時挑戰。4x4 off-road rock crawling driving simulator, Taiwan.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/game.css">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0f3448"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="台灣攀岩車">
+</head>
+<body class="menu">
+<canvas id="gl"></canvas>
+
+<main id="menu">
+  <header>
+    <h1>台灣攀岩車</h1>
+    <p>真實高程 1:1，每張圖幅 12 公里見方</p>
+  </header>
+  <section id="stage">
+    <div id="s-spot"><div id="isl"><img id="relief" src="data/relief.webp" alt="台灣地形圖" draggable="false"><div id="pins"></div></div></div>
+    <div id="s-car" hidden><p id="carhint">拖曳可以轉動車子</p></div>
+    <div id="s-sky" hidden><canvas id="sky" aria-label="當地天際線與太陽軌跡"></canvas></div>
+  </section>
+  <aside id="panel">
+    <nav role="tablist">
+      <button role="tab" data-tab="spot" aria-selected="true">地點</button>
+      <button role="tab" data-tab="car">車輛</button>
+      <button role="tab" data-tab="sky">天氣時間</button>
+    </nav>
+    <div id="p-spot" class="body"></div>
+    <div id="p-car" class="body" hidden></div>
+    <div id="p-sky" class="body" hidden></div>
+  </aside>
+  <footer>
+    <div id="mode" role="radiogroup" aria-label="玩法"></div>
+    <p id="sum"></p>
+    <div class="row"><button id="b-help" class="ghost">操作說明</button><button id="b-set" class="ghost">設定</button><button id="go">出發</button></div>
+  </footer>
+</main>
+
+<section id="load" hidden>
+  <img id="l-img" alt=""><div><h2 id="l-name"></h2><p id="l-note"></p><div class="bar"><i id="l-bar"></i></div><p id="l-text">準備中</p><button id="l-x" class="ghost">取消</button></div>
+</section>
+
+<section id="hud" hidden>
+  <div id="h-place"><b id="h-name"></b><span id="h-alt"></span><span id="h-xy"></span></div>
+  <div id="h-course" hidden><b id="c-time">0:00.0</b><span id="c-info"></span><span id="c-pen"></span></div>
+  <div id="arrow" hidden><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 34 34 20 27 6 34Z"/></svg><span id="a-d"></span></div>
+  <div id="toast" role="status"></div>
+  <button id="h-pause" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+  <button id="h-full" aria-label="全螢幕" hidden><svg viewBox="0 0 24 24"><path class="in" d="M4 9V4h5v2.4H6.400V9zM15 4h5v5h-2.400V6.400H15zM4 15h2.400v2.600H9V20H4zM17.600 15H20v5h-5v-2.400h2.600z"/><path class="out" d="M6.600 4H9v5H4V6.600h2.600zM15 4h2.400v2.600H20V9h-5zM4 15h5v5H6.600v-2.600H4zM15 15h5v2.400h-2.600V20H15z"/></svg></button>
+  <canvas id="mini" width="360" height="360" aria-label="小地圖"></canvas>
+  <div id="tilt"></div>
+  <div id="dash"></div>
+</section>
+
+<section id="touch" hidden>
+  <div id="t-steer"></div>
+  <div id="t-right"><div id="t-shift"><button id="s-up" aria-label="升檔">＋</button><b id="s-g">1</b><button id="s-dn" aria-label="降檔">－</button></div><div id="t-brk" class="ped">煞車</div><div id="t-gas" class="ped">油門</div></div>
+  <div id="t-btn"></div>
+  <div id="t-more" hidden></div>
+</section>
+
+<section id="map" hidden>
+  <div id="m-view"><canvas id="m-cv"></canvas></div>
+  <div id="m-side"><h2 id="m-name"></h2><p id="m-info">點地圖選位置，可以把車放過去。</p><div class="row"><button id="m-go" disabled>把車放到這裡</button><button id="m-x" class="ghost">關閉</button></div></div>
+</section>
+
+<section id="photo" hidden><label for="ph-f">焦段</label><input id="ph-f" type="range" min="12" max="75" value="40"><button id="ph-x">離開拍照</button></section>
+
+<dialog id="d-pause"><h2>暫停</h2><div class="col" id="pz"></div></dialog>
+<dialog id="d-set"><h2>設定</h2><div id="set"></div><div class="row end"><button data-close>完成</button></div></dialog>
+<dialog id="d-help"><h2>操作說明</h2><div id="help"></div><div class="row end"><button data-close>知道了</button></div></dialog>
+<dialog id="d-wx"><h2>天氣與時間</h2><div id="wx2"></div><div class="row end"><button id="wx-ok">套用</button><button data-close class="ghost">取消</button></div></dialog>
+<dialog id="d-done"><h2 id="dn-h"></h2><div id="dn"></div><div class="row end"><button id="dn-again">再跑一次</button><button id="dn-free">繼續自由開</button><button id="dn-menu" class="ghost">回選單</button></div></dialog>
+
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
+<script src="js/core.js"></script>
+<script src="js/gen.js"></script>
+<script type="module" src="js/main.js"></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+# 台灣攀岩車越野（開發中）
+## 進度
+- [x] 1 全台 1:1 地形資料　[x] 2 地形串流　[x] 3 物理　[x] 4 車輛模型　[x] 5 環境　[x] 6 選單、HUD、操控、音效
+## 決定
+- 車款用目前熱門越野車（實際車名與規格）；three 0.188，用 examples 的 SunLight 做級聯陰影；樹木用 @dgreenheck/ez-tree（MIT）；地表材質自行程序化產生
+## 重建 data/（依序執行，TW_WORK 指向暫存資料夾）
+下載 Copernicus/WorldCover（WorldCover 需要：wc_N21E120、wc_N24E120）→ clone OsmHackTW/terrain-rgb 的 gh-pages 取 tiles/13 → `s2list.py` → `ov.py` `ov2.py` → `dem.py` → `flow.py` → `vectors.py` → `s2comp.py` → `sea.py` → `pack.py all`
+## 資料來源
+內政部 20 公尺網格數值地形模型（經 OsmHackTW/terrain-rgb）；Copernicus Sentinel-2 2019–2025；ESA WorldCover 2021 (CC BY 4.0)；© OpenStreetMap contributors / Overture Maps
+
+
+## 進度更新：第 2、3 項完成（地形串流、物理）
+新檔案
+- `js/gen.js` 網格／岩石（含碰撞 SDF）／河面／日照遮蔽／起點搜尋，主執行緒與 worker 共用
+- `js/worker.js`、`js/world.js` 圖磚載入、worker 池、四元樹 LOD（L0 = 0.25 m）、岩石實例、河面；`world.source()` 給物理用
+- `js/ground.js` 物理的高度／摩擦／岩石／水流查詢（與畫面 L0 網格同三角化）
+- `js/physics.js` 實測後修正：離合器、全時四驅、底盤卡入不彈飛、`place()` 貼坡放車
+- `js/materials.js` 暫用材質（衛星色 + 程序化細節），第 5 項要換成正式 PBR
+- `dev.html` 開發檢視頁：`python3 -m http.server` 後開 `dev.html#地點編號`
+- `js/core.js` 新增 `stitch()`：路口高度縫合；河道雕刻改為支援多條鄰近河流
+
+驗收腳本（在專案根目錄執行）
+- `node tools/place.mjs 0 1` 27 地點 × 8 車放車穩定度；`node tools/phys.mjs <車> flat|real|road <地點>` 性能／實地／沿林道
+- `node tools/stream.mjs`、`node tools/drive.mjs <地點> <車> <檔名>` 需先在 8137 埠開本機伺服器
+- 改動 `core.js`／`gen.js` 後要重跑 `node tools/resolve.mjs`（重算起點）
+
+已知限制
+- 約 0.1–1.5% 的林道取樣點仍有突兀高差（河道切過路面、陡坡交會）；圖資上的死路盡頭是山壁
+- 遠處陡坡有條紋狀陰影，等第 5 項植被與材質處理
+- 效能只在無顯示卡的測試環境量過，真實顯示卡的 FPS 未測
+- 樹木尚無，因此也還沒有樹幹碰撞；部分車輛規格仍待查證
+
+## 進度更新：第 4 項完成（車輛模型）
+- `js/carkit.js` 幾何工具：車身放樣（`Body`）、輪拱、車窗、輪胎輪圈、含泥污的材質；`js/carmodel.js` 八台車設計（`X`）與 `CarModel`
+- `CarModel(spec,{color,roof,plate})`：`.root` 加入場景、`.update(V,inp)` 同步物理、`.lights(on)`、`.dirt=0..1`、`.paint(色,車頂)`；`PALETTE` 為每車 5 色
+- 改裝版（`build(car,true)`）自動換絞盤保桿、呼吸管、車頂架、燈條、側護管
+- 檢視：`cars.html`；截圖 `node tools/carshot.mjs`、尺寸核對 `node tools/carcheck.mjs`（需 8137 埠本機伺服器）
+- 已查證：LC250 軸距/輪距/離地高、Raptor 尺寸/重量/角度、Defender 尺寸/重量、Bronco 重量/離地高/接近角、Hilux 軸距/涉水、Jimny 齒比
+- 未查證：扭力曲線、彈簧阻尼、Defender 輪距與角度、多數變速箱齒比、Jimny 分動箱低速 2.002
+- 每車約 10–12 萬三角形（單輪約 1.1 萬，含備胎約佔四到五成）；開陰影時約加倍；手機版要做低模
+
+## 進度更新：第 5 項完成（環境）
+- `tools/tex.py`：自製可拼接貼圖（卵石、岩盤、土、草、落葉、沙、泥岩、鋪面、葉片圖集、雜訊）→ `data/tex/`，約 7 MB，無外部素材
+- `js/sky.js`（`Env`）：依日期/時刻/經緯度算太陽 → CPU 大氣散射查表 → 天空、雲、霧、雨雪、曝光、車燈；`env.set({month,day,hour,weather,alt})`、`env.shade()`（山體陰影）、`env.car(材質)`、`env.lamps(車)`、`env.ground(Ground,海拔)`（濕滑/積雪傳給物理）、每格 `env.update(dt,cam)`
+- 天氣：clear / cloudy / overcast / rain / typhoon / fog / snow（雪只積在雪線約 2700 m 以上）
+- `js/materials.js`：8 層貼圖混合、積水漣漪、積雪、岩石、河水；`js/veg.js`（`Veg`）：10 種植物依海拔分布、近景網格＋遠景圖板、草葉、樹幹碰撞；`js/post.js`：泛光、曝光、調色、鏡頭雨滴；`js/quality.js`：低/中/高
+- 工具：`tools/shot.mjs`（任意地點/天氣/時刻截圖，環境變數 Q=low|mid|high）、`tools/trees.mjs`（樹種檢視）、`tools/place.mjs`（含樹木擋路檢查）
+- 已知限制：畫面流暢度未在真實顯示卡上測；樹種依海拔與地表覆蓋推定，不是實際樹木位置；水面只反射天空與概略山色；沒有水花、揚塵、胎痕（第 6 項）
+
+## 進度更新：第 6 項完成（選單、HUD、操控、音效）
+- 入口 `index.html`＋`css/game.css`；`js/main.js` 選單流程與設定；`js/game.js`（`Game`）遊戲主迴圈、鏡頭、扶正、傳送、絞盤；`js/hud.js` 儀表與地圖；`js/topo.js` 地形圖、天際線
+- `js/input.js` 鍵盤／手把／觸控；`js/audio.js` 全合成音效；`js/fx.js` 揚塵、水花、泥塊、胎痕、鋼索
+- `js/route.js` 自動找路（道路沿路網，野地用格點搜尋）；`js/course.js` 關門、罰秒
+- 玩法：自由探索、攀岩過門（27 處）、計時路線（20 處；`main.js` 的 `NOROUTE` 七處地形太窄或太碎）
+- 惡地修正：`tools/pack.py` 的 `bare()` 用衛星顏色把誤判成樹林的裸岩改回裸地（`python3 pack.py patch` 只改既有圖磚的地類）；`core.js` 泥岩緩坡改為乾裂灰泥
+- 起點異動：泰崗溪、草山、田寮、利吉、火炎山、九九峰（`data/index.json` 與 `tools/spots.json` 同步）。**不要直接重跑 `tools/resolve.mjs`，會蓋掉這些起點**
+- 工具：`tools/ui.mjs`（介面截圖，可執行步驟）、`tools/course.mjs <餘數> <除數> gate|route drive <車>`（找路＋自動駕駛）、`tools/tune.mjs <地點>`（找三台車都能完成的起點）、`tools/relief.*`（選單地形圖）
+- 已知限制：聲音沒有人耳聽過；真實顯示卡與手機的流暢度未測；塔羅灣溪配 Jimny 排不出過門路線，會改成自由探索；計時路線的長度只有部分由自動駕駛跑完
+
+## 進度更新：第 7 項（效能與發布）
+- `tools/perf.mjs <low|mid|high> <地點> <車> [CPU 降速] [寬x高]`：不需顯示卡，量每格 JS 耗時、繪製次數、三角形、貼圖記憶體、各載入階段
+- 修正低畫質載入要 70 秒：`game.settle` 等待的地形範圍超過低畫質會細分的範圍，改為 3×3 塊
+- 陰影只畫陰影距離內的地形（`World.castR`）；低畫質減少地形細分、岩石、車輪細節（`wheelKit` 的 `lite`）
+- 發布只需 `index.html`、`css`、`js`、`data`（319 檔、95 MB，分兩次上傳）
+
+- 尚未驗證：真實顯示卡上的 FPS、實際聲音、實體手機與手把
+- 全螢幕：`js/main.js` 的 `full()`；觸控裝置按「出發」自動進入並鎖橫向，瀏覽器不支援時隱藏按鈕
+- 越野輔助（`Vehicle.aid`，設定可關，預設開）：打滑自動鎖差速器、限制空轉、低抓地路面補摩擦、卡住 1 秒後逐漸加推力、翻車自動扶正（計時模式除外）
+- `tools/stuck.mjs <餘數> <除數> <車> <秒>`：模擬一般玩家並統計卡住原因；`AID=1` 輔助、`WET=1` 雨天、`ONLY=0,8` 指定地點。Wrangler 乾地 27 處平均每分鐘 3.1 → 1.3 次
+- 矮螢幕（高 386 以下）版面在 `css/game.css`；低畫質調色在 `js/game.js` 的 CustomToneMapping
+- 重量感：`tools/feel.mjs` 量測；方向盤轉速（`Vehicle.step` 的 rate）、油門遲滯（`Game.drive`）、鏡頭慣性彈簧（`Game.feel`）、懸吊悶響（`Vehicle.thud` → `Audio.thud`、`Input.buzz`）
+- 地面與岩石（`js/materials.js`）：`W.hq` 0/1/2＝低/中/高。高：地表視差（POM）與小石頭陰影，30 公尺內；中、高：岩石近看細節與凹凸；全部：石縫變暗、陡坡換泥土岩面、石頭底部泥沙與水線（實例屬性 `base`＝地面高、水面高）
+- 新增車款要改三處：`js/vehicles.js`（規格）、`js/carmodel.js`（外觀 `X.<id>`）、`js/audio.js`（引擎聲 `ENG`）。`lc80`、`patrol`（Y60）的齒比、扭力曲線中段、接近／離去角與懸吊參數含估計值，未逐項對過原廠手冊
+- 獨立網站版：`node tools/site.mjs <輸出資料夾>` 產生可直接放到任何靜態空間的版本（加上 `manifest.webmanifest`、`sw.js` 離線快取、圖示；範本在 `tools/site/`）。約 92 MB、325 個檔案，路徑都是相對的，放在子目錄也能跑
+- 雲層：細紋理用較小的層間位移（`cl` 的 `pf`），避免貼近地平線出現橫紋；車漆底層 `specularIntensity` 壓低，避免和透明漆重複反光而褪色
+
+## 操控、車燈、手機效能
+- 觸控轉向四種（`js/hud.js` 的 `STEER`）：滑桿、方向盤、左右鍵、傾斜；可左右對調、調大小。鍵盤按鍵可自訂（`js/input.js` 的 `BIND`，存在 `opt.keys`）
+- 手排：觸控＋－、鍵盤 E／Q、N 切換自排手排；換檔時自動收油與補油
+- 車燈 `env.lampOn`：null 自動、0 關、1 近燈、2 遠燈
+- 手機解析度用像素預算（`js/quality.js` 的 `px`）；影子近遠兩層各自剔除地形與樹；低畫質遠處地形減半面

@@ -1,0 +1,5 @@
+/* 產生選單用的台灣地形圖 data/relief.webp：100 m 高程 + 河川向量。node tools/relief.mjs <暫存資料夾> && python3 tools/relief.py <暫存資料夾> */
+import fs from 'fs';import vm from 'vm';const D=process.argv[2];vm.runInThisContext(fs.readFileSync('js/core.js','utf8'));const TC=globalThis.TC,ab=f=>{const b=fs.readFileSync(f);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)};
+const {w,h,d}=await TC.unpng(ab('data/island.png')),H=h-1,h0=new DataView(d.buffer).getInt32(12,true),r=TC.undem(d.subarray(w),w,H,h0,8,.9),o=new Int16Array(w*H);for(let i=0;i<o.length;i++)o[i]=r[i]*.8;fs.writeFileSync(D+'/isl.raw',Buffer.from(o.buffer));
+const L=[];for(const f of fs.readdirSync('data/t').filter(f=>f.endsWith('.png'))){const [i,j]=f.split('.')[0].split('_').map(Number),t=await TC.decodeTile(ab('data/t/'+f));const v=TC.decodeVec(t.vec,i,j).filter(l=>l.kind===10).map(l=>l.pt.map(p=>[Math.round(p[0]),Math.round(p[1]),+(p[3]||0).toFixed(1)]));L.push({i,j,v})}
+fs.writeFileSync(D+'/riv.json',JSON.stringify(L));console.log(w,H,L.length,L.reduce((a,t)=>a+t.v.length,0));

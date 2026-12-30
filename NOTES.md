@@ -100,7 +100,7 @@
 - 操作手冊：電腦版 `guide()`，`O.guide` 記住開關，I 鍵或「?」切換；按鍵照自訂顯示。
 - 選單音樂：`js/music.js` 合成 16 小節循環，第一次點選單才開始（瀏覽器限制），開車時淡出；`O.music`。
 - 真車引擎聲：`tools/enginesnd.py` 把 ESC-50 裡 CC0／CC BY 的引擎錄音剪成 `data/snd/*.wav`，`marks.json` 是每次點火的位置；`js/engine.js` 的 `bank()` 照汽缸點火角重新排列成五段轉速、鬆油門與重油門。下載失敗時退回 `audio.js` 的合成引擎。出處寫在操作說明裡，換錄音要一起改。
-- 連線：`js/net.js`，PeerJS（`js/lib/peerjs.min.js`，MIT）牽線、WebRTC 直連，星狀、房主轉送，最多 4 人。狀態 15 Hz、28 個數字（`pack()`），改格式要把 `VER` 加一。收到的車與房間資料都經 `cleanCar`／`cleanRoom`。朋友的車碰撞：`shell.js` 的 `Block`＝車身實心外形（和自己的車同一套 `Shell`，`shell(true)` 分段算，`net.solid()` 每格最多 3 毫秒）加四顆圓柱輪子（`hubs`、`tyre`、`ring`），放進 `ground.cars`。`physics.js` 的 `meet()` 每影格挑出可能碰到的點（我的車身對他、他的表面對我、我的輪子對他），`solid()` 用相對速度擋：對方衝過來我被推走一半速度，對方壓在上面最多是他的重量。輪子容許壓扁 3.5 公分，踩在對方車上時交給懸吊。剛出現或剛傳送就重疊的先不擋（`p.pass`），分開後才算。測試 `tools/t/crash.mjs`（模擬 170 毫秒延遲的互撞）。`?room=代碼` 是邀請連結。測試時用 `window.PEER_OPT` 指到本機的 peer 伺服器。
+- 連線：`js/net.js`，PeerJS（`js/lib/peerjs.min.js`，MIT）牽線、WebRTC 直連，星狀、房主轉送，最多 4 人。狀態 15 Hz、28 個數字（`pack()`），改格式要把 `VER` 加一。收到的車與房間資料都經 `cleanCar`／`cleanRoom`。朋友的車碰撞：`shell.js` 的 `Block`＝車身實心外形（和自己的車同一套 `Shell`，`shell(true)` 分段算，`net.solid()` 每格最多 3 毫秒）加四顆圓柱輪子（`hubs`、`tyre`、`ring`），放進 `ground.cars`。`physics.js` 的 `meet()` 每影格挑出可能碰到的點（我的車身對他、他的表面對我、我的輪子對他），`solid()` 用相對速度擋：對方衝過來我被推走一半速度，對方壓在上面最多是他的重量。輪子容許壓扁 3.5 公分，踩在對方車上時交給懸吊。剛出現或剛傳送就重疊的是 `p.pass`。往上下推和往旁邊推差不多深時選旁邊（`side`、`hull`），不然會從側面鑽進去。一開始就疊著的 `soft`：只慢慢推開，不進輪胎彈簧。放車（`placeCar`）用 `net.hits()` 避開朋友的車。`REV` 是連線行為的版次，兩邊不同會提醒重新整理。測試 `tools/t/crash.mjs`（模擬 170 毫秒延遲的互撞）。`?room=代碼` 是邀請連結。測試時用 `window.PEER_OPT` 指到本機的 peer 伺服器。
 
 ## 2026-12-30 過門提示、撞樹、草木貼地、帶路、寫實塗裝
 - 車款 18 台（加 FJ Cruiser、Cherokee XJ、Hummer H1、得利卡）。
@@ -125,6 +125,7 @@
 - 修好：`game.fix()`，由 `recover()`、`teleport()`、`newCourse()` 呼叫。設定「車損」`O.dmg` 預設開。朋友看得到你的車況（下面）。
 - 車況同步：訊息 `t:'c'`（舊版會忽略，不用改 `VER`）。`Damage` 記 `gen`（修好就換號）、`log`（每一下有留痕跡的撞擊，最多 160）、`sc`（刮痕，15 公分一格的累積量）；`net.mine()` 每 .4 秒只送有變的，`tell()` 給新加入的人整份，`cond()` 收下，`wear()` 在朋友的車上重做一次同樣的撞擊，所以凹的位置一樣。收到的數字都過 `cleanCond`。
 - 方向燈：材質 `turn`（`carkit.js`，`uTn` 分左右），`CarModel.blink(n)` 0 關／1 左／2 右／3 雙閃；`game.signal()` 轉完自動關；鍵盤 `,` `.` `O`，手機在「更多」。連線塞在狀態第 27 個數字（煞車燈＋2×方向燈）。`amber` 只剩車頂警示小燈和行李用。測試 `tools/t/turn.mjs`。
+- 遙控視角（view 5）：`O.walk` 開著時人會走到車後面（差 45 度才開始走，1.5 弧度/秒上限），左右才不會相反；關掉就站在原地。手把右搖桿左右原本做反了，已修。測試 `tools/t/look.mjs`。
 - 朋友在地圖上：`hud.friends()`（大地圖：名字、超出畫面時貼邊顯示距離、按名字跳過去）、`hud.mates()`（小地圖）；位置用 `net.where()`，地圖打開時每 .2 秒重畫。
 - 測試：`dmg.mjs`（幾何、裂縫、還原，不用瀏覽器）、`dshot.mjs`（近照）、`dfix.mjs`（真的開去撞、回正、傳送、關設定）。
 

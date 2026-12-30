@@ -9,13 +9,14 @@ function cleanCar(c) { const id = CARS.some(q => q.id === c?.id) ? c.id : 'wrang
 function cleanRoom(r, n) { const i = (v, a, b, d) => num(v) ? Math.min(b, Math.max(a, v)) : d; return { spot: Math.round(i(r?.spot, 0, n - 1, 0)), weather: String(r?.weather || 'clear').slice(0, 12), hour: i(r?.hour, 0, 24, 9), month: Math.round(i(r?.month, 1, 12, 11)), go: !!r?.go }; }
 /* 車況：r 修好的次序、d 髒汙、n 從第幾下開始、h 撞擊、s 刮痕（累積量）。全部限制範圍 */
 function cleanCond(m) { const c = (v, a, b) => num(v) ? Math.min(b, Math.max(a, v)) : 0, row = (L, f, n) => Array.isArray(L) ? L.slice(0, n).filter(q => Array.isArray(q)).map(f) : [], p = q => [c(q[0], -2, 2), c(q[1], -2, 3), c(q[2], -4, 4)]; return { r: c(m.r, 0, 1e9), d: c(m.d, 0, 1), n: c(m.n, 0, 200) | 0, h: row(m.h, q => [...p(q), c(q[3], -1, 1), c(q[4], -1, 1), c(q[5], -1, 1), c(q[6], 0, 30), c(q[7], 0, 30)], 200), s: row(m.s, q => [...p(q), c(q[3], 0, 2)], 300) }; }
-const NS = 28; // 狀態長度：序號、時間、地點、位置3、姿態4、輪4×(z,st,rot)、轉向、轉速、油門、檔位、煞車、燈
+/** 程式版次：連線行為有改就加一，兩邊不一樣時提醒重新整理 */
+const REV = 2, NS = 28; // 狀態長度：序號、時間、地點、位置3、姿態4、輪4×(z,st,rot)、轉向、轉速、油門、檔位、煞車、燈
 let lib; const load = () => lib ||= globalThis.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/lib/peerjs.min.js'; s.onload = ok; s.onerror = () => { lib = null; no(new Error('連線程式沒有下載完成')); }; document.head.append(s); });
 const ERR = { 'peer-unavailable': '找不到這個房間，請確認房間碼，房主也要開著遊戲', network: '連不上連線服務，請確認網路', 'server-error': '連線服務暫時沒有回應，等一下再試', 'socket-error': '連不上連線服務，請確認網路', 'browser-incompatible': '這個瀏覽器不支援連線' };
 export class Net {
   constructor(G, on) { this.G = G; this.on = on; this.peers = new Map(); this.links = new Map(); this.state = 'off'; this.k = 0; this.sq = 0; this.acc = 0; this.box = document.getElementById('names'); setInterval(() => this.beat(), 2000); addEventListener('pagehide', () => { try { this.p?.destroy(); } catch { } }); }
   get live() { return this.state === 'on'; }
-  me() { return { name: cleanName(this.name), car: this.car }; }
+  me() { return { name: cleanName(this.name), car: this.car, b: REV }; }
   async open(id) { await load(); return new Promise((ok, no) => { const p = this.p = new globalThis.Peer(id, { debug: 0, ...globalThis.PEER_OPT }), t = setTimeout(() => { p.destroy(); no(new Error('連線逾時，請再試一次')); }, 15000); p.on('open', () => { clearTimeout(t); ok(p); }); p.on('error', e => { clearTimeout(t); if (e.type === 'unavailable-id') no(Object.assign(new Error('taken'), { taken: 1 })); else { const m = ERR[e.type] || '連線失敗，請再試一次'; no(new Error(m)); this.fail?.(new Error(m)); } }); p.on('disconnected', () => { if (this.p === p && !p.destroyed) setTimeout(() => { if (this.p === p && !p.destroyed && p.disconnected) try { p.reconnect(); } catch { } }, 2500); }); }); }
   /** 開房間 */
   async host(room) { this.leave(true); this.state = 'wait'; this.on('state'); try { for (let i = 0; ; i++) { this.code = code(); try { await this.open(PRE + this.code); break; } catch (e) { if (!e.taken || i > 3) throw e; } } } catch (e) { this.leave(true); this.on('state'); throw e; }
@@ -25,7 +26,7 @@ export class Net {
         this.links.set(k, c); c.seen = now(); this.add(k, m); c.send({ t: 'room', you: k, room: this.room, list: this.list(k) }); this.tell(c); this.cast({ t: 'in', k, ...this.pub(k) }, k); this.on('join', this.peers.get(k)); return; }
       c.seen = now(); if (m.t === 's') { if (this.put(k, m.d)) this.cast({ t: 's', k, d: m.d }, k); } else if (m.t === 'c') { const q = cleanCond(m); this.cond(k, q); this.cast({ t: 'c', k, ...q }, k); } else if (m.t === 'x') c.bye(); else if (m.t === 'car') { this.add(k, m); this.cast({ t: 'in', k, ...this.pub(k) }, k); } });
     const bye = () => { if (k && this.links.get(k) === c) { this.links.delete(k); this.cast({ t: 'out', k }); this.drop(k); } }; c.on('close', bye); c.on('error', bye); c.bye = bye; }
-  pub(k) { const p = this.peers.get(k); return { name: p.name, car: p.car }; }
+  pub(k) { const p = this.peers.get(k); return { name: p.name, car: p.car, b: p.b }; }
   list(not) { return [{ k: 0, ...this.me() }, ...[...this.peers.keys()].filter(k => k !== not).map(k => ({ k, ...this.pub(k) }))]; }
   cast(m, not) { for (const [k, c] of this.links) if (k !== not && c.open && !(m.t === 's' && c.dataChannel?.bufferedAmount > 60000)) c.send(m); }
   send(m) { if (this.isHost) this.cast(m); else if (this.c?.open && !(m.t === 's' && this.c.dataChannel?.bufferedAmount > 60000)) this.c.send(m); }
@@ -42,7 +43,7 @@ export class Net {
   go(room) { if (!this.isHost) return; this.room = { ...room, go: true }; this.cast({ t: 'go', room: this.room }); }
   myCar(car, name) { this.car = car; if (name !== undefined) this.name = name; if (!this.live) return; this.send(this.isHost ? { t: 'in', k: 0, ...this.me() } : { t: 'car', ...this.me() }); }
   /* ---- 朋友的車 ---- */
-  add(k, m) { if (k === this.k && this.state === 'on') return; let p = this.peers.get(k); const car = cleanCar(m.car), key = JSON.stringify(car); if (!p) { p = { k, q: [], off: null, pos: null }; this.peers.set(k, p); p.el = document.createElement('div'); this.box.append(p.el); } p.name = cleanName(m.name); if (p.key !== key) { p.key = key; p.car = car; this.unmodel(p); } this.on('list'); }
+  add(k, m) { if (k === this.k && this.state === 'on') return; let p = this.peers.get(k); const car = cleanCar(m.car), key = JSON.stringify(car); if (!p) { p = { k, q: [], off: null, pos: null }; this.peers.set(k, p); p.el = document.createElement('div'); this.box.append(p.el); } p.name = cleanName(m.name); { const b = num(m.b) ? m.b | 0 : 0; if (p.b !== b) { p.b = b; if (b !== REV) setTimeout(() => this.on('old', b > REV ? 'me' : p), 2500); } } if (p.key !== key) { p.key = key; p.car = car; this.unmodel(p); } this.on('list'); }
   drop(k, quiet) { const p = this.peers.get(k); if (!p) return; this.peers.delete(k); this.unmodel(p); p.el.remove(); this.G.au.peer(k, null); this.solid(); if (!quiet) this.on('left', p); }
   unmodel(p) { p.dmg = p.blk = null; p.near = false; if (!p.cg) return; p.cg.root.removeFromParent(); for (const m of Object.values(p.cg.M)) this.G.env?.cars.delete(m); p.cg.dispose(); p.cg = null; }
   model(p) { const G = this.G, { id, kit, rc, color } = p.car, mk = K => { const s = build(CARS.find(c => c.id === id), K, rc); return [s, new CarModel(s, { color, lite: true })]; }; let r; try { r = mk(kit); } catch (e) { console.warn(e); r = mk({ ...STOCK }); } const s = p.s = r[0], cg = p.cg = r[1]; p.S = G.S; cg.dirt = .15; p.sh = cg.shell(true); /* 要在車損切三角形之前拿 */ G.env.car(cg.M); if (G.q === 'low') cg.root.traverse(o => { o.castShadow = false; }); G.S.add(cg.root); cg.root.visible = false;
@@ -81,8 +82,10 @@ export class Net {
     const G = this.G, g = G.g, me = G.V; if (!g) return; const X = []; if (me && G.state === 'play') for (const p of this.peers.values()) {
       if (!p.pos || !p.cg) { p.near = false; continue; } const V = p.V, d = Math.hypot(V.p[0] - me.p[0], V.p[1] - me.p[1], V.p[2] - me.p[2]); if (d > 60) { p.near = false; continue; }
       if (p.sh.work) { p.near = false; if (!this.heavy) { this.heavy = true; const t = performance.now(), w = p.sh.work; while (!w.next().done && performance.now() - t < 3); } if (p.sh.work) continue; } const c = (p.blk ||= new Block(p.sh, p.s)).set(V), o = p.lp ||= [0, 0, 0], fresh = !p.near || p.tp !== me.tp || Math.hypot(V.p[0] - o[0], V.p[2] - o[2]) > 3; p.near = true; p.tp = me.tp; for (let i = 0; i < 3; i++) o[i] = V.p[i];
-      if (fresh || p.pass) p.pass = d < c.r + me.s.len && this.over(c, me) > (fresh ? .12 : .02); if (!p.pass) X.push(c); }
+      if (fresh || p.pass) p.pass = d < c.r + me.s.len && this.over(c, me) > (fresh ? .12 : .03); c.soft = p.pass; /* 疊在一起：慢慢推開，不彈飛 */ X.push(c); }
     this.heavy = false; g.cars = X; }
+  /** 把車放在這裡會不會壓到朋友的車（俯視的長方形） */
+  hits(x, z, yaw) { const a = this.G.spec, box = (x, z, y, s) => { const f = [Math.sin(y), Math.cos(y)]; return { x, z, f, r: [f[1], -f[0]], l: s.len / 2 + .2, w: s.wid / 2 + .2 }; }, A = a && box(x, z, yaw, a); if (A) for (const p of this.peers.values()) { if (!p.pos || !p.s) continue; const B = box(p.pos[0], p.pos[2], p.yaw, p.s), dx = B.x - A.x, dz = B.z - A.z; if ([A.f, A.r, B.f, B.r].every(n => Math.abs(dx * n[0] + dz * n[1]) < [A, B].reduce((s, q) => s + q.l * Math.abs(q.f[0] * n[0] + q.f[1] * n[1]) + q.w * Math.abs(q.r[0] * n[0] + q.r[1] * n[1]), 0))) return true; } return false; }
   /** 兩台車現在疊了多深 */
   over(c, V) { const S = V.sh, l = [0, 0, 0], n = [0, 0, 0], F = c.pts(); let m = 0; if (!S) return 0; for (let i = 0; i < F.length; i += 3) { V.toLocal(F[i], F[i + 1], F[i + 2], l); m = Math.max(m, S.depth(l[0], l[1], l[2])); } for (let i = 0; i < S.pts.length; i += 3) { const q = V.toWorld([S.pts[i], S.pts[i + 1], S.pts[i + 2]]); m = Math.max(m, c.sdf(q[0], q[1], q[2], n)); } for (const w of V.wheels) { const q = V.toWorld([w.x, V.hy + w.z, V.ax[w.a]]); m = Math.max(m, c.sdf(q[0], q[1], q[2], n)); } return m; }
 }

@@ -7,5 +7,5 @@ self.addEventListener('fetch', e => {
   const font = /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname); if (u.origin !== location.origin && !font) return;
   const keep = (n, a) => { if (a.ok && a.status === 200) { const b = a.clone(); e.waitUntil(caches.open(n).then(c => c.put(r, b)).catch(() => {})); } return a; };
   if (font || u.pathname.includes('/data/')) e.respondWith(caches.match(r).then(m => m || fetch(r).then(a => keep(DATA, a))));
-  else e.respondWith(fetch(r).then(a => keep(APP, a)).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
+  else e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(a => keep(APP, a)).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
 });

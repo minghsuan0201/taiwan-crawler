@@ -10,7 +10,7 @@ function cleanRoom(r, n) { const i = (v, a, b, d) => num(v) ? Math.min(b, Math.m
 /* 車況：r 修好的次序、d 髒汙、n 從第幾下開始、h 撞擊、s 刮痕（累積量）。全部限制範圍 */
 function cleanCond(m) { const c = (v, a, b) => num(v) ? Math.min(b, Math.max(a, v)) : 0, row = (L, f, n) => Array.isArray(L) ? L.slice(0, n).filter(q => Array.isArray(q)).map(f) : [], p = q => [c(q[0], -2, 2), c(q[1], -2, 3), c(q[2], -4, 4)]; return { r: c(m.r, 0, 1e9), d: c(m.d, 0, 1), n: c(m.n, 0, 200) | 0, h: row(m.h, q => [...p(q), c(q[3], -1, 1), c(q[4], -1, 1), c(q[5], -1, 1), c(q[6], 0, 30), c(q[7], 0, 30)], 200), s: row(m.s, q => [...p(q), c(q[3], 0, 2)], 300) }; }
 /** 程式版次：連線行為有改就加一，兩邊不一樣時提醒重新整理 */
-const REV = 3, NS = 28; // 狀態長度：序號、時間、地點、位置3、姿態4、輪4×(z,st,rot)、轉向、轉速、油門、檔位、煞車、燈
+const REV = 4, NS = 28; // 狀態長度：序號、時間、地點、位置3、姿態4、輪4×(z,st,rot)、轉向、轉速、油門、檔位、煞車、燈
 let lib; const load = () => lib ||= globalThis.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'js/lib/peerjs.min.js'; s.onload = ok; s.onerror = () => { lib = null; no(new Error('連線程式沒有下載完成')); }; document.head.append(s); });
 const ERR = { 'peer-unavailable': '找不到這個房間，請確認房間碼，房主也要開著遊戲', network: '連不上連線服務，請確認網路', 'server-error': '連線服務暫時沒有回應，等一下再試', 'socket-error': '連不上連線服務，請確認網路', 'browser-incompatible': '這個瀏覽器不支援連線' };
 export class Net {

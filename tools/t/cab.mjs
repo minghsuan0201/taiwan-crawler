@@ -1,0 +1,12 @@
+/* 車內：鏡子撞歪要收起來、修好要回來、換車不留舊東西、耗時、各車沒有錯誤。node tools/t/cab.mjs 車 換的車 畫質 */
+import { createRequire } from 'module'; const pw = createRequire('/opt/node22/lib/node_modules/')('playwright'), [, , car = 'hilux', car2 = 'crawler', q = 'low'] = process.argv;
+const b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 300 } }), er = []; p.on('pageerror', e => er.push(e.message)); p.on('console', x => { if (x.type() === 'error') er.push(x.text().slice(0, 400)); }); p.setDefaultTimeout(80000);
+await p.addInitScript(([q, car]) => { localStorage.setItem('twc.opt', JSON.stringify({ q, qv: 1, adapt: false, music: false, full: false, guide: false })); localStorage.setItem('twc.sel', JSON.stringify({ spot: 2, car, hour: 10, month: 11, weather: 'clear', mode: 'free', rc: false })); }, [q, car]);
+await p.goto('http://127.0.0.1:8137/index.html'); await p.waitForFunction('window.ui'); await p.evaluate(() => { window.D0 = game.draw; game.frozen = true; game.draw = () => { }; }); p.evaluate('ui.go();null'); await p.waitForFunction('game.state==="play"');
+console.log(car, q, JSON.stringify(await p.evaluate(async car2 => {
+  const G = game, o = {}, up = (on = true) => { G.cb.k = 0; G.cb.n = 0; G.cb.update(G, on, G.r, G.env); }, side = () => G.cb.L.map(l => l[0].visible ? 1 : 0).join(''); G.r.toneMappingExposure ||= 1; up(false); o.車外 = side(); up(); o.車內 = side();
+  const m = G.cg.dash.side?.[0]; if (m) { const [dy, zf] = G.cg.off; G.dent.fold(m[0], m[1] + dy, m[2] + zf, 1, 3); o.mir = [...G.dent.mir]; G.dent.step(G.V); up(); o.撞右鏡 = side(); G.recover(); up(); o.修好 = side(); }
+  let t = performance.now(); for (let i = 0; i < 100; i++) G.cb.paint(G); o.畫儀表ms = +((performance.now() - t) / 100).toFixed(2); const i0 = { ...G.r.info.memory }, old = G.cb; o.圖 = [i0.geometries, i0.textures]; window.old = old; return o; }, car2)));
+await p.evaluate(c => { game.o.car = c; }, car2); await p.evaluate(async c => { const q = { ...game.o, car: c }; try { await game.start(q, () => { }); } catch (e) { console.error(e.stack); } }, car2);
+console.log(car2, JSON.stringify(await p.evaluate(() => { const G = game; G.cb.k = 0; G.cb.n = 0; G.cb.update(G, true, G.r, G.env); return { 舊的拿掉: !window.old.G.parent, 新的: G.cb !== window.old && !!G.cb.G.parent, 圖: [G.r.info.memory.geometries, G.r.info.memory.textures] }; })));
+console.log('錯誤', [...new Set(er)].slice(0, 3)); await b.close();

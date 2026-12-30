@@ -1,0 +1,4 @@
+import { createRequire } from 'module'; let pw; try{pw=createRequire('/usr/lib/node_modules/')('playwright')}catch{pw=createRequire('/opt/node22/lib/node_modules/')('playwright')}
+const [,,id,kit='0']=process.argv,b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:760,height:460}}),er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error')er.push(m.text().slice(0,300))});
+await p.goto('http://127.0.0.1:8137/cars.html');await p.waitForFunction('window.ok');await p.evaluate(([i,k])=>{const r=show(i,k==='1',{});window.i=r.s},[id,kit]);console.log(id,JSON.stringify(await p.evaluate('bbox()')));
+let n=0;for(const v of kit==='1'?['-.7,.16,8.2','2.45,.2,8.2']:['-.62,.12,5.6','2.6,.16,5.8']){await p.evaluate(`view(${v})`);await p.screenshot({path:`${process.env.OUT||'out'}/nc_${id}${kit}_${n++}.png`})}console.log(er.join('|'));await b.close();

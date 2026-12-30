@@ -53,7 +53,7 @@ export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock:
 /** 競技車可以換的項目 */
 export const BUGGY = new Set(['rim', 'rimc', 'bead', 'letter', 'fin', 'decal', 'dcol', 'acc', 'glow', 'driver', 'flag', 'honk', 'plate', 'tyre', 'ballast', 'damp']);
 /** 這台車用不到的項目：沒掛備胎、原廠就有雙鎖 */
-const BED = new Set(['hilux', 'raptor', 'gladiator']), NOSP = new Set(['lc250', 'lc80', 'hilux', 'raptor', 'gladiator', 'xj', 'h1', 'delica']);
+const BED = new Set(['hilux', 'raptor', 'gladiator', 'g6x6']), NOSP = new Set(['lc250', 'lc80', 'hilux', 'raptor', 'gladiator', 'g6x6', 'xj', 'h1', 'delica']);
 export const fits = (c, k) => c.id === 'crawler' ? BUGGY.has(k) : !(k === 'cover' && NOSP.has(c.id)) && !(k === 'ladder' && BED.has(c.id)) && !(k === 'lock' && c.lock[0] && c.lock[1]);
 /** 清單裡已經沒有的選項（例如拿掉的花俏塗裝）自動換回預設 */
 const fix = o => { for (const [k, , , L] of MODS) if (Array.isArray(L) && !L.some(q => q[0] === o[k])) o[k] = STOCK[k]; return o; };
@@ -73,7 +73,7 @@ export function build(car, kit, rc) {
   const c = JSON.parse(JSON.stringify(car)), m = c.mod = norm(kit), bug = c.id === 'crawler'; let lift = 0;
   if (bug) { Object.assign(m, { size: 0, lift: 0, wide: 0, lock: 1, bump: 1, snork: 0, slide: 0 }); if (m.tyre === 'stock') m.tyre = 'sticky'; }
   else {
-    const full = c.id === 'jimny' ? .16 : c.id === 'bronco' ? .06 : .095, R = c.R * (1 + [0, .5, 1, 1.5][m.size] * full), dR = R - c.R; lift = m.lift = Math.max(m.lift, Math.ceil(Math.max(0, dR - .036) * 100) / 100); const n = m.size / 2;
+    const full = c.id === 'jimny' ? .16 : c.id === 'bronco' ? .06 : c.id === 'g6x6' ? .08 : .095, R = c.R * (1 + [0, .5, 1, 1.5][m.size] * full), dR = R - c.R; lift = m.lift = Math.max(m.lift, Math.ceil(Math.max(0, dR - .036) * 100) / 100); const n = m.size / 2;
     c.gc += dR + lift; c.cg += dR + lift * .8; c.hgt += dR + lift; c.R = R; c.tw *= 1 + .15 * Math.min(n, 1.2); c.trav = [c.trav[0] + Math.min(lift, .12), c.trav[1] + Math.min(lift, .1) * .4]; c.mass += m.size * 12 + (m.bump ? 45 : 0) + (m.slide ? 26 : 0); c.T = c.T.map(t => t + m.wide); if (m.lock) c.lock = [1, 1]; if (m.snork) { c.wade += .1; c.intake += .55; }
     const a = lift * 40 + m.size, b = m.bump ? 1 : 0; c.ang = [c.ang[0] + a + b, c.ang[1] + a, c.ang[2] + a].map(v => Math.round(v)); c.k = c.k.map(k => k * (1 + lift * .8)); c.final *= 1 + (c.id === 'jimny' ? .18 : .08) * n;
   }
@@ -84,6 +84,6 @@ export function build(car, kit, rc) {
 }
 /* 遙控攀岩車：電動馬達直驅、前後軸鎖死、拖曳煞車、大轉角、軟避震、前重。尺度仍用全尺寸計算，遊戲再把時間加快，看起來就像小車 */
 function toRC(c) {
-  const w = c.mass; c.rc = 1; c.sus = 'ss'; c.mt = false; c.diesel = false; c.awd = 1; c.tc = 0; c.lock = [1, 1]; c.steer = 43; c.arb = 500; c.k = [w * .0105, w * .0105]; c.c = [w * .00125, w * .00125]; c.trav = [.30, .16]; c.fw = Math.max(c.fw, .57); c.cg -= .11; c.gc += .05; c.gr *= 1.06; c.intake = 9; /* 電子裝置都防水 */ c.wade += .25; c.cda = .6;
+  const w = c.mass, n = c.T.length, W = c.T.map((_, a) => n > 2 && a ? .72 : 1); /* 六輪車：後面兩根軸分擔 */ c.rc = 1; c.sus = 's'.repeat(n); c.mt = false; c.diesel = false; c.awd = 1; c.tc = 0; c.lock = [1, 1]; c.steer = 43; c.arb = 500; c.k = W.map(q => w * .0105 * q); c.c = W.map(q => w * .00125 * q); c.trav = [.30, .16]; c.fw = n > 2 ? c.fw : Math.max(c.fw, .57); c.cg -= .11; c.gc += .05; c.gr *= 1.06; c.intake = 9; /* 電子裝置都防水 */ c.wade += .25; c.cda = .6;
   c.gears = [1]; c.rev = 1; c.final = 19; c.low = 2.1; c.idle = 0; c.red = 3400; c.Ie = .004; const T = w * 9.81 * c.R * 1.5 / (c.final * c.low); c.tq = [[1, T], [1700, T * .9], [2800, T * .5], [3500, 0]]; c.crawl = c.final * c.low; return c;
 }

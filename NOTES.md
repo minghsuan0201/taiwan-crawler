@@ -98,3 +98,5 @@
 - 輪子內側：`wheelKit` 有通風碟、碟帽；`knuckleKit` 是不跟著滾的轉向節、擋塵板、卡鉗、油管（`CarModel.kn`）。
 - 操作手冊：電腦版 `guide()`，`O.guide` 記住開關，I 鍵或「?」切換；按鍵照自訂顯示。
 - 選單音樂：`js/music.js` 合成 16 小節循環，第一次點選單才開始（瀏覽器限制），開車時淡出；`O.music`。
+- 真車引擎聲：`tools/enginesnd.py` 把 ESC-50 裡 CC0／CC BY 的引擎錄音剪成 `data/snd/*.wav`，`marks.json` 是每次點火的位置；`js/engine.js` 的 `bank()` 照汽缸點火角重新排列成五段轉速、鬆油門與重油門。下載失敗時退回 `audio.js` 的合成引擎。出處寫在操作說明裡，換錄音要一起改。
+- 連線：`js/net.js`，PeerJS（`js/lib/peerjs.min.js`，MIT）牽線、WebRTC 直連，星狀、房主轉送，最多 4 人。狀態 15 Hz、28 個數字（`pack()`），改格式要把 `VER` 加一。收到的車與房間資料都經 `cleanCar`／`cleanRoom`。朋友的車碰撞是 4 顆球（`ground.cars`，`sdf` 的 `ball`）。`?room=代碼` 是邀請連結。測試時用 `window.PEER_OPT` 指到本機的 peer 伺服器。

@@ -2,9 +2,9 @@
    環境變數：ONLY=0,8 只跑指定地點；STOCK=1 不裝套件；RC=1 遙控車手感；LOCK=1 開差速鎖；AID=1 開越野輔助；WET=1 雨天；OLD=1 用舊的車身碰撞點 */
 import './t/node3.mjs'; import fs from 'fs'; import '../js/core.js'; import '../js/gen.js';
 const { Ground } = await import('../js/ground.js'), { Vehicle } = await import('../js/physics.js'), { CARS, build } = await import('../js/vehicles.js'), TC = globalThis.TC, TG = globalThis.TG;
-const { CarModel } = await import('../js/carmodel.js'), SP = build(CARS.find(c => c.id === (process.argv[4] || 'wrangler')), !process.env.STOCK, +process.env.RC || 0), SH = process.env.OLD ? null : new CarModel(SP).shell();
+const { CarModel } = await import('../js/carmodel.js'), SP = build(CARS.find(c => c.id === (process.argv[4] || 'tj')), !process.env.STOCK, +process.env.RC || 0), SH = process.env.OLD ? null : new CarModel(SP).shell();
 const R = new URL('../data/', import.meta.url).pathname, ix = JSON.parse(fs.readFileSync(R + 'index.json')), ab = q => { const b = fs.readFileSync(q); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const m = +process.argv[2] || 0, n = +process.argv[3] || 1, car = process.argv[4] || 'wrangler', sec = +process.argv[5] || 40, only = process.env.ONLY?.split(',').map(Number);
+const m = +process.argv[2] || 0, n = +process.argv[3] || 1, car = process.argv[4] || 'tj', sec = +process.argv[5] || 40, only = process.env.ONLY?.split(',').map(Number);
 for (let q = m; q < ix.spots.length; q += n) {
   if (only && !only.includes(q)) continue; const s = ix.spots[q], ts = [];
   for (const t of ix.tiles) { const x = TC.OX + t[0] * TC.TS, y = TC.OY + t[1] * TC.TS; if (x < s[4] + 6200 && x + TC.TS > s[4] - 6200 && y < s[5] + 6200 && y + TC.TS > s[5] - 6200) ts.push({ i: t[0], j: t[1], ...await TC.decodeTile(ab(`${R}t/${t[0]}_${t[1]}.png`)) }); } TC.init(TC.assemble(s[4], s[5], ts));

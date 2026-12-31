@@ -2,7 +2,7 @@
    node tools/t/pen.mjs [車,車] [速度 m/s,…]；OLD=1 用舊的碰撞點、RC=1 遙控車、KIT=0 原廠、V=1 逐項列出 */
 import './node3.mjs'; import '../../js/core.js'; import '../../js/gen.js';
 const TG = globalThis.TG, { Vehicle } = await import('../../js/physics.js'), { CARS, build } = await import('../../js/vehicles.js'), { CarModel } = await import('../../js/carmodel.js'), { feat } = await import('../../js/shell.js');
-const cars = (process.argv[2] || 'wrangler,crawler,h1,delica').split(','), sp = (process.argv[3] || '1,3,8,16.7').split(',').map(Number), rc = +process.env.RC || 0;
+const cars = (process.argv[2] || 'tj,crawler,h1,delica').split(','), sp = (process.argv[3] || '1,3,8,16.7').split(',').map(Number), rc = +process.env.RC || 0;
 const dense = c => { const g = TG.rockGeo(c.shape, 3), o = []; for (let i = 0; i < g.p.length; i += 3) { const a = g.p[i] * c.r, b = g.p[i + 1] * c.r, d = g.p[i + 2] * c.r, m = c.m; o.push([c.x + m[0] * a + m[1] * b + m[2] * d, c.y + m[3] * a + m[4] * b + m[5] * d, c.z + m[6] * a + m[7] * b + m[8] * d]); } return o; };
 for (const id of cars) { const s = build(CARS.find(c => c.id === id), process.env.KIT !== '0', rc), SH = new CarModel(s).shell(), all = {}; let bad = 0, ms = 0, n = 0;
   for (const how of ['正面', '斜角', '側面', '倒車']) { let worst = 0, avg = 0, k = 0, end = 0, wi = '';

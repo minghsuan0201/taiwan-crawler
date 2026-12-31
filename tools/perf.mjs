@@ -1,7 +1,7 @@
 /* 效能量測（不需顯示卡）：node tools/perf.mjs <low|mid|high> <地點> <車> [CPU 降速倍數] [寬x高]
    繪製指令改成只計數，量 JS 每格耗時、繪製次數、三角形、記憶體 */
 import { createRequire } from 'module'; let pw; try{pw=createRequire('/usr/lib/node_modules/')('playwright')}catch{pw=createRequire('/opt/node22/lib/node_modules/')('playwright')}
-const [q='low',spot='0',car='wrangler',thr='1',wh='1280x720']=process.argv.slice(2),[w,h]=wh.split('x').map(Number),b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info']}),p=await b.newPage({viewport:{width:w,height:h}}),er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error')er.push(m.text().slice(0,300))});
+const [q='low',spot='0',car='tj',thr='1',wh='1280x720']=process.argv.slice(2),[w,h]=wh.split('x').map(Number),b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-precise-memory-info']}),p=await b.newPage({viewport:{width:w,height:h}}),er=[];p.on('pageerror',e=>er.push(e.message));p.on('console',m=>{if(m.type()==='error')er.push(m.text().slice(0,300))});
 await p.addInitScript(([s,o])=>{localStorage.setItem('twc.sel',s);localStorage.setItem('twc.opt',o);
  const P=WebGL2RenderingContext.prototype,C=window.C={n:0,t:0,tex:0,up:0},add=(m,c,k=1)=>{C.n++;if(m===4)C.t+=c/3*k};
  P.drawElements=(m,c)=>add(m,c);P.drawArrays=(m,f,c)=>add(m,c);P.drawElementsInstanced=(m,c,t,o,k)=>add(m,c,k);P.drawArraysInstanced=(m,f,c,k)=>add(m,c,k);

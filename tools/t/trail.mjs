@@ -1,7 +1,7 @@
 /* 拖車：接頭有沒有分開、會不會亂彈翻車、上坡拉不拉得動、倒車、過石頭、夾樹（不用瀏覽器）。node tools/t/trail.mjs 車,車 款式,款式 [rc] */
 import './node3.mjs'; import '../../js/core.js'; import '../../js/gen.js';
 const TG = globalThis.TG, { Vehicle } = await import('../../js/physics.js'), { CARS, build } = await import('../../js/vehicles.js'), { CarModel } = await import('../../js/carmodel.js'), f = (v, n = 1) => (+v).toFixed(n);
-const cars = (process.argv[2] || 'wrangler').split(','), kinds = (process.argv[3] || 'cargo,camp').split(','), rc = +process.argv[4] || 0, IN = { steer: 0, thr: 0, brk: 0, hand: 0, rsteer: 0, winch: 0 };
+const cars = (process.argv[2] || 'tj').split(','), kinds = (process.argv[3] || 'cargo,camp').split(','), rc = +process.argv[4] || 0, IN = { steer: 0, thr: 0, brk: 0, hand: 0, rsteer: 0, winch: 0 };
 const flat = (deg = 0, L = [], bump = null) => { const t = Math.tan(deg / 57.2958), l = Math.hypot(1, t); return { h: (x, z, o) => { if (bump) { const y = bump(x, z), a = (bump(x + .02, z) - y) / .02, b = (bump(x, z + .02) - y) / .02, k = 1 / Math.hypot(a, 1, b); o[0] = y; o[1] = -a * k; o[2] = k; o[3] = -b * k; return o; } o[0] = -z * t; o[1] = 0; o[2] = 1 / l; o[3] = t / l; return o; }, surf: () => ({ mu: .85, soft: 0, rr: .02, type: 0 }), near: (x, z, R) => L.filter(c => Math.hypot(c.x - x, c.z - z) < R + c.r), sdf: TG.sdf, water: () => null }; };
 const rock = (x, z, r, shape) => { const q = shape * .9 + x, m = [Math.cos(q), 0, Math.sin(q), 0, 1, 0, -Math.sin(q), 0, Math.cos(q)], c = { x, y: r * .1, z, r, m, shape, mu: .9 }; c.top = [x, c.y + r * .8, z]; return c; };
 for (const id of cars) for (const kind of kinds) {

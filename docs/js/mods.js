@@ -54,7 +54,7 @@ export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock:
 /** 競技車可以換的項目 */
 export const BUGGY = new Set(['rim', 'rimc', 'bead', 'letter', 'fin', 'decal', 'dcol', 'acc', 'glow', 'driver', 'flag', 'honk', 'plate', 'tyre', 'ballast', 'damp', 'trail']);
 /** 這台車用不到的項目：沒掛備胎、原廠就有雙鎖 */
-const BED = new Set(['hilux', 'raptor', 'gladiator', 'g6x6']), NOSP = new Set(['lc250', 'lc80', 'hilux', 'raptor', 'gladiator', 'g6x6', 'xj', 'h1', 'delica', 'niva']);
+const BED = new Set(['raptor', 'gladiator']), NOSP = new Set(['raptor', 'gladiator', 'h1', 'delica', 'niva']);
 export const fits = (c, k) => c.bug ? BUGGY.has(k) || k === 'roofc' && !!c.own : !(k === 'cover' && NOSP.has(c.id)) && !(k === 'ladder' && BED.has(c.id)) && !(k === 'lock' && c.lock[0] && c.lock[1]);
 /** 清單裡已經沒有的選項（例如拿掉的花俏塗裝）自動換回預設 */
 const fix = o => { for (const [k, , , L] of MODS) if (Array.isArray(L) && !L.some(q => q[0] === o[k])) o[k] = STOCK[k]; return o; };
@@ -74,9 +74,9 @@ export function build(car, kit, rc) {
   const c = JSON.parse(JSON.stringify(car)), m = c.mod = norm(kit), bug = !!c.bug; let lift = 0;
   if (bug) { Object.assign(m, { size: 0, lift: 0, wide: 0, lock: 1, bump: 1, snork: 0, slide: 0 }); if (m.tyre === 'stock') { m.tyre = 'sticky'; if (c.own) m.own = 1; /* 用模型自己的輪胎外形 */ } }
   else {
-    const full = c.id === 'jimny' ? .16 : c.id === 'bronco' ? .06 : c.id === 'g6x6' ? .08 : .095, R = c.R * (1 + [0, .5, 1, 1.5][m.size] * full), dR = R - c.R; lift = m.lift = Math.max(m.lift, Math.ceil(Math.max(0, dR - .036) * 100) / 100); const n = m.size / 2;
+    const full = c.id === 'bronco' ? .06 : .095, R = c.R * (1 + [0, .5, 1, 1.5][m.size] * full), dR = R - c.R; lift = m.lift = Math.max(m.lift, Math.ceil(Math.max(0, dR - .036) * 100) / 100); const n = m.size / 2;
     c.gc += dR + lift; c.cg += dR + lift * .8; c.hgt += dR + lift; c.R = R; c.tw *= 1 + .15 * Math.min(n, 1.2); c.trav = [c.trav[0] + Math.min(lift, .12), c.trav[1] + Math.min(lift, .1) * .4]; c.mass += m.size * 12 + (m.bump ? 45 : 0) + (m.slide ? 26 : 0); c.T = c.T.map(t => t + m.wide); if (m.lock) c.lock = [1, 1]; if (m.snork) { c.wade += .1; c.intake += .55; }
-    const a = lift * 40 + m.size, b = m.bump ? 1 : 0; c.ang = [c.ang[0] + a + b, c.ang[1] + a, c.ang[2] + a].map(v => Math.round(v)); c.k = c.k.map(k => k * (1 + lift * .8)); c.final *= 1 + (c.id === 'jimny' ? .18 : .08) * n;
+    const a = lift * 40 + m.size, b = m.bump ? 1 : 0; c.ang = [c.ang[0] + a + b, c.ang[1] + a, c.ang[2] + a].map(v => Math.round(v)); c.k = c.k.map(k => k * (1 + lift * .8)); c.final *= 1 + .08 * n;
   }
   const y = TYRE[m.tyre]; c.gr = bug ? y[0] / 1.14 : y[0]; c.mud = y[1]; c.flot = y[2]; c.lift = lift; c.kit = !!m.bump;
   if (m.damp === 'soft') { c.k = c.k.map(k => k * .84); c.c = c.c.map(k => k * .92); c.arb *= .6; c.trav = [c.trav[0] + .04, c.trav[1] + .02]; } else if (m.damp === 'firm') { c.k = c.k.map(k => k * 1.12); c.c = c.c.map(k => k * 1.35); c.arb *= 1.25; }

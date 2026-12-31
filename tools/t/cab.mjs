@@ -1,5 +1,5 @@
 /* 車內：鏡子撞歪要收起來、修好要回來、換車不留舊東西、耗時、各車沒有錯誤。node tools/t/cab.mjs 車 換的車 畫質 */
-import { createRequire } from 'module'; const pw = createRequire('/opt/node22/lib/node_modules/')('playwright'), [, , car = 'hilux', car2 = 'crawler', q = 'low'] = process.argv;
+import { createRequire } from 'module'; const pw = createRequire('/opt/node22/lib/node_modules/')('playwright'), [, , car = 'raptor', car2 = 'crawler', q = 'low'] = process.argv;
 const b = await pw.chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 640, height: 300 } }), er = []; p.on('pageerror', e => er.push(e.message)); p.on('console', x => { if (x.type() === 'error') er.push(x.text().slice(0, 400)); }); p.setDefaultTimeout(80000);
 await p.addInitScript(([q, car]) => { localStorage.setItem('twc.opt', JSON.stringify({ q, qv: 1, adapt: false, music: false, full: false, guide: false })); localStorage.setItem('twc.sel', JSON.stringify({ spot: 2, car, hour: 10, month: 11, weather: 'clear', mode: 'free', rc: false })); }, [q, car]);
 await p.goto('http://127.0.0.1:8137/index.html'); await p.waitForFunction('window.ui'); await p.evaluate(() => { window.D0 = game.draw; game.frozen = true; game.draw = () => { }; }); p.evaluate('ui.go();null'); await p.waitForFunction('game.state==="play"');

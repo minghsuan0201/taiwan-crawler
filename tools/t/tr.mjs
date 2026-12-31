@@ -1,6 +1,6 @@
 /* 撞樹測試：車子以各種速度、偏移撞向一棵樹，看會不會穿過去。node tr.mjs spot 速度清單 車 */
 import { createRequire } from 'module'; const pw=createRequire('/opt/node22/lib/node_modules/')('playwright');
-const [,,spot='16',sp='1,3,6,10,16',car='wrangler',rc='1']=process.argv,b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}}),er=[];p.on('pageerror',e=>er.push(e.message));
+const [,,spot='16',sp='1,3,6,10,16',car='tj',rc='1']=process.argv,b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:640,height:360}}),er=[];p.on('pageerror',e=>er.push(e.message));
 await p.addInitScript(([o,s])=>{localStorage.setItem('twc.opt',o);localStorage.setItem('twc.sel',s)},[JSON.stringify({q:'low',adapt:false,full:false,guide:false,music:false}),JSON.stringify({spot:+spot,car,kit:true,weather:'clear',hour:10,month:11,mode:'free',rc:rc==='1'})]);
 await p.goto('http://127.0.0.1:8137/index.html');await p.waitForFunction('window.ui',null,{timeout:30000});await p.evaluate(()=>{game.frozen=true;game.draw=()=>{}});p.evaluate('ui.go();null');await p.waitForFunction('game.state==="play"',null,{timeout:200000});
 const r=await p.evaluate(async sp=>{const G=game,V=G.V,W=G.W,out={src:!!V.g.src.trees,res:[]};const c=G.cam.position;G.state='x';

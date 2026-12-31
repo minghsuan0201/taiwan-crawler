@@ -1,7 +1,7 @@
 /* 物理測試：node tools/phys.mjs <車 id> [flat|real]  — 量化靜置、坡道、加速、煞車、爬坡、迴轉、實地岩石 */
 import fs from 'fs'; import '../js/core.js'; import '../js/gen.js';
 const { Ground } = await import('../js/ground.js'), { Vehicle } = await import('../js/physics.js'), { CARS, build } = await import('../js/vehicles.js'); const TC = globalThis.TC, TG = globalThis.TG;
-const [, , id = 'wrangler', mode = 'flat', spot = '8', kit = ''] = process.argv, spec = build(CARS.find(c => c.id === id), !!kit), IN = { steer: 0, thr: 0, brk: 0, hand: 0, rsteer: 0, winch: 0 }, f = (v, n = 2) => (+v).toFixed(n), eul = V => { V.rot(); const R = V.R; return [Math.asin(-R[5]) * 57.3, Math.atan2(R[3], R[4]) * 57.3]; };
+const [, , id = 'tj', mode = 'flat', spot = '8', kit = ''] = process.argv, spec = build(CARS.find(c => c.id === id), !!kit), IN = { steer: 0, thr: 0, brk: 0, hand: 0, rsteer: 0, winch: 0 }, f = (v, n = 2) => (+v).toFixed(n), eul = V => { V.rot(); const R = V.R; return [Math.asin(-R[5]) * 57.3, Math.atan2(R[3], R[4]) * 57.3]; };
 // 合成斜面：坡度沿 -z 上升
 const plane = (deg, mu = .95, type = 7) => { const t = Math.tan(deg / 57.2958), l = Math.hypot(1, t); return { h: (x, z, o) => { o[0] = -z * t; o[1] = 0; o[2] = 1 / l; o[3] = t / l; return o; }, surf: () => ({ mu, soft: 0, rr: .013, type }), near: () => [], sdf: () => -1, water: () => null }; };
 const mk = (g, deg = 0) => { const V = new Vehicle(spec, g); V.reset(0, spec.cg + .05, 0, 0); const a = deg / 57.2958 / 2; V.q = [Math.sin(a), 0, 0, Math.cos(a)]; if (deg) V.p = [0, (spec.cg + .05) / Math.cos(a * 2), 0]; return V; };

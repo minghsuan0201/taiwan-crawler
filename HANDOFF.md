@@ -4,9 +4,9 @@
 
 ## 目前狀態
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
-- **線上版是 24 台車**，12/31 最後一次上線：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。
+- **線上版是 14 台車**。12/31 使用者說刪掉沒有現成模型的 10 台（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj），已刪；要找回來看 commit `git log -- js/carmodel.js` 刪除前的版本。存檔或朋友選到被刪的車，會改成 Wrangler TJ（也是新玩家的預設車）。同一天早一點上線的：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
-- 目前沒有做到一半的東西。**等使用者決定**：10 台還是程式畫的車身（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj）要不要刪掉。沒回答前不要刪。
+- 目前沒有做到一半的東西。
 
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
@@ -77,6 +77,7 @@
 - **沒測到**：真的手機與顯示卡順不順、引擎聲聽起來像不像、不同網路之間的連線。
 
 ## 還沒做
+- 六輪車（3 根軸）的程式還在，但現在沒有車用到；`data/snd/samurai.wav` 也沒有車用到。
 使用者說過不用每台先拍照，做好測完可以一次上線（只限 12/31 那批）。目前沒有指定下一台。
 
 其他：

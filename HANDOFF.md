@@ -4,7 +4,7 @@
 
 ## 目前狀態
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
-- **線上版是 14 台車**。12/31 使用者說刪掉沒有現成模型的 10 台（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj），已刪；要找回來看 commit `git log -- js/carmodel.js` 刪除前的版本。存檔或朋友選到被刪的車，會改成 Wrangler TJ（也是新玩家的預設車）。同一天早一點上線的：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。
+- **線上版是 25 台車**：原本 14 台，12/31 又加了 11 台（見下面「12/31 加的 11 台」）。同一天使用者說刪掉沒有現成模型的 10 台（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj），已刪；要找回來看 commit `git log -- js/carmodel.js` 刪除前的版本。存檔或朋友選到被刪的車，會改成 Wrangler TJ（也是新玩家的預設車）。同一天早一點上線的：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
 - 目前沒有做到一半的東西。
 
@@ -15,6 +15,16 @@
 4. 用 curl 抓線上有變的檔，跟 `docs/` 比對。
 5. 更新 Claude 那份：只換有變的檔（`sw.js` 不用），標題與分享設定不動。
 6. 更新這份說明。
+
+## 12/31 加的 11 台
+UAZ-469、UAZ-452、第一代 Bronco、GAZ-69、BJ40、Willys 皮卡、Mahindra Thar、Hummer H2、K5（M1009）、Ramcharger、Pinzgauer 716。代號：uaz469、uaz452、bronco70、gaz69、bj40、wpickup、thar、h2、k5、ramch、pinz。
+- **使用者的要求：遊戲算擬真，拿到模型要先跟實車比，不能做得比原模型還不像真車。** 每台都對過原廠尺寸和實車照片，模型本身的錯也改回實車：Thar 寬了一成；Pinzgauer 寬、高多了近兩成；H2 和 Ramcharger 的輪胎大了兩、三成；第一代 Bronco、BJ40、Willys、Ramcharger、Pinzgauer 換成原廠樣式的鐵圈；Pinzgauer 的車頂燈和燈罩鐵網、Bronco 的大輪眉是原作者加的，拿掉；鏽蝕、積雪、廠牌大字不畫。
+- 候選的第 12 台（日系皮卡 `67beae18`）是作者自己編的車，沒有實車可以對，沒放。
+- 轉檔一樣用 `tools/carpack2.mjs`。H2 要 `TEX=<車身貼圖縮成 1024×1024 的 RGB 原始檔>`。表裡新的選項：`turn: 1` 把朝裡的面翻出來（Pinzgauer 的帆布不翻會有一塊塊黑影）、`inm` 哪些材質要做車內襯裡；`_util.mjs` 的 `slice` 可以照高度把燈殼切成紅黃白。檔案都已上線，再改內容要換檔名。
+- `pkg()` 新的選項：`own: 1` 輪圈用程式畫、`rcol` 輪圈筒的顏色；內裝的 `df` 是儀表台最前面的 z（車頭鼓的車不設會從引擎蓋冒出來）、`sx`／`sw` 座位位置與寬度。頭燈用 `F.beam`（圓）、`F.sbeam`（方），是舊車的封閉式頭燈。
+- 後方向燈一律做黃色（掛台灣車牌）；美規原車是用紅燈閃。
+- 測過：25 台都能載入，舊 14 台外形與物理雜湊都沒變；車損與還原、石頭穿模、互撞、每個配件；拖車（uaz469、wpickup、pinz、k5、thar）；真實地形（pinz、wpickup 拖車）；進遊戲外觀與駕駛座 11 台都看過；離線、從線上版更新、兩人連線（H2 對 UAZ-452）、手機大小的選單。
+- **沒測到**：真的手機與顯示卡、不同網路連線、一人舊版一人新版連線。引擎聲是用相近引擎的錄音，不是同一台車。
 
 ## 12/31 一次上線的七台
 - 轉檔工具是新的 `tools/carpack2.mjs`，每台一份對照表 `tools/carpack2/<車>.mjs`（作者、比例、零件分類都在裡面），用法寫在檔頭。跑法：`MESHOPT=<meshoptimizer 的 index.js> node tools/carpack2.mjs <車> 來源.glb`；Niva 另外要 `TEX=<貼圖縮成 1024×1024 的 RGB 原始檔>`。檔案都已上線，再改內容要換檔名。
@@ -77,13 +87,9 @@
 - **沒測到**：真的手機與顯示卡順不順、引擎聲聽起來像不像、不同網路之間的連線。
 
 ## 還沒做
-- 找過下一批車（12/31），還沒做，等使用者挑。Sketchfab 編號前八碼，全部 CC BY、沒標 NoAI、零件名稱沒有拆遊戲的痕跡：
-  - 建議先做：BJ40 `32e23077`（maxipub）、Bronco 1970 `85803c7c`、UAZ 469 `027fa204`、UAZ 452 `7d032b2a`（三台都是 zhe_kan）、GAZ-69 `c6452999`（petar.gachev，寫明可用在遊戲）、Willys 皮卡 1962 `43394652`（LxNazarov）。
-  - 其次：Hummer H2 `5cd3ea8e`（better_peter，寫明可用在遊戲）、Thar `66ee970b`（MB_Mahesh）。
-  - 窗戶不透明、沒內裝：K5 Blazer `d2a462c0`、Ramcharger `05706c6a`（bunnyuwuj）、Pinzgauer `133af4d9`（agt14032013）；虛構車款：日系皮卡 `67beae18`（DanielZhabotinsky）。
-  - 不能用：Suzuki SJ `b6fb9d40`、Santana `27e918a9`（標 CC BY，但作者寫只限私人使用、不要散布）；FJ40 `cbcbd901`（零件名稱是 `.rip`）；LC80／LC300 `97a931e9`、`30b7566b`（上傳者大量放各種車，來源不明）。
+- 12/31 找到的候選車都做完了。不能用的：Suzuki SJ `b6fb9d40`、Santana `27e918a9`（標 CC BY，但作者寫只限私人使用、不要散布）；FJ40 `cbcbd901`（零件名稱是 `.rip`）；LC80／LC300 `97a931e9`、`30b7566b`（上傳者大量放各種車，來源不明）；日系皮卡 `67beae18`（虛構車款）。
 - 六輪車（3 根軸）的程式還在，但現在沒有車用到；`data/snd/samurai.wav` 也沒有車用到。
-使用者說過不用每台先拍照，做好測完可以一次上線（只限 12/31 那批）。目前沒有指定下一台。
+使用者說過不用每台先拍照，做好測完可以一次上線（只限 12/31 那兩批）。目前沒有指定下一台。
 
 其他：
 - 連線測試時發現：朋友看到的車色跟自己看到的不同（橘色 Gladiator 變白色，Wrangler 也一樣，所以不是換模型造成的）。看起來是還沒自己挑過車色時沒把預設色送出去，還沒查證、還沒修，從 `js/net.js` 的 `cleanCar` 看起。

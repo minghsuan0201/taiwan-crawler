@@ -1,5 +1,5 @@
 /* 離線快取：程式檔先抓網路（更新立即生效），地形與貼圖先用快取 */
-const V = '87b7fcf86e', APP = 'app-' + V, DATA = 'data-1';
+const V = '67e7935d37', APP = 'app-' + V, DATA = 'data-1';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(APP).then(c => c.addAll(["./","./index.html","./js/audio.js","./js/cabin.js","./js/carkit.js","./js/carmodel.js","./js/charm.js","./js/core.js","./js/course.js","./js/damage.js","./js/engine.js","./js/fx.js","./js/game.js","./js/gen.js","./js/ground.js","./js/hud.js","./js/input.js","./js/lib/SunLight.js","./js/lib/SunLightShadow.js","./js/lib/peerjs.LICENSE","./js/lib/peerjs.min.js","./js/lib/three.core.js","./js/lib/three.module.js","./js/litter.js","./js/main.js","./js/materials.js","./js/mesh.js","./js/mods.js","./js/music.js","./js/net.js","./js/parts.js","./js/physics.js","./js/post.js","./js/quality.js","./js/rig.js","./js/route.js","./js/shell.js","./js/sky.js","./js/topo.js","./js/trailer.js","./js/veg.js","./js/vehicles.js","./js/winch.js","./js/worker.js","./js/world.js","./css/game.css"]))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== APP && n !== DATA).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

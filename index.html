@@ -35,7 +35,7 @@
   </header>
   <section id="stage">
     <div id="s-spot"><div id="isl"><img id="relief" src="data/relief.webp" alt="台灣地形圖" draggable="false"><div id="pins"></div></div></div>
-    <div id="s-car" hidden><p id="carhint">拖曳可以轉動車子</p></div>
+    <div id="s-car" hidden><p id="carwho"></p><p id="carhint">拖曳可以轉動車子</p></div>
     <button id="m-snd" class="spk" aria-label="聲音" title="聲音大小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.200h3.600L12.500 5v14l-4.900-4.200H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round"/><path class="off" d="M16 9.500 21 14.500M21 9.500 16 14.500" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="m-net">跟朋友連線</button>
     <div id="s-sky" hidden><canvas id="sky" aria-label="當地天際線與太陽軌跡"></canvas></div>
@@ -44,10 +44,12 @@
     <nav role="tablist">
       <button role="tab" data-tab="spot" aria-selected="true">地點</button>
       <button role="tab" data-tab="car">車輛</button>
+      <button role="tab" data-tab="mod">改裝</button>
       <button role="tab" data-tab="sky">天氣時間</button>
     </nav>
     <div id="p-spot" class="body"></div>
     <div id="p-car" class="body" hidden></div>
+    <div id="p-mod" class="body" hidden></div>
     <div id="p-sky" class="body" hidden></div>
   </aside>
   <footer>

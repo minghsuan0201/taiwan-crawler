@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { axles, wbase } from './shell.js';
 const TC = globalThis.TC, V3 = THREE.Vector3, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, FAR = 30, SEG = 30, SID = 7, $ = i => document.getElementById(i);
 /** 車頭或車尾的掛勾（車身座標） */
-export const hookAt = (s, back) => { const a = axles(s), o = (s.len - wbase(s)) * .46; return back ? [0, s.gc + .30 - s.cg, a[a.length - 1] + o] : [0, s.gc + .28 - s.cg, a[0] - o]; };
+export const hookAt = (s, back) => { const a = axles(s), o = (s.len - wbase(s)) * .46; return back ? [0, s.gc + .30 - s.cg, a[a.length - 1] + o] : s.wp || [0, s.gc + .28 - s.cg, a[0] - o]; };
 const ICON = '<svg viewBox="0 0 48 34" aria-hidden="true"><path d="M3 7h7v20H3zM29 7h7v20h-7z" fill="#fff"/><path d="M10 10h19v14H10z" fill="#e8662a"/><g id="w-coil" stroke="#7d2c0c" stroke-width="1.600"><path d="M12 10v14M16 10v14M20 10v14M24 10v14M28 10v14"/></g><path d="M29 22c6 0 8-1 9 2" fill="none" stroke="#e8662a" stroke-width="2.400"/><path d="M38 23v3a4 4 0 1 0 5 4" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></svg>';
 
 /** 一條鋼索：鬆了會垂、會躺在地上，離再遠畫面上也有粗細 */

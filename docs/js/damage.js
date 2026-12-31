@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 /* 各材質多容易凹：鐵保桿硬、鈑金軟、輪胎幾乎不凹 */
-const SOFT = { steel: .55, iron: .3, metal: .55, rubber: .12, rim: .2, trim: .9, wood: .3 }, FINE = { paint: 1, roof: 1, hood: 1, glass: 1.7, trim: 1.6, gloss: 1.8, chrome: 1.8, steel: 2.4, line: 2.2 }, CELL = .25, LAMP = ['head', 'drl', 'tail', 'stop', 'amber', 'turn', 'rev'], CR = 6, LEN = .22, MIN = .7;
+const SOFT = { steel: .55, iron: .3, metal: .55, cage: .45, rubber: .12, rim: .2, trim: .9, wood: .3 }, FINE = { paint: 1, roof: 1, hood: 1, glass: 1.7, trim: 1.6, gloss: 1.8, chrome: 1.8, steel: 2.4, cage: 2, line: 2.2 }, CELL = .25, LAMP = ['head', 'drl', 'tail', 'stop', 'amber', 'turn', 'rev'], CR = 6, LEN = .22, MIN = .7;
 let GEN = 0; const r3 = v => Math.round(v * 1000) / 1000;
 const key = (a, b, c) => (a + 32) * 4096 + (b + 32) * 64 + c + 32;
 /** 長邊從中點切開直到都夠短。切不切只看邊長，所以相鄰的三角形會切在同一點，不會裂開 */

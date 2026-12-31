@@ -176,3 +176,10 @@
 - 暫停時換車：`game.swap()`，世界不動，只拆車、組車（`mount()`、`ride()` 跟出發時共用），新車用 `placeCar()` 放在打開換車頁時的位置，放不下就退到剛剛經過的平地。胎壓、四驅檔位帶過去，車損、差速鎖、定速重設。計時中不換（成績是跟著車記的）。連線時送 `myCar` 再補一筆位置。畫面是 `main.js` 的 `carPage()`、`carRun()`。檢查：`swap.mjs`、`padnav.mjs … car`。
 - 卡住提示：`game.blocked()` 每半秒看一次，踩著油門、車頭方向幾乎沒速度、又頂著樹（`V.stemF`／`stemB`）2.5 秒，或前面半公尺就是大石頭而且 4 秒沒移動才說。同一個地方只說一次。檢查：`block.mjs`。
 - 分享連結的預覽：標籤在 `index.html`，圖是 `tools/site/share.jpg`（地點 0 的遊戲實景加字），`site.mjs` 會複製到網站根目錄。通訊軟體會記住舊圖，要換圖就換檔名。
+- 換畫質、換地點：舊的世界、草木、天空、後製用 `game.scrap()` 收，新畫面畫出來之後才還記憶體。新加的東西有自己的貼圖或幾何就要在 `dispose()` 一起收，不然每換一次就多占一份。
+- 著色器：`game.warm()` 在載入和暫停時先編好，要跟實際畫的時候用同一個畫布（`post.warm()`），不然編到的是用不到的版本。檢查：`PROG=1 node tools/t/cost.mjs mid 8 tj 60`。
+- 不會動的東西 `matrixAutoUpdate=false`，放好位置後自己叫一次 `updateMatrix()`。之後要移動它，也要再叫一次。
+- 大地圖：第一次先給 300 點的粗圖，再用 `topo.sheetSoon()` 一小段一小段畫 1500 點的。檢查：`mapslice.mjs`。
+- 下載失敗用 `js/again.js` 重試兩次，沒網路就不等。存檔讀進來先過 `main.js` 的 `sane()`，種類不對的欄位換成預設值；加新的設定要寫進那裡的預設值。檢查：`steady.mjs`、`broken.mjs`。
+- 上線檔：`tools/slim.mjs` 只拿掉 three 的註解和空白，不改名字；`site.mjs` 把用到的程式全部列成預先載入，`importmap` 一定要排在前面。檢查：`slim.mjs`。
+- 新舊版一起玩：連線格式沒動。改 `js/net.js` 之後跑 `mix.mjs <舊版資料夾>`。

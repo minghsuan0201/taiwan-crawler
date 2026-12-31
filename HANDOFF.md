@@ -9,6 +9,21 @@
 - 12/31 晚上上線：涉水喉、搖桿選單、返回鍵、修圓四台、車色修正、暫停換車、卡住提示、分享預覽（見下一段）。
 - 下一次上線是 `claude/release-29-full`（29 台＋低畫質下載、八項改裝、泥巴底盤輪胎，見下一段，還沒上線）；`claude/release-29` 43079a4 是備案。
 
+## 使用者說「上線」時照做（完整版 `claude/release-29-full`）
+先確認：使用者本人在這次對話說了「上線」；最後一次真的瀏覽器檢查過了這一版（commit 要對得上）。兩樣缺一樣就不上。
+1. `git fetch origin`，確認 `origin/main` 還是 c280d9e（`git rev-parse --short origin/main`）。不是的話停下來，先問清楚誰動了 main。
+2. 確認要上的 commit：`R=$(git rev-parse origin/claude/release-29-full)`，跟瀏覽器檢查那一筆一樣（寫這段時是 4d6ed31 之後只加了這份說明）。
+3. 不帶 raw/、線上檔跟原始碼一致：`git ls-tree -r --name-only $R | grep -c '^raw/'` 要是 0；在 `git checkout $R` 的乾淨資料夾跑 `node tools/site.mjs docs`，`git status --short` 要是空的。
+4. 線上的車身檔不能改內容（玩家會永久快取）：`git diff --name-status origin/main $R -- docs/data/` 只能有 A（新增），不能有 M。寫這段時只有新增：四台新車的 `-2.bin`、「低」的 `data/tex/s/` 小圖。
+5. 壓平成一筆推上 main（不要整條分支歷史，公開 repo 會多 100 多 MB）：
+   `C=$(git commit-tree "$R^{tree}" -p origin/main -m "上線：29 台車、四台新車、舊車細緻化、八項改裝、泥巴底盤輪胎、「低」下載變小、車輛和改裝分頁")`，然後 `git push origin $C:main`。
+6. 等 GitHub Pages 跑完（約 1 到 3 分鐘），用 curl 抓 `https://minghsuan0201.github.io/taiwan-crawler/sw.js`、`index.html`、`js/carmodel.js`、`data/car/rrover-2.bin` 跟 `docs/` 逐位元比對。
+7. 請使用者電腦和手機各玩一分鐘、開每秒格數看順不順（有改畫面的版本都要）。
+8. 更新 Claude 裡那份私人的「台灣攀岩車」：只換有變的檔，`sw.js` 不用，標題和分享設定不動。
+9. 這份說明的「目前狀態」改成 29 台、新的 main commit；主頻道會在上線後幫使用者把這次的任務標成完成（使用者 12/31 23:29 說「等上線再按」）。
+最後一次測試（4d6ed31，1/1 凌晨）：線上檔重建後跟原始碼一致、沒有 raw/、著色器 29 種組合語法都過；72 項不用瀏覽器的測試 70 項一次過，含「低」下載（lowtex、lowgame）、手把選單 24 種、每秒格數框、舊存檔、離線、新舊版連線（mix）、拖車、碰撞；`block.mjs` 在八個測試一起跑時誤報一次，單獨重跑兩次都過；`swap.mjs` 地點 1 那項線上版也不過。
+出問題要退回：`git push origin c280d9e:main --force-with-lease=main:$C`（只退 main，分支都留著）。
+
 ## 完整版（分支 `claude/release-29-full`，從 `claude/release-29` 43079a4 開，還沒上線）
 使用者 12/31 深夜說整套一起做，起床自己驗證再說「上線」。`claude/release-29` 43079a4 不動，留著當備案。
 - 合進來：「低」畫質下載變小 `claude/release-29-low` 9cb4ef9、八項改裝 `claude/more-mods-29` f3c754f（只在 NOTES.md 衝突）、泥巴底盤輪胎 `claude/mud-look-29` efe7397（含 `js/under.js`；carkit.js、carmodel.js 用 crawler-tools/real-shots 的 `word-merge.py` 逐字三方合併，conflicts 0）。

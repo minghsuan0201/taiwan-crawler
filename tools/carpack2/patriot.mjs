@@ -6,7 +6,7 @@ export default { out: 'patriot-1', by: 'UAZ 3163 Patriot 2012, zhe_kan, CC BY 4.
   see: { glass: /^(Windows|Light_glass)/, skip: /^(Tire|Blackback|Number|material)|Object_(31|36|41|38|47|63|65|67|69|71|73|77|78|80|84|85)$/ },
   inner: (c, m) => c[2] > .62 && c[2] < 3.42 && c[1] > .55 && (Math.abs(c[0]) > .6 ? m[0] * c[0] > 0 : m[1] > 0 || c[2] > 3.2),
   rules: [[/^material\|Object_73$/, rim('metal')], [/Object_80$/, rim('gloss')], [/Object_77$/, rim('metal', { d: 1 })], [/^(Tire|Blackback|Number|material)|Object_(31|36|38|41|47|63|65|67|69|71|77|78|80|9)$/, null],
-    [/^Windows/, T('glass', '', { e: .001 })], [/^Light_glass/, T('lens', '', { e: .001 })], [/^Mirror\|Object_53$/, T('metal', '', { e: .001, re: .7 })], [/^Mirror\|/, T('chrome', 'mirror')], [/Object_5[24]$/, T('gloss')], [/^Light_signal/, T('turn')],
+    [/^Windows/, T('glass', '', { e: .001 })], [/^Light_glass/, T('lens', '', { e: .001 })], [/^Mirror\|Object_53$/, T('steel', '', { e: .001, re: .7 })], [/^Mirror\|/, T('chrome', 'mirror')], [/Object_5[24]$/, T('gloss')], [/^Light_signal/, T('turn')],
     [/^Light_rear/, p => slice(p, [.930 * s + dy, .975 * s + dy, 1.030 * s + dy], ['stop', 'rev', 'turn', 'tail'])], [/^Screenshot/, T('tail')],
     [/Object_40$/, T('hood', '', P)], [/^Paint_body_1/, p => split(p, [[(c, n) => c[1] > 1.86 && n[1] > .5, 'roof', '', P]], ['paint', '', P])], [/Object_8$/, T('trim', 'bumpF', P)], [/^Paint_body_2/, T('trim', '', P)],
     [/Object_22$/, T('trim', 'mirror')], [/Object_(16|17|18)$/, T('trim', 'step')], [/Object_8[45]$/, T('gloss', '', { d: 1, e: .0015, re: .8 })], [/^(Interior|Plastic)/, T('trim')], [/./, null]] };

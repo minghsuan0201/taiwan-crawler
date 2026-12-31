@@ -7,7 +7,7 @@ const body = p => { if (W.hit(p)) return null; if (p.hi[1] < .80 && p.lo[2] > -.
     [c => c[2] < -.62 && c[1] < .81 && c[1] > .71 && c[1] < .785 && ax(c[0]) > .46 && ax(c[0]) < .62, 'turn', '', F], [c => c[2] < -.55 && c[1] < .81 && c[1] > .62, 'chrome', 'bumpF', F],
     [c => c[2] < -.55 && ax(c[0]) < .40 && c[1] > .81 && c[1] < .97, 'gloss', 'grille', F], [c => c[2] < -.55 && ax(c[0]) < .68 && c[1] > .81 && c[1] < .97, 'gloss', '', F],
     /* 車尾：保桿上的兩個方框是尾燈，尾門下緣那條黑色 */
-    [c => c[2] > 3.80 && ax(c[0]) > .44 && ax(c[0]) < .62 && c[1] > .79 && c[1] < .875, 'stop', '', F], [c => c[2] > 3.75 && c[1] < .93, 'chrome', '', F],
+    [c => c[2] > 3.80 && ax(c[0]) > .44 && ax(c[0]) < .62 && c[1] > .79 && c[1] < .875, 'stop', '', F], [c => c[2] > 3.75 && c[1] < .93 && ax(c[0]) < .80, 'chrome', '', F],
     [(c, n) => c[2] > -.70 && c[2] < .42 && c[1] > 1.10 && ax(c[0]) < .68 && n[1] > .55, 'hood', '', P], [(c, n) => c[2] > .95 && c[2] < 1.74 && c[1] > 1.66 && n[1] > .6, 'roof', '', P]], ['paint', '', P]); return r.length ? r : null; };
 export default { out: 'hilux89-1', by: 'Toyota Hilux 1989, Plevako, CC BY 4.0, https://sketchfab.com/3d-models/5f545f0a2fdc4acd8d551e773fa24a1c (modified)', m: [0, 0, s, 0, 0, s, 0, 0, -s, 0, 0, 0, 0, ty, 1.64 * s, 1], e: .003, see: { glass: /^opacity/ },
   rules: [[/^opacity/, T('glass', '', { e: .001 })], [/./, body]] };

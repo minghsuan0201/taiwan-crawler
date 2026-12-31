@@ -1,9 +1,9 @@
 /* 畫質預設。px＝像素預算（百萬），小螢幕會用到比 dpr 更高的倍率。env→Env、veg→Veg、post→Post、tex→textures、world→World。ss：1＝縫隙陰影＋透明水面；ring：車身映出周圍景色 */
 export const QUALITY = {
   low: { name: '低', dpr: 1, px: .85, tex: 512, shadow: 1024, shadowFar: 50, env: { clouds: 5, drops: 2500 }, veg: { trees: 650, near: 28, mid: 85, grass: 0, under: 15 }, post: false, msaa: 0, k: 1.35, rocks: [260, 42] },
-  mid: { name: '中', dpr: 1.25, px: 1.5, tex: 1024, shadow: 1536, shadowFar: 110, ring: 6, env: { clouds: 8, drops: 5000 }, veg: { trees: 1000, near: 42, mid: 125, grass: 24, under: 24, blades: 10 }, post: true, msaa: 4, k: 1.9, rocks: [520, 75] },
-  high: { name: '高', dpr: 1.5, px: 2.4, tex: 1024, shadow: 2048, shadowFar: 160, ss: 1, ring: 10, env: { clouds: 10, drops: 7000 }, veg: { trees: 1300, near: 62, mid: 175, grass: 38, under: 34, blades: 14 }, post: true, msaa: 4, k: 2.2, rocks: [620, 90] },
-  ultra: { name: '極致', dpr: 1.5, px: 3.4, tex: 1024, shadow: 4096, shadowFar: 220, ss: 1, ring: 16, env: { clouds: 14, drops: 9000 }, veg: { trees: 1700, near: 85, mid: 240, grass: 56, under: 48, blades: 14 }, post: true, msaa: 4, k: 2.7, rocks: [760, 125] },
+  mid: { name: '中', dpr: 1.25, px: 1.5, tex: 1024, shadow: 1536, shadowFar: 110, ring: 4, env: { clouds: 8, drops: 5000 }, veg: { trees: 1000, near: 42, mid: 125, grass: 24, under: 24, blades: 10 }, post: true, msaa: 4, k: 1.9, rocks: [520, 75] },
+  high: { name: '高', dpr: 1.5, px: 2.4, tex: 1024, shadow: 2048, shadowFar: 160, ss: 1, ring: 6, env: { clouds: 10, drops: 7000 }, veg: { trees: 1300, near: 62, mid: 175, grass: 38, under: 34, blades: 14 }, post: true, msaa: 4, k: 2.2, rocks: [620, 90] },
+  ultra: { name: '極致', dpr: 1.5, px: 3.4, tex: 1024, shadow: 4096, shadowFar: 220, ss: 1, ring: 8, env: { clouds: 14, drops: 9000 }, veg: { trees: 1700, near: 85, mid: 240, grass: 56, under: 48, blades: 14 }, post: true, msaa: 4, k: 2.7, rocks: [760, 125] },
 };
 let G = null;
 /** 瀏覽器實際使用的顯示卡名稱 */

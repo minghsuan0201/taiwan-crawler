@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
 </head>
 <body class="menu">
 <canvas id="gl"></canvas>
@@ -103,7 +104,6 @@
 <dialog id="d-wx" class="pg"><header><button data-close class="ghost">← 返回</button><h2>天氣與時間</h2></header><div id="wx2"></div></dialog>
 <dialog id="d-done"><h2 id="dn-h"></h2><div id="dn"></div><div class="row end"><button id="dn-again">再跑一次</button><button id="dn-free">繼續自由開</button><button id="dn-menu" class="ghost">回選單</button></div></dialog>
 
-<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
 <script src="js/core.js"></script>
 <script src="js/gen.js"></script>
 <script type="module" src="js/main.js"></script>

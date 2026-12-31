@@ -19,7 +19,15 @@
 ## 1989 Hilux 不做了（12/31 晚上，使用者決定）
 使用者看了照片覺得做得像玩具車，決定不做 1989 Hilux：車款、排序、聲音、作者名單、說明、`tools/carpack2/hilux89.mjs` 和 `docs/data/car/hilux89-1.bin` 都拿掉了，原始模型留在工作分支的 `raw/` 沒動。這個分支（`claude/new-cars-hold`）留著另外四台新車（Comanche、Range Rover 兩門、Patriot、Haflinger）等重做：轉檔時細節刪太多（車名字樣、銘牌、車頂線條、內裝顏色），要從原始模型重轉。朋友送來不認識的車款代號會換成 TJ。
 
-**Range Rover 重做（分支 `claude/rrover-detail`，還沒上線，等使用者看照片）**：`rrover-2.bin` 1.17 MB（原本 `rrover-1.bin` 0.37 MB；js/ 已改用新檔，docs/js 還沒重建，上線重建後 `rrover-1.bin` 可以拿掉）。車名、葉子板銘牌、車頂壓線、雨刷、天線、米色座椅、門板木紋、儀表台都從原始模型留回來。車款表裡的 `int.own` 表示車內用模型自己的（標籤 `cab`、方向盤 `sw`），`js/cabin.js` 的 `fit()` 只放錶板、小螢幕、出風口葉片和後照鏡；`tint` 是這台車的內裝顏色。轉檔新選項：`nw` 減面時多在乎法線（大片車漆要用 .25 左右，不然反光一塊一塊）、`l` 粗版誤差。圓形廠徽貼紙故意不放。沒用真的瀏覽器看過：駕駛座視角、夜燈、手機。另外三台等使用者說好才照同樣做法重做。
+**Range Rover 重做（分支 `claude/rrover-detail`，還沒上線，等使用者看照片）**：`rrover-2.bin` 1.17 MB（原本 `rrover-1.bin` 0.37 MB；js/ 已改用新檔，docs/js 還沒重建，上線重建後 `rrover-1.bin` 可以拿掉）。車名、葉子板銘牌、車頂壓線、雨刷、天線、米色座椅、門板木紋、儀表台都從原始模型留回來。車款表裡的 `int.own` 表示車內用模型自己的（標籤 `cab`、方向盤 `sw`），`js/cabin.js` 的 `fit()` 只放錶板、小螢幕、出風口葉片和後照鏡；`tint` 是這台車的內裝顏色。轉檔新選項：`nw` 減面時多在乎法線（大片車漆要用 .25 左右，不然反光一塊一塊）、`l` 粗版誤差。圓形廠徽貼紙故意不放。沒用真的瀏覽器看過：駕駛座視角、夜燈、手機。另外三台見下一段。
+
+**Comanche、Patriot、Haflinger 重做（同一分支，還沒上線）**：`comanche-2.bin` 0.94 MB、`patriot-2.bin` 0.42 MB、`haflinger-2.bin` 0.61 MB，都從原始模型重轉。docs/js 還沒重建，重建後三個 `-1.bin` 可以拿掉。使用者的標準：整台一樣細、以實車為準、基準車是 Bronco 和 Defender（細節在 `/mnt/project-files/crawler-tools/car-detail-standard.md`）。
+- 內裝：這三台原始模型的車內太粗，改用新的 `js/cabkit.js`（車款表 `int.fine`）：儀表台、出風口、音響、空調、手套箱、門板、有車線的座椅、踏板、排檔桿、遮陽板、安全帶。Haflinger 用鐵皮儀表板（`metal`）、鐵管座椅（`stool`）和貨台長椅（`cargo`）。材質都是車身本來就有的，繪製次數沒增加。
+- Range Rover 補了時鐘、暖氣拉桿、按鍵、卡帶音響（`rrDash`）；木紋是 `carkit.js` 的 `burl` 材質用算的，不用貼圖，**還沒在真的瀏覽器跑過，要看主控台有沒有著色器錯誤**。水箱罩橢圓牌不放原廠標誌。
+- Comanche：後面改成葉片彈簧（跟說明和實車一致，`leaf: 1`，只影響外觀），避震上端放低（`X.comanche.st`），以前圈簧會穿出車斗地板。輪圈改用原始模型的，`wheel.off` 讓碟盤往裡退。乘客坐低一點（`int.rh`），以前安全帽會穿出車頂。
+- Patriot：照實車整台同色、橫條水箱罩（原始模型是車主改的黑車頂、方格水箱罩、引擎蓋擋板）。黑車頂可以在塗裝裡自己選。頭燈三個反光碗、兩顆圓尾燈、備胎蓋 PATRIOT。
+- Haflinger：`cap()` 重鋪車頂前緣的帆布（原始模型兩層互相穿插破成條狀），`hollow()` 拿掉車裡封死的平台。
+- 量過（原廠高，繪製次數／三角形）：Comanche 85／175k、Patriot 82／158k、Haflinger 97／141k、Range Rover 89／167k；Bronco 99／184k、Defender 105／190k。全改和低畫質也都沒超過 Defender。`load col order back kitn snork dmg pen crash trail` 都過，`geo` 其他 25 台沒變。
 
 ## 四個修正（12/31 晚上，分支 `claude/release-30-smooth`，還沒上線）
 這四個車檔都還沒上線過，所以直接用原檔名（`d90-2`、`thar-2`、`hilux89-1`、`haflinger-1`）。上線後再改才要換檔名。

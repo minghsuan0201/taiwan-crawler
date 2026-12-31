@@ -10,7 +10,7 @@ export class Game {
   constructor(canvas, input, audio) {
     this.canvas = canvas; this.in = input; this.au = audio; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.shadowMap.enabled = true; Sun.hook(r); r.toneMapping = THREE.CustomToneMapping; this.cam = new THREE.PerspectiveCamera(55, 1, .3, 90000); this.fr = new THREE.Frustum(); this.m4 = new THREE.Matrix4(); this.state = 'menu'; this.view = 0; this.orb = { yaw: 0, pit: 0, z: 1 }; this.cy = 0; this.pp = v3(); this.pq = new THREE.Quaternion(); this.cq = new THREE.Quaternion(); this.cp = v3(); this.acc = 0; this.mini = new Mini(); this.opt = { manual: false, hold: true, shake: true, adapt: true }; this.amb = { river: 0, forest: 0 }; this.on = () => { }; this.o4 = new Float64Array(4); this.c5 = new Float64Array(5); this.ft = 16; this.creep = 0; this.mt = new Meter(this); this.eye = new Sight();
     canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); this.on('lost'); }); addEventListener('resize', () => this.size()); }
-  size(k) { if (k) this.rk = k; const w = innerWidth, h = innerHeight, q = QUALITY[this.q || 'low']; const D = devicePixelRatio || 1; /* 小螢幕像素少，用像素預算把解析度補到接近螢幕實際密度 */ this.r.setPixelRatio(this.state === 'menu' ? Math.min(D, 2) : Math.min(D, Math.max(q.dpr, Math.sqrt(q.px * 1e6 / (w * h)))) * (this.rk || 1)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
+  size(k) { if (k) this.rk = k; const w = innerWidth, h = innerHeight, q = QUALITY[this.q || 'low']; const D = devicePixelRatio || 1; /* 小螢幕像素少，用像素預算把解析度補到接近螢幕實際密度 */ this.r.setPixelRatio(this.state === 'menu' ? Math.min(D, 2) : Math.min(D, Math.max(q.dpr, Math.sqrt(q.px * 1e6 / (w * h)))) * (this.rk || 1)); this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.shift(); }
   /** 依畫質建立世界（同畫質重複使用） */
   async setup(q, on) {
     if (this.q === q && this.W) return; const id = this.sq = (this.sq || 0) + 1; this.W?.dispose(); this.W = null; const Q = QUALITY[q], S = new THREE.Scene(), sun = new Sun(0xfff0dc, 3.6); sun.castShadow = true; sun.shadow.camera.layers.mask = 9; sun.shadow.mapSize.set(Q.shadow, Q.shadow); sun.shadow.camera.far = Q.shadowFar; sun.shadow.normalBias = 1.5; sun.shadow.bias = -.0002; S.add(sun);
@@ -36,6 +36,12 @@ export class Game {
     this.creep = this.turn = this.tipT = this.over = this.stuck = this.tipped = 0; this.flip = this.fe = this.bk = null; this.fx.clear(); this.wetG(); for (let i = 0; i < 40; i++) V.step({ steer: 0, thr: 0, brk: 1, hand: 1, rsteer: 0, winch: 0 }); this.cy = this.yaw(); this.sync(); this.cg.update(V, {}); this.cg.root.position.set(...V.p); this.cg.root.quaternion.set(...V.q); { const T = V.tr, r = this.cg.tl?.root; if (T) { r.position.set(...T.p); r.quaternion.set(...T.q); } } this.camera(1, true); this.vis(); this.au.car(o.car); this.last = performance.now(); const far = d() > 5;
     if (this.state !== 'play') { try { await this.r.compileAsync(this.S, this.cam); } catch { } if (this.V === V && this.state === 'pause') this.draw(0); } return far ? 'away' : true;
   }
+  /** 暫停改裝時的鏡頭：yaw 繞到哪一側，x、y 是畫面右邊、下面被蓋住幾成。給 null 就回到原本的鏡頭 */
+  stand(m) {
+    if (!m && !this.mo) return; const c = this.cam, o = this.orb; if (m) { this.mo ||= { v: this.view, o: { ...o } }; Object.assign(this.mo, m); this.view = 0; o.yaw = m.yaw; o.pit = .06; o.z = innerWidth < innerHeight ? .8 : .92; } else { this.view = this.mo.v; Object.assign(o, this.mo.o); this.mo = null; c.clearViewOffset(); }
+    this.shift(); if (this.state === 'pause' && this.V) { this.camera(1, true); this.vis(); this.draw(0); }
+  }
+  shift() { const m = this.mo, w = innerWidth, h = innerHeight; if (m) this.cam.setViewOffset(w, h, w * m.x / 2, h * m.y / 2, w, h); }
   /** 正在計時（引導路線不算） */
   get timed() { return !!this.course && !this.course.lead; }
   /** 帶路箭頭的開關。計時中只是把箭頭打開或收起來；自由探索會從現在的位置找一條路 */

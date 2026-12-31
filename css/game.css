@@ -175,3 +175,8 @@ dialog>#padh{position:sticky;bottom:-26px;z-index:4;width:auto;max-width:none;ma
 @media(max-height:560px) and (min-width:600px){#stage>#padh{bottom:auto;top:calc(56px + var(--sat));padding:5px 10px;font-size:13px;gap:2px 10px}}
 @media(max-height:386px) and (min-width:560px){dialog>#padh{bottom:-14px;margin:10px -20px -14px;padding:5px 20px;font-size:13px}#stage>#padh{top:calc(44px + var(--sat))}}
 @media(max-width:860px) and (orientation:portrait){#stage>#padh{font-size:13px;padding:5px 10px;gap:2px 10px}}
+/* 暫停時改裝：改裝頁靠右，直拿時在下半部，另一邊看得到車。底下的暫停選單和儀表先收起來 */
+#d-mod{margin:0 0 0 auto;width:min(48vw,600px);height:100vh;height:100dvh;max-height:none!important;border-radius:0;padding-bottom:26px}#d-mod::backdrop{background:none}#d-mod>header{flex-wrap:wrap;row-gap:4px}#mv{margin-left:auto;min-height:40px;padding:0 14px;font-size:15px}#mn{flex-basis:100%;margin:0;font-size:15px;color:var(--mute)}#d-mod .mtab{top:92px;margin-inline:-28px;padding-inline:28px}#d-mod .mtab button{font-size:15px}
+.modding #d-pause{visibility:hidden}.modding #d-pause::backdrop{background:none}.modding #hud,.modding #touch,.modding #flip{visibility:hidden}
+@media(max-height:560px) and (min-width:600px){#d-mod{width:52vw}#d-mod[id]{padding:0 16px 14px}#d-mod>header{margin:0 -16px 8px;padding:6px 16px}#mn{flex-basis:auto;order:1;flex:1 1 100%;font-size:14px}#d-mod .mtab{top:76px!important;margin-inline:-16px!important;padding-inline:16px!important}}
+@media(max-width:599px),(orientation:portrait){#d-mod{margin:auto 0 0;width:100vw;max-width:100vw;height:58vh;height:58dvh;border-radius:14px 14px 0 0;padding-inline:16px}#d-mod>header{margin:0 -16px 10px;padding:10px 16px}#d-mod .mtab{top:84px;margin-inline:-16px;padding-inline:16px}}

@@ -8,6 +8,14 @@
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
 - 目前沒有做到一半的東西。
 
+## 2027 年第一批（準備好，還沒上線）
+- 分支 `claude/release-30-cars`：從 main 接一個合併好的版本，不含 raw/（原始模型只在 `claude/elegant-hopper-yvi9r3` 等工作分支，**不要把那些分支直接合進 main**，公開 repo 會永久多 100 多 MB）。docs/ 已經用 `tools/site.mjs docs` 重建。
+- 內容：車色修正（`js/main.js` myCar、`js/net.js` cleanCar，檢查 `tools/t/col.mjs`）；新車 1989 Hilux（`hilux89`）、Jeep Comanche（`comanche`）、1985 兩門 Range Rover（`rrover`）、UAZ Patriot（`patriot`）、Haflinger 700 AP（`haflinger`），共 30 台；涉水喉重新貼車身（`js/parts.js`，檢查 `tools/t/snork.mjs`）；操作說明與設定加返回鍵、改按鍵移到操作說明（`tools/t/back.mjs`）；選單車子排序（`js/order.js`，`tools/t/order.mjs`）；一代 Bronco、Defender 90、得利卡、Thar 修圓（換成 `*-2.bin`，舊檔留著給線上舊版）。
+- Hilux：模型前方是 -x；軸距照模型 2.80（真車 2.85）；原模型是兩驅高度，車身墊高 8 公分到美規四驅 1700；頭燈位是空的，用 `F.sbeam` 補；原模型內裝拿掉。
+- Comanche：照長斗長寬縮放 0.357；原模型後輪太前面，轉檔時把車斗側板在輪拱前後拉伸、壓縮，後輪拱移到原廠軸距 3045（`tools/carpack2/comanche.mjs` 的 `pre`）；車斗防滾架和架高是原作者加的，拿掉；駕駛室後牆、車斗前牆原本是黑色，改車身色。
+- 沒瀏覽器時拍照：`tools/t/dump.mjs`，畫圖程式在專案共用資料夾 crawler-tools。
+- 沒測到（這次環境沒有瀏覽器）：進遊戲畫面、駕駛座、夜燈、兩人連線、手機、離線、從線上版更新。
+
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
 2. `node tools/site.mjs docs` 重建線上檔。

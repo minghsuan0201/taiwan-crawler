@@ -1,0 +1,19 @@
+import fs from 'fs';
+/* 對 2003 年 H2 原廠尺寸：軸距 3118、寬 2062、高約 2000。車身只有一個材質，靠貼圖顏色分；TEX＝貼圖縮成 1024×1024 的 RGB 原始檔。原模型裝了大兩成的越野胎，換回原廠大小 */
+const sx = .9207, sy = .9207, sz = .9207, wz = 1.648, X = fs.readFileSync(process.env.TEX), px = (u, v) => { const i = ((Math.floor(v * 1024) & 1023) * 1024 + (Math.floor(u * 1024) & 1023)) * 3; return [X[i], X[i + 1], X[i + 2]]; };
+const kind = ([r, g, b]) => r > 95 && r > g * 2.3 && g < 75 ? 'tail' : r > 170 && g < 110 && b < 60 && r > g * 1.7 ? 'turn' : r > 120 && b < g * .62 && r > b * 2.2 ? 'paint' : Math.min(r, g, b) > 190 ? 'rev' : b >= r && b > 105 ? 'metal' : 'trim';
+const O = { trim: { e: .0018, re: .8 }, metal: { e: .0015, re: .8 }, rev: { e: .001 }, turn: { e: .001 }, tail: { e: .001 }, paint: { e: .0012, re: .82 }, hood: { e: .0012, re: .82 }, roof: { e: .0012, re: .82 } };
+export default { out: 'h2-1', uv: 1, by: 'HUMMER H2, better_peter, CC BY 4.0, https://sketchfab.com/3d-models/5cd3ea8eb94c4f5597cc086b2df40e58 (modified)', m: [sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, sz, 0, 0, -.183, wz * sz, 1], e: .0012,
+  see: { glass: /^mat_glass/, skip: /^mat_(frame|salon|wheels)/ },
+  inner: (c, m) => c[2] > .72 && c[2] < 3.85 && c[1] > .62 && (Math.abs(c[0]) > .65 ? m[0] * c[0] > 0 : m[1] > 0 || c[2] > 3.7),
+  rules: [[/^mat_(frame|salon|wheels)/, null], [/^mat_glass/, p => [p.c[2] < -.4 ? 'lens' : 'glass', '', { e: .001 }]], [/./, p => { const G = {}; if (p.T.length === 72 && p.lo[0] > .98 && p.hi[1] < 1.12 && p.hi[2] < .9 || p.T.length === 72 && p.hi[0] < -.98 && p.hi[1] < 1.12 && p.hi[2] < .9) return null; /* 廠牌小標 */ for (const t of p.T) { const q = t.map(v => p.V[v]), m = [0, 1, 2].map(i => (q[0][i] + q[1][i] + q[2][i]) / 3), N = {}; /* 一個面取十五點，看哪種顏色最多（貼圖有鏽斑） */
+      for (let a = 0; a < 5; a++) for (let b = 0; b < 5 - a; b++) { const u = (a + .33) / 5, v = (b + .33) / 5, w = 1 - u - v, k = kind(px(q[0][6] * u + q[1][6] * v + q[2][6] * w, q[0][7] * u + q[1][7] * v + q[2][7] * w)); N[k] = (N[k] || 0) + (k === 'trim' || k === 'metal' ? 1 : 1.6); }
+      let k = Object.entries(N).sort((a, b) => b[1] - a[1])[0][0], tag = ''; const n = q[0][4] + q[1][4] + q[2][4], [x, y, z] = [Math.abs(m[0]), m[1], m[2]];
+      if (z < -.3 && k === 'tail' || z < 1.5 && y > 1.85 && k === 'tail' || z < 1 && z > -.55 && y < 1.4 && k === 'tail') k = 'turn'; if (z < -.4 && k === 'rev') k = 'gloss'; if (z < 3 && k === 'rev') k = 'trim'; if (k === 'turn' && z > 1.5 && y > 1.6) k = 'tail'; if (k === 'turn' && z > 0 && z < 3.6 && y < 1.6) k = 'tail';
+      if (k === 'paint' && z < .5 && n > 1.6 && x < .62) k = 'hood'; if (k === 'paint' && y > 1.9 && n > 1.5) k = 'roof';
+      const nx = Math.abs(q[0][3] + q[1][3] + q[2][3]) / 3; if (k === 'trim' || k === 'metal') { const h = (a, b, c, d) => z > a && z < b && y > c && y < d; /* 車門和後側的壓線、貼紙：原模型只畫在貼圖上，照車色補回來 */ if (x > .84 && nx > .5 && (z > .56 || z > .45 && y < 1.27) && z < 3.80 && y > .66 && y < 1.475 && !h(1.30, 1.66, 1.24, 1.46) && !h(2.38, 2.74, 1.24, 1.46) && !h(3.38, 3.76, 1.05, 1.40) && !(z > 2.3 && y < 1.165) && !(Math.abs(p.c[0]) > .98 && p.w[0] < .4)) k = 'paint'; if (z < -.55 && x < .47 && y > 1.06 && y < 1.28) k = 'metal'; }
+      if (k === 'paint' && x > .9 && y > 1.24 && y < 1.46 && (z > 1.32 && z < 1.64 || z > 2.40 && z < 2.72) && p.w[2] < .5) k = 'trim'; if (z < -.55 && x < .93 && y > 1.03 && y < 1.30 && k === 'trim' && Math.abs(p.c[0]) < .3) k = 'metal';
+      if (z > 3.75 && x > .70 && x < .88 && y > 1.07 && y < 1.46 && (k === 'tail' || k === 'turn' || k === 'rev' || k === 'trim')) continue;
+      if (Math.abs(p.c[0]) > .98 && p.c[1] > 1.32 && p.c[2] > .5 && p.c[2] < 1.1 || x > 1.06 && y > 1.3 && z < 1.2) tag = 'mirror'; else if (z < -.34 && y < 1.045 && k !== 'paint' && k !== 'hood') tag = 'bumpF';
+      (G[k + '|' + tag] ||= []).push(t); }
+    return Object.entries(G).map(([g, T]) => { const [k, t] = g.split('|'); return [k, t, O[k] || {}, T]; }); }]] };

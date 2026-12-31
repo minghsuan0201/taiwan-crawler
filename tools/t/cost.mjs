@@ -1,4 +1,5 @@
 /* 每格成本（不用瀏覽器、不用顯示卡）：node tools/t/cost.mjs <low|mid|high|ultra> <地點> <車> [格數] [寬x高] [dpr]
+   PROG=1 列出出發時哪些著色器是先編好的、哪些是第一次畫才編；
    真的跑 Game 主迴圈，WebGL 換成只計數的假物件。量得到：JS 時間、最長的一格、繪製次數、三角形、上傳量、各道的像素；量不到：顯示卡真正花多久。ROOT=別版的資料夾 可以比舊版；CAT=1 列各類三角形；WORST=1 列最長的幾格；RC=1；DUMP=資料夾 存下全部著色器，再用 glslangValidator 逐個檢查語法 */
 import { registerHooks } from 'module'; import { Worker as NW } from 'worker_threads'; import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
 const [, , q = 'mid', spot = '8', car = 'tj', frames = '600', wh = '1536x730', dpr = '1.25'] = process.argv, ROOT = path.resolve(process.env.ROOT || new URL('../..', import.meta.url).pathname) + '/', [W, H] = wh.split('x').map(Number);
@@ -37,6 +38,7 @@ const url = f => pathToFileURL(ROOT + 'js/' + f).href; let seed = 5; if (process
 await import(url('core.js')); await import(url('gen.js')); const { Game } = await import(url('game.js')), THREE = await import(T3);
 const quiet = new Proxy({}, { get: (t, k) => k in t ? t[k] : () => { } }), IN = { kind: 'key', read: () => IN.v, v: { steer: 0, thr: 0, brk: 1, hand: 0, rsteer: 0, winch: 0, rev: 0 }, look: { x: 0, y: 0, z: 0, idle: 9 }, rumble() { }, buzz() { }, orbit: () => ({ x: 0, y: 0, z: 0 }), cam: { x: 0, y: 0, z: 0 } };
 const cv = mkcv(); cv.addEventListener = () => { }; const G = new Game(cv, new Proxy(IN, { get: (t, k) => k in t ? t[k] : 0, set: (t, k, v) => (t[k] = v, true) }), quiet); G.sound = () => { }; if (process.env.ADAPT) G.opt.adapt = true; else G.opt.adapt = false;
+if (process.env.PROG) { /* 出發時的著色器：先編好的有幾個、第一次畫才編（畫面會停住）的有幾個 */ const w = (o, k, t) => { const f = o[k].bind(o); o[k] = (...a) => { const p = C.prog, x = f(...a), n = C.prog - p; if (n) console.log(t, n); return x; }; }; w(G.r, 'compile', '先編'); w(G, 'draw', '畫的時候才編'); }
 const t0 = performance.now(); await G.start({ q, spot: +spot, car, kit: process.env.KIT ? JSON.parse(process.env.KIT) : true, rc: !!+process.env.RC, weather: process.env.WX || 'clear', hour: 9, month: 11, mode: 'free' }, () => { }); const load = performance.now() - t0;
 if (process.env.HOOK) { /* 別的檢查借用這個假瀏覽器：swap.mjs、block.mjs */ await (await import(process.env.HOOK)).default({ G, IN, C, THREE }); process.exit(0); }
 const S = {}, cur = {}, wrap = (o, f, k, ph) => { if (!o?.[f]) return; const g = o[f].bind(o); o[f] = (...a) => { const t = performance.now(), p = C.phase; if (ph) C.phase = ph; const x = g(...a); C.phase = p; const d = performance.now() - t; S[k] = (S[k] || 0) + d; cur[k] = (cur[k] || 0) + d; return x; }; };

@@ -109,7 +109,7 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--
  #t-btn,.swap #t-btn{bottom:auto;top:calc(58px + var(--sat));grid-template-columns:repeat(6,48px);gap:6px}#t-btn button{min-height:38px;font-size:14px}
  #t-steer{bottom:calc(10px + var(--sab))}#t-steer.slide{height:80px}#t-steer.slide i{width:68px;height:68px;margin:-34px}#t-steer.wheel{width:138px;height:138px}#touch:not(.swap) #t-steer.wheel{left:max(70px,calc(var(--sal) + 56px))}#t-steer.btn b{height:86px}
  #t-right{bottom:calc(10px + var(--sab))}.ped{height:84px;padding-bottom:8px}#t-gas{height:100px}#t-shift button{min-height:37px}#t-shift b{font-size:20px}
- #t-more{grid-template-columns:repeat(3,62px);gap:5px;padding:8px;left:auto;right:calc(max(14px,var(--sar)) + 282px);top:calc(56px + var(--sat));transform:none}#t-more button{min-height:40px}
+ #t-more{grid-template-columns:repeat(3,62px);gap:5px;padding:8px;left:auto;right:calc(max(14px,var(--sar)) + 282px);top:calc(56px + var(--sat));transform:none;max-height:calc(100% - 62px - var(--sat));overflow-y:auto}#touch>#t-more{touch-action:pan-y}#t-more button{min-height:40px}
  /* 儀表縮成上方一條，不擋車尾 */
  .touch #h-turn{bottom:auto;top:calc(100% + 6px);justify-content:center;gap:22px} .touch #dash{transform:none;bottom:auto;top:calc(8px + var(--sat));left:calc(max(18px,var(--sal)) + 132px);height:44px;padding:0 12px;border-radius:8px;gap:12px;align-items:center}.touch #dash .drvw{display:flex;align-items:center;gap:6px}.touch #dash .drv{width:27px;height:38px}.touch #d-psi{font-size:13px;margin:0;white-space:nowrap}.touch #dash>div:last-child{display:grid;grid-template-columns:repeat(4,auto);align-items:center;column-gap:7px}.touch #d-spd{font-size:30px;line-height:1}.touch #d-u{font-size:12px;margin-top:9px}.touch #d-tach{width:54px;margin:0}.touch #d-gear{margin:0;font-size:13px}.touch #d-gear span{padding:2px 6px}
  .touch #toast{top:auto;bottom:calc(96px + var(--sab));font-size:15px;padding:6px 14px;max-width:44vw}
@@ -117,6 +117,9 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--
  #menu h1{font-size:20px}.t-car #carhint{display:none}nav button{min-height:40px}#mode button{min-height:40px}#go{min-height:40px}#menu footer .ghost{min-height:40px}
  dialog[id]{padding:14px 20px;max-height:96vh}dialog[id] h2{font-size:22px;margin-bottom:8px}dialog#d-pause{width:min(92vw,560px)}#pz button{min-height:44px;padding:0 8px;font-size:15px}#pz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 }
+
+/* 手機橫拿又沒全螢幕（網址列還在，高 340 以下）：「更多」改五欄，最後兩排的音量、設定才不會跑到畫面外 */
+@media(max-height:340px) and (min-width:700px){#t-more{grid-template-columns:repeat(5,62px)}}
 
 /* 地圖、拍照、對話框 */
 #map{position:fixed;inset:0;z-index:12;background:var(--sea);display:grid;grid-template-columns:minmax(0,1fr) 300px}#m-view{position:relative;overflow:hidden}#m-cv{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}#m-mates{position:absolute;left:12px;top:calc(68px + var(--sat));display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 24px)}#m-mates[hidden]{display:none}#m-mates button{min-height:44px;padding:0 16px;border-radius:22px;background:#1f6fb8;color:#fff;font-size:15px}#m-side{background:#fff;padding:24px;display:grid;align-content:start;gap:14px}#m-side h2{font-size:26px;font-weight:900;line-height:1.2}

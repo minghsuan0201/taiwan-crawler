@@ -10,6 +10,8 @@ export const MODS = [
   ['wide', 'perf', '輪距加寬', [[0, '原廠'], [.05, '5 公分'], [.12, '12 公分']], '站得更穩、不容易翻，窄路就難過。'],
   ['lock', 'perf', '前後差速鎖', 1, '輪子懸空時還推得動'],
   ['bump', 'perf', '絞盤前保桿', 1, '真的上不去時可以拉自己'],
+  ['front', 'perf', '前保桿樣式', [['std', '絞盤護桿'], ['full', '全寬鋼板', '整片鋼板包到輪子前，兩側嵌燈'], ['stub', '短版', '兩邊收短，輪子露出來，貼著石頭上也不會先碰到'], ['tube', '鋼管', '粗鋼管焊的，護到頭燈前面']], '裝了絞盤前保桿才看得到。'],
+  ['rear', 'perf', '後保桿', [['std', '原廠'], ['steel', '鋼板後保桿', '帶拖車方管和踏板，多 35 公斤'], ['carrier', '鋼板加備胎架', '備胎掛在可以打開的擺臂上，旁邊有油桶，多 60 公斤']]],
   ['snork', 'perf', '涉水喉', 1, '進氣口變高，可以過更深的水'],
   ['slide', 'perf', '側邊護桿與護板', 1, '側面可以靠著石頭滑過去'],
   ['ballast', 'perf', '低重心配重', 1, '輪子和車軸加重，重心降低，陡坡更穩'],
@@ -50,7 +52,7 @@ export const MODS = [
   ['plate', 'fun', '車牌文字', 'txt', '最多 8 個字', 8],
 ];
 const fun0 = { rimc: 0, fin: 'gloss', decal: 'none', dcol: WH, roofc: -1, hoodc: -1, acc: 0, tint: 0, glow: 0, cover: 'none', driver: 0, duck: 0, flag: 0, flap: 0, tool: 0, ditch: 0, awn: 0, ladder: 0, track: 0, can: 0, ant: 0, pass: 0, hang: 'none', nose: 0, stick: 'none', honk: 'stock', num: '', plate: '', letter: 0 };
-export const STOCK = { tyre: 'stock', size: 0, lift: 0, damp: 'stock', wide: 0, lock: 0, bump: 0, snork: 0, slide: 0, ballast: 0, rim: 'stock', bead: 0, chain: 0, top: 'none', add: '', lamp: 'none', trail: 'none', ...fun0 };
+export const STOCK = { tyre: 'stock', size: 0, lift: 0, damp: 'stock', wide: 0, lock: 0, bump: 0, front: 'std', rear: 'std', snork: 0, slide: 0, ballast: 0, rim: 'stock', bead: 0, chain: 0, top: 'none', add: '', lamp: 'none', trail: 'none', ...fun0 };
 export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock: 1, bump: 1, snork: 1, slide: 1, bead: 0x2c2e30, acc: RED, top: 'gear', lamp: 'bar' };
 /** 一鍵風格：[鍵, 名稱, 說明, 改裝]。從原廠開始配，車色和自己的小東西（MINE）留著 */
 export const STYLES = [
@@ -88,9 +90,9 @@ export const picks = (c, k, L) => k !== 'decal' ? L : L.filter(o => !(c.bug && P
 export const norm = m => { if (m === true) return { ...FULL }; if (!m) return { ...STOCK }; const o = fix({ ...STOCK, ...m }); return Object.assign(o, roofFix(o)); };
 const PHY = ['tyre', 'size', 'lift', 'damp', 'wide', 'lock', 'bump', 'snork', 'slide', 'ballast'];
 /** 成績分開記：只看影響性能的項目 */
-export const modKey = m => { const s = JSON.stringify(PHY.map(k => m[k]).concat(m.trail && m.trail !== 'none' ? [m.trail] : [], m.chain ? ['chain'] : [])); if (s === JSON.stringify(PHY.map(k => FULL[k]))) return 'k'; if (s === JSON.stringify(PHY.map(k => STOCK[k]))) return ''; let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt()) >>> 0; return 'm' + h.toString(36); };
+export const modKey = m => { const s = JSON.stringify(PHY.map(k => m[k]).concat(m.trail && m.trail !== 'none' ? [m.trail] : [], m.chain ? ['chain'] : [], m.bump && m.front && m.front !== 'std' ? [m.front] : [], m.rear && m.rear !== 'std' ? [m.rear] : [])); if (s === JSON.stringify(PHY.map(k => FULL[k]))) return 'k'; if (s === JSON.stringify(PHY.map(k => STOCK[k]))) return ''; let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt()) >>> 0; return 'm' + h.toString(36); };
 /** 隨機外觀：性能不動；外觀類多半維持原廠，配出來才像路上會看到的車 */
-export function shuffle(m, c = {}) { const o = { ...m, add: '' }; for (const [k, t, , L] of MODS) { if (PHY.includes(k) || k === 'trail' || k === 'chain' || L === 'txt') continue; o[k] = L === 1 ? +(Math.random() < .3) : Math.random() < (t === 'look' ? .55 : .3) ? L[0][0] : (q => q[Math.floor(Math.random() * q.length)][0])(picks(c, k, L)); } return o; }
+export function shuffle(m, c = {}) { const o = { ...m, add: '' }; for (const [k, t, , L] of MODS) { if (PHY.includes(k) || ['trail', 'chain', 'front', 'rear'].includes(k) || L === 'txt') continue; o[k] = L === 1 ? +(Math.random() < .3) : Math.random() < (t === 'look' ? .55 : .3) ? L[0][0] : (q => q[Math.floor(Math.random() * q.length)][0])(picks(c, k, L)); } return o; }
 
 /* 輪胎：gr 抓地倍率、mud 泥沙加成、sink 下陷倍率 */
 const TYRE = { stock: [1, 1, 1], at: [1.03, 1.05, .95], mt: [1, 1.1, .9], sticky: [1.14, .97, 1], sand: [.95, .98, .60] };
@@ -102,7 +104,7 @@ export function build(car, kit, rc) {
   if (bug) { Object.assign(m, { size: 0, lift: 0, wide: 0, lock: 1, bump: 1, snork: 0, slide: 0 }); if (m.tyre === 'stock') { m.tyre = 'sticky'; if (c.own) m.own = 1; /* 用模型自己的輪胎外形 */ } }
   else {
     const full = c.id === 'bronco' ? .06 : .095, R = c.R * (1 + [0, .5, 1, 1.5][m.size] * full), dR = R - c.R; lift = m.lift = Math.max(m.lift, Math.ceil(Math.max(0, dR - .036) * 100) / 100); const n = m.size / 2;
-    c.gc += dR + lift; c.cg += dR + lift * .8; c.hgt += dR + lift; c.R = R; c.tw *= 1 + .15 * Math.min(n, 1.2); c.trav = [c.trav[0] + Math.min(lift, .12), c.trav[1] + Math.min(lift, .1) * .4]; c.mass += m.size * 12 + (m.bump ? 45 : 0) + (m.slide ? 26 : 0); c.T = c.T.map(t => t + m.wide); if (m.lock) c.lock = [1, 1]; if (m.snork) { c.wade += .1; c.intake += .55; }
+    c.gc += dR + lift; c.cg += dR + lift * .8; c.hgt += dR + lift; c.R = R; c.tw *= 1 + .15 * Math.min(n, 1.2); c.trav = [c.trav[0] + Math.min(lift, .12), c.trav[1] + Math.min(lift, .1) * .4]; c.mass += m.size * 12 + (m.bump ? 45 : 0) + ({ steel: 35, carrier: 60 }[m.rear] || 0) + (m.slide ? 26 : 0); c.T = c.T.map(t => t + m.wide); if (m.lock) c.lock = [1, 1]; if (m.snork) { c.wade += .1; c.intake += .55; }
     const a = lift * 40 + m.size, b = m.bump ? 1 : 0; c.ang = [c.ang[0] + a + b, c.ang[1] + a, c.ang[2] + a].map(v => Math.round(v)); c.k = c.k.map(k => k * (1 + lift * .8)); c.final *= 1 + .08 * n;
   }
   const y = TYRE[m.tyre]; c.gr = bug ? y[0] / 1.14 : y[0]; c.mud = y[1]; c.flot = y[2]; if (m.tyre === 'sand' || m.chain) c.on = SANDY.map((v, i) => (m.tyre === 'sand' ? v : 1) * (m.chain ? CHAIN[i] : 1)); c.lift = lift; c.kit = !!m.bump;

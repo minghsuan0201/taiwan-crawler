@@ -1,0 +1,8 @@
+/* 大地圖分段畫（不用瀏覽器）：node tools/t/mapslice.mjs。分段畫出來的要跟一次畫完的每一點都一樣；列出打開時停住多久。借用 cost.mjs 的假瀏覽器 */
+import { spawnSync } from 'child_process'; import { fileURLToPath } from 'url';
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const r = spawnSync(process.execPath, [fileURLToPath(new URL('cost.mjs', import.meta.url)), 'low', process.argv[2] || '8', 'tj'], { env: { ...process.env, HOOK: import.meta.url }, encoding: 'utf8' }); process.stdout.write(r.stdout + r.stderr); process.exit(/失敗/.test(r.stdout) || !/一樣/.test(r.stdout) ? 1 : 0); }
+export default async () => {
+  const T = await import('../../js/topo.js'), px = 1500, put = []; const doc = document.createElement; document.createElement = t => { const c = doc(t); if (t !== 'canvas') return c; const g = c.getContext('2d'), p = {}; return Object.assign(c, { getContext: () => new Proxy(g, { get: (o, k) => k === 'putImageData' ? I => { put.push(I.data); } : o[k], set: (o, k, v) => (o[k] = v, true) }), p }); };
+  let t = performance.now(); T.sheet(px); const whole = performance.now() - t; t = performance.now(); T.sheet(300); const first = performance.now() - t; let worst = 0, n = 0, stop = false;
+  const wait = go => new Promise(ok => { const run = T.sheetSoon(px, go, ok); const st = globalThis.setTimeout; globalThis.setTimeout = (f, ms) => st(() => { const a = performance.now(); f(); worst = Math.max(worst, performance.now() - a); n++; }, ms); run(); }); await wait(() => true);
+  const [a, , b] = put; let bad = 0; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) bad++; console.log(`一次畫完停住 ${whole.toFixed(0)} 毫秒；現在打開時 ${first.toFixed(0)} 毫秒，之後分 ${n} 段、最長一段 ${worst.toFixed(0)} 毫秒`); console.log(bad ? `失敗：${bad} 個點不一樣` : `${a.length / 4} 個點都一樣`); };

@@ -177,4 +177,4 @@
 - 卡住提示：`game.blocked()` 每半秒看一次，踩著油門、車頭方向幾乎沒速度、又頂著樹（`V.stemF`／`stemB`）2.5 秒，或前面半公尺就是大石頭而且 4 秒沒移動才說。同一個地方只說一次。檢查：`block.mjs`。
 - 分享連結的預覽：標籤在 `index.html`，圖是 `tools/site/share.jpg`（地點 0 的遊戲實景加字），`site.mjs` 會複製到網站根目錄。通訊軟體會記住舊圖，要換圖就換檔名。
 - 輪框（`js/wheels.js`）：原廠和改裝共用一份。`cast()` 是一組一組輻條的鋁圈，`disc()` 是沖壓鋼圈（孔真的鏤空），`twin()` 是 Thar 的雙色圈；款式都在 `STYLE`，車款的 `wheel.style` 或改裝的 `RIM` 指到名字就好。側面和孔的深色用 `line`、亮件用 `chrome`，都是輪子本來就有的材質，所以不會多畫幾批。低畫質和朋友的車（`Kit.q < 1`）自動少切幾段。
-- 現成車身的加工（`js/cardress.js`）：`surf()` 從外面往裡查車身表面，`seam()`／`rib()`／`word()` 把門縫、壓筋、字貼在表面上，`lamp()` 是圓頭燈。車款用 `pkg(..., { dress })` 掛上去，可以有 `mat`（材質換掉，設成 null 就不畫）、`bmat`（保桿）、`lining`（內襯頂點挪位置）、`body`、`fbump`、`rear`、`face`（輪框）。都是程式畫的，不多下載。
+- 現成車身的加工（`js/cardress.js`）：`surf()` 從外面往裡查車身表面，`seam()`／`rib()`／`word()` 把門縫、壓筋、字貼在表面上，`lamp()` 是圓頭燈。車款用 `pkg(..., { dress })` 掛上去，可以有 `mat`（材質換掉，設成 null 就不畫）、`bmat`（保桿）、`lining`（內襯頂點挪位置）、`body`、`fbump`、`rear`、`face`（輪框）。都是程式畫的，不多下載。 `dress.mat` 的值可以是函式（給三角形中心，回傳材質或 null），用來把模型上破掉的小塊換材質或拿掉。`F.beam`／`F.sbeam` 就是 `lamp()`／`square()`，改一個全部老車的燈都會變。

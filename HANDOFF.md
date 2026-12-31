@@ -12,6 +12,7 @@
 使用者要所有車一樣細緻、一樣真實，標準是新 Bronco 和 Defender 110。分四批，每批附對照照片。
 - 第一批做完：Thar、Pinzgauer。原始模型本身就缺這些細節，所以照實車照片用程式補（`js/cardress.js`），車身檔沒換。Thar 另外蓋掉後側窗角的凹痕、前擋和雨刷板的破邊。
 - 輪框重畫（`js/wheels.js`）：7 款改裝輪框，和 Thar、Pinzgauer、老 Bronco、BJ40、Willys 老皮卡、Ramcharger、H2、管架車、K5、UAZ-469、UAZ-452、GAZ-69、Niva、TJ 的原廠輪框。
+- 第二批小修 9 台做完：圓頭燈（`DR.lamp`）和方頭燈（`DR.square`）有反光碗、燈泡和玻璃紋，Patrol、UAZ-469、老 Bronco、GAZ-69 也跟著換；Raptor 頭燈、門縫、尾門、尾燈黑框；K5、Ramcharger 門縫和尾門；Defender 90、三代的亮面球換成燈；UAZ-452 水箱罩橫條；H2 水箱罩洞上方的黑塊；Niva 車頭角的黑三角、方向燈和側燈；BJ40 方向燈、輪框改 6 顆螺帽。低畫質的輪框少分材質，繪製次數跟線上版差不多。
 - 要在瀏覽器看：兩台的門縫會不會閃、頭燈夜裡亮起來的樣子、車內往外看前擋上緣、換每一款輪框、輪框顏色、朋友車的輪框。
 - 接下來：9 台小修（Raptor、BJ40、Defender 90、UAZ-452、三代 Land Rover、H2、Niva、K5、Ramcharger）→ Pajero、Willys 老皮卡 → 得利卡。
 

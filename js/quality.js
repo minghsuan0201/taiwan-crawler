@@ -10,10 +10,12 @@ if (globalThis.matchMedia?.('(pointer: coarse)').matches) for (const k in QUALIT
 let G = null;
 /** 瀏覽器實際使用的顯示卡名稱 */
 export const gpu = () => { if (G != null) return G; try { const g = document.createElement('canvas').getContext('webgl', { powerPreference: 'high-performance' }), e = g.getExtension('WEBGL_debug_renderer_info'); G = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { G = ''; } return G; };
+/** 瀏覽器沒有用到顯示卡，改由處理器硬畫（圖形加速被關掉、驅動程式壞掉時會這樣）。這時調低畫質也救不了多少 */
+export const soft = (s = gpu()) => !s || /SwiftShader|Basic Render|llvmpipe|softpipe|Software|GDI Generic|\bWARP\b/i.test(s);
 /** 3＝獨立顯卡（RTX、RX 6000 以上、M 系列 Pro/Max）、2＝一般獨顯、1＝內建顯示、0＝不明 */
 export const tier = (s = gpu()) => /RTX|RX (6|7|9)\d{3}|Arc\(?.{0,5}[AB]\d{3}|Apple M\d+ (Pro|Max|Ultra)/i.test(s) ? 3 : /GTX|GeForce|Quadro|RX \d{3}|Radeon Pro|Apple M\d/i.test(s) ? 2 : /Intel|UHD|Iris|Radeon.{0,8}Graphics|Vega/i.test(s) ? 1 : 0;
 /** 給人看的顯示卡名稱：從 ANGLE 的長字串裡取出型號 */
 export const gname = (s = gpu()) => (s.match(/ANGLE \([^,]*, (?:ANGLE Metal Renderer: )?(.+?)(?: \(0x[0-9a-f]+\))?(?: Direct3D.*| vs_.*|, .*)?\)$/i)?.[1] || s).replace(/\((R|TM)\)/g, '').replace(/\s+/g, ' ').trim();
 /** 手機、平板：近幾年的中高階晶片用「中」，其他用「低」。蘋果不透露型號，改看系統版本（iOS 17 以上只剩 A12 之後的機種） */
 export const phone = (s = gpu(), ua = navigator.userAgent) => { if (/Apple/i.test(s)) { const v = +(ua.match(/OS (\d+)[_\d]* like Mac/)?.[1] || (/Macintosh/.test(ua) ? 17 : 0)); return v >= 17 ? 'mid' : 'low'; } const a = +(s.match(/Adreno.{0,6}?(\d{3})/i)?.[1] || 0); if (a) return a >= 730 || (a >= 660 && a < 700) ? 'mid' : 'low'; return /Immortalis|Xclipse|Mali-G(7[6-9]|71\d|72\d)/i.test(s) ? 'mid' : 'low'; };
-export const guess = () => { if (matchMedia('(pointer: coarse)').matches) return phone(); const t = tier(), n = navigator.hardwareConcurrency || 4; /* 筆電版與入門獨顯跑不動極致；老一點的內建顯示跑不動中 */ const s = gpu(); return t === 3 ? /Laptop|RTX [2-5]050|Arc\(?.{0,5}A3/i.test(s) ? 'high' : 'ultra' : t === 2 ? 'high' : n <= 4 ? 'low' : t === 1 ? /Xe|Iris.{0,6}Plus|Radeon.{0,8}[678]\d0M|Radeon.{0,8}8\d\dM/i.test(s) ? 'mid' : 'low' : n <= 8 ? 'mid' : 'high'; };
+export const guess = () => { if (soft()) return 'low'; if (matchMedia('(pointer: coarse)').matches) return phone(); const t = tier(), n = navigator.hardwareConcurrency || 4; /* 筆電版與入門獨顯跑不動極致；老一點的內建顯示跑不動中 */ const s = gpu(); return t === 3 ? /Laptop|RTX [2-5]050|Arc\(?.{0,5}A3/i.test(s) ? 'high' : 'ultra' : t === 2 ? 'high' : n <= 4 ? 'low' : t === 1 ? /Xe|Iris.{0,6}Plus|Radeon.{0,8}[678]\d0M|Radeon.{0,8}8\d\dM/i.test(s) ? 'mid' : 'low' : n <= 8 ? 'mid' : 'high'; };

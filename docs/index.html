@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <title>台灣攀岩車</title>
 <meta name="claude:search" content="台灣攀岩車是在瀏覽器裡玩的 3D 越野攀岩車（rock crawler）模擬遊戲。玩家在台灣地形圖上選溪谷、林道、沙丘或惡地，挑一台越野車，設定天氣與時間，然後在 1:1 真實高程的地形上慢慢爬。有四驅、差速鎖、胎壓、絞盤，以及過門與計時挑戰。4x4 off-road rock crawling driving simulator, Taiwan.">
+<meta name="description" content="在瀏覽器裡玩的 3D 越野攀岩車。真實台灣地形 1:1，溪谷、林道、沙丘任你爬，手機電腦都能玩，還能跟朋友連線。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="台灣攀岩車">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:title" content="台灣攀岩車">
+<meta property="og:description" content="在瀏覽器裡玩的 3D 越野攀岩車。真實台灣地形 1:1，溪谷、林道、沙丘任你爬，手機電腦都能玩，還能跟朋友連線。">
+<meta property="og:url" content="https://minghsuan0201.github.io/taiwan-crawler/">
+<meta property="og:image" content="https://minghsuan0201.github.io/taiwan-crawler/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="紅色攀岩車停在台灣溪谷的石頭河床上">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="台灣攀岩車">
+<meta name="twitter:description" content="在瀏覽器裡玩的 3D 越野攀岩車。真實台灣地形 1:1，溪谷、林道、沙丘任你爬，手機電腦都能玩，還能跟朋友連線。">
+<meta name="twitter:image" content="https://minghsuan0201.github.io/taiwan-crawler/share.jpg">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
@@ -74,17 +90,18 @@
 </section>
 
 <section id="map" hidden>
-  <div id="m-view"><canvas id="m-cv"></canvas><div id="m-mates" hidden></div></div>
-  <div id="m-side"><h2 id="m-name"></h2><p id="m-info">點地圖選位置，可以把車放過去。</p><div class="row"><button id="m-go" disabled>把車放到這裡</button><button id="m-x" class="ghost">關閉</button></div></div>
+  <div id="m-view"><canvas id="m-cv"></canvas><button id="m-x" class="ghost">← 返回</button><div id="m-mates" hidden></div></div>
+  <div id="m-side"><h2 id="m-name"></h2><p id="m-info">點地圖選位置，可以把車放過去。</p><div class="row"><button id="m-go" disabled>把車放到這裡</button></div></div>
 </section>
 
-<section id="photo" hidden><label for="ph-f">焦段</label><input id="ph-f" type="range" min="12" max="75" value="40"><button id="ph-x">離開拍照</button></section>
+<section id="photo" hidden><button id="ph-x" class="ghost">← 返回</button><label for="ph-f">焦段</label><input id="ph-f" type="range" min="12" max="75" value="40"></section>
 
-<dialog id="d-pause"><h2>暫停</h2><p id="pr" class="sub" style="margin:0 0 12px"></p><div class="col" id="pz"></div></dialog>
-<dialog id="d-set"><h2>設定</h2><div id="set"></div><div class="row end"><button data-close>完成</button></div></dialog>
-<dialog id="d-help"><h2>操作說明</h2><div id="help"></div><div class="row end"><button data-close>知道了</button></div></dialog>
-<dialog id="d-net"><h2>跟朋友連線</h2><div id="net"></div><div class="row end"><button data-close class="ghost">關閉</button></div></dialog>
-<dialog id="d-wx"><h2>天氣與時間</h2><div id="wx2"></div><div class="row end"><button id="wx-ok">套用</button><button data-close class="ghost">取消</button></div></dialog>
+<dialog id="d-pause" class="pg"><header><button data-close class="ghost">← 返回</button><h2>暫停</h2></header><p id="pr" class="sub" style="margin:0 0 12px"></p><div class="col" id="pz"></div></dialog>
+<dialog id="d-car" class="pg"><header><button data-close class="ghost">← 返回</button><h2>換車</h2></header><div id="cars"></div></dialog>
+<dialog id="d-set" class="pg"><header><button data-close class="ghost">← 返回</button><h2>設定</h2></header><div id="set"></div></dialog>
+<dialog id="d-help" class="pg"><header><button data-close class="ghost">← 返回</button><h2>操作說明</h2></header><div id="help"></div></dialog>
+<dialog id="d-net" class="pg"><header><button data-close class="ghost">← 返回</button><h2>跟朋友連線</h2></header><div id="net"></div></dialog>
+<dialog id="d-wx" class="pg"><header><button data-close class="ghost">← 返回</button><h2>天氣與時間</h2></header><div id="wx2"></div></dialog>
 <dialog id="d-done"><h2 id="dn-h"></h2><div id="dn"></div><div class="row end"><button id="dn-again">再跑一次</button><button id="dn-free">繼續自由開</button><button id="dn-menu" class="ghost">回選單</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>

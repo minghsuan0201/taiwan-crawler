@@ -66,7 +66,7 @@ export class Vehicle {
     this.post(); if (T) { T.post(); if (T.loose > 0) T.loose--; /* 剛放下來先不煞車，讓它自己坐穩 */ if (T.bad) this.bad = true; this.hit = Math.max(this.hit, T.hit * .7); this.scrape = Math.max(this.scrape, T.scrape * .7); this.thud = Math.max(this.thud, T.thud * .5); }
   }
   pre(inp) {
-    const s = this.s, near = this.g.near(this.p[0], this.p[2], this.wb + 1.4, this.p[1]); this.near = near; this.scrape = 0; this.hit = 0; this.contacts.length = 0; this.stemT = Math.max(0, (this.stemT || 0) - 1 / 60);
+    const s = this.s, near = this.g.near(this.p[0], this.p[2], this.wb + 1.4, this.p[1]); this.near = near; this.scrape = 0; this.hit = 0; this.contacts.length = 0; this.stemT = Math.max(0, (this.stemT || 0) - 1 / 60); this.stemF = Math.max(0, (this.stemF || 0) - 1 / 60); this.stemB = Math.max(0, (this.stemB || 0) - 1 / 60); /* 車頭、車尾剛頂到樹 */
     this.rot(); const R = this.R, fv = -(R[2] * this.v[0] + R[5] * this.v[1] + R[8] * this.v[2]); this.fv = fv; this.speed = Math.hypot(...this.v);
     const lim = s.steer * Math.PI / 180 * cl(1.15 - Math.abs(fv) / 30, .22, 1), tgt = inp.steer * lim, rate = (Math.abs(fv) > 1 ? 1.05 : .72) * (Math.abs(tgt) < Math.abs(this.steer) ? 1.35 : 1) * (s.rc ? 2.4 : 1) / 60; // 打到底約 0.6 秒，回正較快
     this.steer += cl(tgt - this.steer, -rate, rate);
@@ -226,7 +226,7 @@ export class Vehicle {
       const X = lx + nx * (c.r - d), Z = lz + nz * (c.r - d), M = 1 / this.Mt, vl = i => R[i] * v[0] + R[i + 3] * v[1] + R[i + 6] * v[2], wl = i => R[i] * w[0] + R[i + 3] * w[1] + R[i + 6] * w[2];
       const hitv = (ax, ay, az, want, lo, hi) => { const a = y * az - Z * ay, b = Z * ax - X * az, e = X * ay - y * ax, u = vl(0) * ax + vl(1) * ay + vl(2) * az + wl(0) * a + wl(1) * b + wl(2) * e, K = M + a * a / I[0] + b * b / I[1] + e * e / I[2], J = cl((want(u) - u) / K, lo, hi); for (let i = 0; i < 3; i++) { const q = i * 3; v[i] += (R[q] * ax + R[q + 1] * ay + R[q + 2] * az) * J * M; w[i] += (R[q] * a / I[0] + R[q + 1] * b / I[1] + R[q + 2] * e / I[2]) * J; } return [J, u]; };
       const out = Math.min(d * 5, .5), soft = 1 - Math.exp(-DT / .008), [J, u] = hitv(nx, 0, nz, u => u >= out ? u : u < -1.2 ? u + (out - u) * soft : out, 0, 1e9); if (J <= 0) continue;
-      const m = (this.aid ? .16 : .4) * J; hitv(-nz, 0, nx, () => 0, -m, m); hitv(0, 1, 0, () => 0, -m, m); this.stemT = .4; if (-u > this.hit) this.hit = -u; this.scrape = Math.max(this.scrape, Math.min(1.2, J / DT / 60000 * Math.min(2, Math.abs(u) + .1)));
+      const m = (this.aid ? .16 : .4) * J; hitv(-nz, 0, nx, () => 0, -m, m); hitv(0, 1, 0, () => 0, -m, m); this.stemT = .4; if (nz > .35) this.stemF = .4; else if (nz < -.35) this.stemB = .4; if (-u > this.hit) this.hit = -u; this.scrape = Math.max(this.scrape, Math.min(1.2, J / DT / 60000 * Math.min(2, Math.abs(u) + .1)));
     }
   }
   /** 每影格一次：挑出這一格可能碰到的車身點與石頭稜角 */

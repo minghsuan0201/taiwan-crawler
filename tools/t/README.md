@@ -66,3 +66,4 @@
 | `steady.mjs` | 存檔修補、下載重試、暫停時聲音真的停（不用瀏覽器） |
 | `broken.mjs [0..4\|lost]` | 存檔壞掉、畫面被系統收掉時，真的開機進遊戲（不用瀏覽器，要先裝 jsdom，用 `JSDOM=` 指路徑） |
 | `slim.mjs <資料夾>` | 上線檔的 three 拿掉註解後逐字比對、預先載入清單（先 `node tools/site.mjs <資料夾>`，要加 `node --expose-internals`） |
+| `fpsbox.mjs` | 每秒格數那塊字有沒有蓋到地名、儀表、按鈕：電腦、手機橫直拿、各種面板打開（不用瀏覽器，要先裝 jsdom，用 `JSDOM=` 指路徑）；`OLD=1` 看固定位置時蓋到多少 |

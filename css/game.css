@@ -80,7 +80,7 @@ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--
 #guide.gp{width:364px}
 @media(max-width:900px){#guide,#guide.gp{width:270px}#guide .g{grid-template-columns:1fr}}
 .zoom #menu header{opacity:0}#menu header{transition:opacity .25s}
-.nohud #hud>*:not(#toast){visibility:hidden}
+.nohud #hud>*:not(#toast){visibility:hidden}.menu #fps{display:none}
 
 /* 觸控：--ts 是按鍵大小 */
 #flip{position:fixed;left:50%;bottom:calc(27% + var(--sab));transform:translateX(-50%);z-index:8;min-height:58px;padding:0 30px;font-size:21px;font-weight:700;background:var(--red);color:#fff;border-radius:10px;border:0;box-shadow:0 0 0 4px #ffffff38}#flip[data-k="1"]{min-height:46px;font-size:16px;background:#0a2230d9}

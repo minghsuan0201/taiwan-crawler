@@ -7,7 +7,30 @@
 - **線上版是 25 台車**：原本 14 台，12/31 又加了 11 台（見下面「12/31 加的 11 台」）。同一天使用者說刪掉沒有現成模型的 10 台（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj），已刪；要找回來看 commit `git log -- js/carmodel.js` 刪除前的版本。存檔或朋友選到被刪的車，會改成 Wrangler TJ（也是新玩家的預設車）。同一天早一點上線的：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
 - 12/31 晚上上線：涉水喉、搖桿選單、返回鍵、修圓四台、車色修正、暫停換車、卡住提示、分享預覽（見下一段）。
-- 下一次上線是 `claude/release-29`（29 台，見下一段，還沒上線）。
+- 下一次上線是 `claude/release-29-full`（29 台＋低畫質下載、八項改裝、泥巴底盤輪胎，見下一段，還沒上線）；`claude/release-29` 43079a4 是備案。
+
+## 完整版（分支 `claude/release-29-full`，從 `claude/release-29` 43079a4 開，還沒上線）
+使用者 12/31 深夜說整套一起做，起床自己驗證再說「上線」。`claude/release-29` 43079a4 不動，留著當備案。
+- 合進來：「低」畫質下載變小 `claude/release-29-low` 9cb4ef9、八項改裝 `claude/more-mods-29` f3c754f（只在 NOTES.md 衝突）、泥巴底盤輪胎 `claude/mud-look-29` efe7397（含 `js/under.js`；carkit.js、carmodel.js 用 crawler-tools/real-shots 的 `word-merge.py` 逐字三方合併，conflicts 0）。
+- 這裡另外修的：
+  - Raptor：原模型把車斗側面一大塊和前葉子板幾片分成尾燈（紅色），換白、換黑時留一塊紅。`DR.raptor.mat.tail` 只留車尾朝後的面。
+  - 車底：朝下的面（`glossB`、`steelB` 等鐵件、車漆）髒了有一塊塊乾泥，不再是一整片平的灰（carkit.js 的 MUDDY，`uqd`／`ucr`）。
+  - 頭燈：`DR.lamp`、`DR.square` 的反光碗改用 `head`，晚上整個碗會亮（以前只亮燈泡，夜裡只剩一小點）。`X.<車>.hb` 調亮小燈的車：得利卡 1.8、Haflinger 1.8、Comanche 1.3。
+  - 地板讓開輪胎（`wells()`）：不再留洞，改蓋輪拱罩（頂面在胎頂上 15 公分、內側和前後各一片），從駕駛座看不到草地，從輪拱也看不進車裡。
+  - Patriot：地板加寬（`fine.w` .845）補掉駕駛座左邊的縫；後軸上方地板凸起（`X.patriot.hump`），懸吊壓到底時差速器、傳動軸不穿出。
+- 著色器檢查（沒有顯示卡也能做）：`apt install glslang-tools`，跑 `/tmp/gs/chk.mjs` 那種做法（把 carMaterials 每個材質的 onBeforeCompile 結果展開 ShaderChunk 後丟給 glslangValidator），29 種組合都過。
+- 測試（不用瀏覽器）72 項，71 過。沒過的是 `swap.mjs` 地點 1「換完可以繼續開」（0.7 公尺），線上版 c280d9e 和 43079a4 也一樣，是測試地點的問題，不是這次改的。
+- 每格成本（`cost.mjs`，地點 0）跟線上 c280d9e 比：繪製次數沒有一台超過線上最重的 Defender；原廠三角形 Comanche 極致 375 萬、Defender 365 萬（多 2.7%），在 3% 內。送繪製的處理器時間跟線上差不多。顯示卡時間這裡量不到。
+- 網站 docs/ 111 MB。
+- 線上就有、這次沒修完的：UAZ-452 懸吊壓到底時從車內還看得到輪胎（地板不是平的那種，輪拱罩沒套到）；手機直拿時「跟朋友連線」蓋住一點提示字（沒動）；K5 後輪拱現在有輪拱罩擋住，要在瀏覽器確認。
+- 照片：`crawler-photos/release-full/`（駕駛座往下看、懸吊壓到底、夜間大燈會亮的範圍、29 台總覽）。這些是處理器算的圖，不是真的顯示卡畫面。
+
+真瀏覽器要特別看：
+- 得利卡、Patriot 從駕駛座往左下看地板；Patriot 懸吊壓到底（開過大石頭）；夜裡開大燈：得利卡、Haflinger、Comanche 和其他重做過的舊車，跟 Bronco、Defender 比亮度。
+- Raptor 換白色、黑色：車尾和前葉子板沒有紅色；駕駛座腳邊沒有紅色鋸齒。
+- 開髒、過河洗掉：車底（特別是 Raptor、H1 車頭下面）有泥塊，洗了會掉。
+- 新保桿、塗裝、備胎有沾泥；雪鏈、沙地胎沒被泥蓋掉。
+- 主控台沒有錯誤（著色器只做過語法檢查）。
 
 ## 下一次上線（分支 `claude/release-29`，29 台，還沒上線）
 從線上版 main c280d9e 開，依序合進：

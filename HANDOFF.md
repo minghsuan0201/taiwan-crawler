@@ -4,16 +4,16 @@
 
 ## 目前狀態
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
-- **線上版是 19 台車**，最後一次上線是新的 Defender 90（commit `0f5b18c`）。
-- **威利斯攀岩車（第 20 台，`willys`）做好、測完了，但還沒上線。** 原始碼在 main（commit `d4b55e5`），`docs/js` 沒重建，所以玩家還看不到。使用者已經要求直接上線、不用再等照片確認；上線指令被工具的自動權限檢查擋下，要使用者放行才能執行。
-- Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），也還停在 19 台。
+- **線上版是 20 台車**，最後一次上線是威利斯攀岩車（`willys`，commit `8b9fb50`），線上檔案逐一比對過，跟 `docs/` 一樣。
+- Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
+- 目前沒有做到一半的東西。
 
-## 下一步：把威利斯攀岩車上線
-1. `node tools/t/load.mjs`，要看到 20 台都能載入。
+## 上線步驟（下次用）
+1. `node tools/t/load.mjs`，每台都要能載入。
 2. `node tools/site.mjs docs` 重建線上檔。
 3. 看過 `git diff --stat`，commit、推到 main（直接推，不開 PR），等 GitHub Pages 跑完。
-4. 用 curl 抓線上的 `js/*.js` 與 `data/car/willys-1.bin`，跟 `docs/` 比對。
-5. 更新 Claude 那份：只換有變的檔，標題與分享設定不動；`js/rig.js`、`data/car/willys-1.bin` 是新檔。
+4. 用 curl 抓線上有變的檔，跟 `docs/` 比對。
+5. 更新 Claude 那份：只換有變的檔（`sw.js` 不用），標題與分享設定不動。
 6. 更新這份說明。
 
 ## 威利斯攀岩車做了什麼

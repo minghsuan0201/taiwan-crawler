@@ -64,7 +64,7 @@ function err(t) { $('l-text').textContent = t; $('l-x').textContent = '回選單
 function fail(e) { G.stop(); $('load').hidden = false; err('發生問題，已停止：' + (e?.message || e)); }
 /* ---- 跟朋友連線 ---- */
 const HOME = 'https://minghsuan0201.github.io/taiwan-crawler/', framed = window.top !== window; let net, nmsg = '';
-const roomNow = go => ({ spot: S.spot, weather: S.weather, hour: S.hour, month: S.month, go }), myCar = () => ({ id: S.car, kit: mod(), rc: !!S.rc, color: S.col[S.car] ?? PALETTE[S.car] });
+const roomNow = go => ({ spot: S.spot, weather: S.weather, hour: S.hour, month: S.month, go }), myCar = () => ({ id: S.car, kit: mod(), rc: !!S.rc, color: S.col[S.car] ?? PALETTE[S.car][0] });
 const say = t => { if (G.state === 'play') hud.toast(t); else { nmsg = t; netUi(); } };
 function useRoom() { const r = net.room; if (!r || net.isHost) return; S.spot = spots[r.spot] ? r.spot : S.spot; S.weather = WEATHER[r.weather] ? r.weather : 'clear'; S.hour = r.hour; S.month = r.month; if (G.state === 'menu') tab(S.tab); }
 function netOn(e, p) {

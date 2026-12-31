@@ -3,7 +3,7 @@ import { split } from './_util.mjs';
 const sx = .319, sy = .323, sz = .381, cx = .05, ty = 1.091, zf = -5.747, T = (k, t = '', o = { e: .0015, re: .8 }) => [k, t, o], P = { e: .0012, re: .8 };
 /* 帆布側面拉平：原模型一格一格凹凸，太陽斜照時會變成棋盤一樣的影子 */
 const flat = (d, r) => p => { if (Math.abs(p.c[0]) < .7 && p.w[0] < .5 && p.c[2] < 3.1) return null; for (const t of p.T) for (const v of t) { const q = p.V[v]; if (Math.abs(q[0]) > .77 && q[1] < 1.955 && q[2] < 3.10) q[0] = Math.sign(q[0]) * (.868 - (q[1] - 1.49) * .098 + d); } return r; };
-export default { out: 'pinz-1', by: 'Pinzgauer 4x4, agt14032013, CC BY 4.0, https://sketchfab.com/3d-models/133af4d92e454430b4d50ec206e9dea9 (modified)', m: [-sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, -sz, 0, cx * sx, ty, zf * sz, 1], e: .0012,
+export default { out: 'pinz-1', by: 'Pinzgauer 4x4, agt14032013, CC BY 4.0, https://sketchfab.com/3d-models/133af4d92e454430b4d50ec206e9dea9 (modified)', m: [-sx, 0, 0, 0, 0, sy, 0, 0, 0, 0, -sz, 0, cx * sx, ty, zf * sz, 1], e: .0012, turn: 1,
   see: { glass: /Object_(6|10|54)$/, skip: /Object_(2|4|5|13|14|15|20|21|22|23|2[89]|3[0-9]|4[0-5])$/ },
   inner: (c, m) => c[2] > -.90 && c[2] < 3.12 && c[1] > .95 && (Math.abs(c[0]) > .6 ? m[0] * c[0] > 0 : m[1] > 0 || c[2] > 3.0),
   rules: [[/Object_(2|4|5|6|13|14|15|20|21|22|23|2[89]|3[0-9]|4[0-5])$/, null], [/Object_3$/, T('turn')], [/Object_7$/, T('turn')], [/Object_8$/, T('rev')], [/Object_11$/, p => split(p, [[c => Math.abs(c[0]) > .66, 'stop']], ['tail'])], [/Object_9$/, flat(0, T('tarp', '', { e: .002, re: .3 }))], [/Object_10$/, flat(.004, T('glass', '', { e: .001 }))], [/Object_54$/, T('glass', '', { e: .001 })], [/Object_53$/, flat(.008, T('trim'))],

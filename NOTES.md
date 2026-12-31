@@ -184,3 +184,4 @@
 - 上線檔：`tools/slim.mjs` 只拿掉 three 的註解和空白，不改名字；`site.mjs` 把用到的程式全部列成預先載入，`importmap` 一定要排在前面。檢查：`slim.mjs`。
 - 新舊版一起玩：連線格式沒動。改 `js/net.js` 之後跑 `mix.mjs <舊版資料夾>`。
 - 每秒格數那塊字：`perf.js` 的 `place()` 每半秒看畫面上有哪些東西，自己找不會重疊的地方，靠地名框近的優先；東西都沒動就不重算。小手機又開很多面板時只留一行。新加的面板放在 `#hud` 或 `#touch` 裡就會自動避開。檢查：`fpsbox.mjs`。
+- 車輛和改裝是兩頁（`main.js` 的 `pCar()`、`pMod()`），共用 `show` 展示車（`onCar()`）。改完的規格用 `specs()` 跟原廠比。電腦版 `.who`（車名、換頁鍵）和 `.mtab` 都黏在上緣，`.mtab` 的 `top` 是 `.who` 的高 64 減掉內距 20；小畫面 `.who` 不黏，車名改寫在 `#carwho`。檢查：`padnav.mjs … mod`。

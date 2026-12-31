@@ -1,0 +1,4 @@
+/* 選單車子順序：每台都在、沒有重複、沒漏寫（不用瀏覽器）：node tools/t/order.mjs */
+import './node3.mjs'; import fs from 'fs'; await import('../../js/core.js'); const { CARS } = await import('../../js/vehicles.js'), { ORDER, sorted } = await import('../../js/order.js'), S = sorted(CARS), all = new Set(CARS.map(c => c.id));
+const miss = CARS.filter(c => !ORDER.includes(c.id)).map(c => c.id), extra = sorted([...CARS, { id: 'zz' }]).at(-1).id === 'zz', ok = S.length === CARS.length && new Set(S).size === CARS.length && new Set(ORDER).size === ORDER.length && extra && /sorted\(CARS\)\.map/.test(fs.readFileSync(new URL('../../js/main.js', import.meta.url), 'utf8'));
+S.forEach((c, i) => console.log(String(i + 1).padStart(2), c.id.padEnd(10), c.name)); console.log('還沒做：', ORDER.filter(i => !all.has(i)).join() || '沒有', '　沒寫進順序：', miss.join() || '沒有'); console.log(ok ? '好' : '壞'); process.exit(ok ? 0 : 1);

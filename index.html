@@ -73,17 +73,17 @@
 </section>
 
 <section id="map" hidden>
-  <div id="m-view"><canvas id="m-cv"></canvas><div id="m-mates" hidden></div></div>
-  <div id="m-side"><h2 id="m-name"></h2><p id="m-info">點地圖選位置，可以把車放過去。</p><div class="row"><button id="m-go" disabled>把車放到這裡</button><button id="m-x" class="ghost">關閉</button></div></div>
+  <div id="m-view"><canvas id="m-cv"></canvas><button id="m-x" class="ghost">← 返回</button><div id="m-mates" hidden></div></div>
+  <div id="m-side"><h2 id="m-name"></h2><p id="m-info">點地圖選位置，可以把車放過去。</p><div class="row"><button id="m-go" disabled>把車放到這裡</button></div></div>
 </section>
 
-<section id="photo" hidden><label for="ph-f">焦段</label><input id="ph-f" type="range" min="12" max="75" value="40"><button id="ph-x">離開拍照</button></section>
+<section id="photo" hidden><button id="ph-x" class="ghost">← 返回</button><label for="ph-f">焦段</label><input id="ph-f" type="range" min="12" max="75" value="40"></section>
 
-<dialog id="d-pause"><h2>暫停</h2><p id="pr" class="sub" style="margin:0 0 12px"></p><div class="col" id="pz"></div></dialog>
+<dialog id="d-pause" class="pg"><header><button data-close class="ghost">← 返回</button><h2>暫停</h2></header><p id="pr" class="sub" style="margin:0 0 12px"></p><div class="col" id="pz"></div></dialog>
 <dialog id="d-set" class="pg"><header><button data-close class="ghost">← 返回</button><h2>設定</h2></header><div id="set"></div></dialog>
 <dialog id="d-help" class="pg"><header><button data-close class="ghost">← 返回</button><h2>操作說明</h2></header><div id="help"></div></dialog>
-<dialog id="d-net"><h2>跟朋友連線</h2><div id="net"></div><div class="row end"><button data-close class="ghost">關閉</button></div></dialog>
-<dialog id="d-wx"><h2>天氣與時間</h2><div id="wx2"></div><div class="row end"><button id="wx-ok">套用</button><button data-close class="ghost">取消</button></div></dialog>
+<dialog id="d-net" class="pg"><header><button data-close class="ghost">← 返回</button><h2>跟朋友連線</h2></header><div id="net"></div></dialog>
+<dialog id="d-wx" class="pg"><header><button data-close class="ghost">← 返回</button><h2>天氣與時間</h2></header><div id="wx2"></div></dialog>
 <dialog id="d-done"><h2 id="dn-h"></h2><div id="dn"></div><div class="row end"><button id="dn-again">再跑一次</button><button id="dn-free">繼續自由開</button><button id="dn-menu" class="ghost">回選單</button></div></dialog>
 
 <script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>

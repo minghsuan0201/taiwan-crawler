@@ -317,6 +317,7 @@ pkg('niva', 'niva-1', { ww: .775, hw: .725, bw: .83, sill: .43, bf: .62, bfb: .6
   fbump(K) { F.plate(K, .480, -.545); }, rear(K) { for (const [m, y] of [['turn', .770], ['stop', .705], ['rev', .635]]) F.pod(K, m, .11, .045, .014, .650, y, 2.895, { e: 6 }); F.plate(K, .740, 2.905, 1); } });
 /** 全部的現成車身檔（看車頁和檢查工具用） */
 export const MESHES = Object.values(X).flatMap(v => v.pk ? [v.pk.file] : []);
+export const lack = id => !!X[id]?.pk && !pack(X[id].pk.file);
 /** 這台車的車身檔還沒載：回傳載入的 Promise（失敗也會結束，20 秒內不再試，先用替代車身）；不用等就回 null */
 const lost = {}; export const need = id => { const f = X[id]?.pk?.file; return !f || pack(f) || performance.now() < lost[f] ? null : prep([f]).catch(e => { console.warn(e); lost[f] = performance.now() + 2e4; }); };
 export const PALETTE = Object.fromEntries(Object.entries(X).map(([k, v]) => [k, v.col]));

@@ -13,9 +13,11 @@ function loop(sr, e, load) { // CYC 個四行程循環，首尾相接
 /** 音量滑桿 → 實際增益：小聲段調得細，0.8 剛好是原本的大小 */
 const curve = v => 1.25 * v * v;
 export class Audio {
-  constructor() { this.vol = .8; this.lv = { eng: 1, fx: 1, env: 1, mus: 1 }; this.on = false; }
+  constructor() { this.vol = .8; this.lv = { eng: 1, fx: 1, env: 1, mus: 1 }; this.on = false; this.still = true; }
+  /** 沒有聲音要放的時候（暫停、切到別的 App、選單關掉音樂）兩秒多後整個停下來。只是音量歸零的話，十幾個音源還是一直在算，手機會一直耗電。music＝選單音樂有沒有在放，由 music.js 告訴這裡 */
+  quiet() { clearTimeout(this.qt); this.qt = setTimeout(() => { if (this.still && !this.music?.() && this.c?.state === 'running') this.c.suspend?.()?.catch?.(() => { }); }, 2600); }
   /** 只開聲音輸出（選單音樂用）；必須由點擊觸發 */
-  ctx() { if (this.c) { if (this.c.state !== 'running') this.c.resume?.()?.catch?.(() => { }); return true; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; try { this.c = new A({ latencyHint: 'interactive' }); } catch { return false; } const c = this.c; c.resume?.()?.catch?.(() => { }); this.out = c.createGain(); this.out.gain.value = curve(this.vol); this.mus = c.createGain(); this.mus.gain.value = curve(this.lv.mus) / .8; this.mus.connect(this.out); const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .004; cp.release.value = .18; this.out.connect(cp).connect(c.destination); return true; }
+  ctx() { if (this.still) this.quiet(); if (this.c) { if (this.c.state !== 'running') this.c.resume?.()?.catch?.(() => { }); return true; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return false; try { this.c = new A({ latencyHint: 'interactive' }); } catch { return false; } const c = this.c; c.resume?.()?.catch?.(() => { }); this.out = c.createGain(); this.out.gain.value = curve(this.vol); this.mus = c.createGain(); this.mus.gain.value = curve(this.lv.mus) / .8; this.mus.connect(this.out); const cp = c.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; cp.attack.value = .004; cp.release.value = .18; this.out.connect(cp).connect(c.destination); return true; }
   /** 引擎與環境聲；必須由點擊觸發 */
   start() { if (!this.ctx() || this.ch) return; const c = this.c;
     this.bus = c.createGain(); this.bus.gain.value = 0; this.bus.connect(this.out); /* 三組各自的音量：引擎、碰撞與輪胎、環境 */ for (const k of ['eng', 'fx', 'env']) { const g = this['b_' + k] = c.createGain(); g.gain.value = curve(this.lv[k]) / 1.25; g.connect(this.bus); }
@@ -29,7 +31,7 @@ export class Audio {
     if (this.id) this.car(this.id); }
   /** v 總音量 0–1，lv 各組 {eng,fx,env,mus} 0–1 */
   volume(v, lv) { this.vol = v; Object.assign(this.lv, lv); if (!this.out) return; const t = this.c.currentTime; this.out.gain.setTargetAtTime(curve(v), t, .05); this.mus.gain.setTargetAtTime(curve(this.lv.mus) / .8, t, .05); if (this.bus) for (const k of ['eng', 'fx', 'env']) this['b_' + k].gain.setTargetAtTime(curve(this.lv[k]) / 1.25, t, .05); }
-  mute(m) { if (this.bus) this.bus.gain.setTargetAtTime(m ? 0 : 1, this.c.currentTime, .12); }
+  mute(m) { this.still = m; if (m) this.quiet(); else { clearTimeout(this.qt); if (this.c?.state === 'suspended') this.ctx(); } if (this.bus) this.bus.gain.setTargetAtTime(m ? 0 : 1, this.c.currentTime, .12); }
   car(id) { this.id = id; if (!this.bus) return; const c = this.c, e = this.e = ENG[id] || ENG.tj; if (this.en) for (const s of this.en.src) try { s.stop(); } catch { } const mk = l => { const d = loop(c.sampleRate, e, l), b = c.createBuffer(1, d.length, c.sampleRate); b.copyToChannel(d, 0); const s = c.createBufferSource(); s.buffer = b; s.loop = true; const g = c.createGain(); g.gain.value = 0; s.connect(g); s.start(); return { s, g }; }; const A = mk(0), B = mk(1), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2600; f.Q.value = .4; const g = c.createGain(); g.gain.value = e.v; A.g.connect(f); B.g.connect(f); f.connect(g).connect(this.b_eng); this.en = { src: [A.s, B.s], A, B, f, g }; this.real(id, e, this.en); }
   /** 換上真實錄音：五段轉速、鬆油門與重油門各一組，同時播放、依轉速淡入淡出 */
   async real(id, e, en) { const c = this.c, d = await source(id); if (!d || this.en !== en || this.id !== id) return; const T = c.currentTime + .05, L = []; for (const r of RPM) { L.push([0, 1].map(l => { const o = bank(d.x, d.m, e, r, l, d.sr), b = c.createBuffer(1, o.length, d.sr); b.copyToChannel(o, 0); const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; s.playbackRate.value = .01; g.gain.value = 0; s.connect(g).connect(en.f); s.start(T); en.src.push(s); return { s, g }; })); await 0; } en.real = L; }

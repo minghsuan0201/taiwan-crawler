@@ -1,5 +1,5 @@
 /* 天空與天氣：太陽位置（日期、時刻、經緯度）→ 大氣散射查表（CPU）→ 天空穹頂、雲、霧、雨雪、曝光。所有材質共用同一組 uniform */
-import * as THREE from 'three';
+import { again } from './again.js'; import * as THREE from 'three';
 const { PI, sin, cos, exp, sqrt, max, min, abs, asin, atan2 } = Math, clamp = (v, a, b) => max(a, min(b, v)), lerp = (a, b, t) => a + (b - a) * t, sst = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
 const Re = 6371e3, Ra = Re + 7e4, BR = [5.802e-6, 13.558e-6, 33.1e-6], BO = [.65e-6, 1.881e-6, .085e-6], BM = 4e-6, S0 = 10, LW = 128, LH = 64;
 /* cover 雲量、dark 雲厚、haze 霾、fog 地面霧密度(1/m)、fh 霧層高、rain/snow 降水、wet 地面濕、wind 風速 m/s */
@@ -59,7 +59,7 @@ export class Env {
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x888888, 1); scene.add(this.hemi); const du = this.du = { ...this.u, uTime: W.shared.uTime, uNight: { value: 0 }, uStep: { value: q.clouds || 10 }, uDisc: { value: 1 }, uGk: { value: 0 }, uAlt: { value: 0 }, uLit: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() }, uMoon: { value: new THREE.Vector3(.3, .6, -.7).normalize() } };
     this.dome = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), new THREE.ShaderMaterial({ vertexShader: DOME_V, fragmentShader: DOME_F, uniforms: du, side: THREE.BackSide, depthWrite: false })); this.dome.frustumCulled = false; this.dome.renderOrder = 4; /* 最後才畫：雲是逐點算的，被山和樹擋住的地方不用算 */ scene.add(this.dome);
     this.es = new THREE.Scene(); this.ed = new THREE.Mesh(this.dome.geometry, this.dome.material); this.ed.frustumCulled = false; this.es.add(this.ed); this.pm = new Mirror(renderer, this.es); this.drops = precip(this, q.drops || 7000); scene.add(this.drops.rain, this.drops.snow); }
-  async load(root = './') { const t = await new THREE.TextureLoader().loadAsync(root + 'data/tex/noise.png'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; this.u.uNoise.value = t; }
+  async load(root = './') { const t = await again(() => new THREE.TextureLoader().loadAsync(root + 'data/tex/noise.png')); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; this.u.uNoise.value = t; }
   /** month/day/hour（台灣時間）、weather、alt 場地海拔 */
   set(o = {}) { if (o.month) this.doy = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][o.month - 1] + (o.day || 15); if (o.hour != null) this.hour = o.hour; if (o.weather) this.weather = o.weather; if (o.alt != null) this.alt = o.alt; this.wx = { ...WEATHER[this.weather] }; this.bake(true); }
   dirAt(hour) { const [lo, la] = lonlat(this.W.cx || 25e4, this.W.cy || 26e5); return sunPos(this.doy, hour, lo, la); }

@@ -1,5 +1,5 @@
 /* 地表 8 層貼圖混合、岩石、河水。天空、霧、濕度、積雪來自 sky.js 的共用 uniform */
-import * as THREE from 'three';
+import { got } from './again.js'; import * as THREE from 'three';
 import { ENV, AIR } from './sky.js';
 export const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -26,7 +26,7 @@ export const lit = (f, soft = true) => f.replace('#include <lights_fragment_begi
 /** 載入 8 層色彩與法線陣列。size 可降為 512（手機） */
 export async function textures(W, root = './', size = 1024, on = () => {}) {
   const S = size, C = new Uint8Array(S * S * 4 * 8), N = new Uint8Array(S * S * 4 * 8); let k = 0;
-  await Promise.all(Array.from({ length: 16 }, async (_, i) => { const b = await createImageBitmap(await (await fetch(`${root}data/tex/${i >> 1}_${i & 1 ? 'n' : 'c'}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: S, resizeHeight: S, resizeQuality: 'high' }), g = new OffscreenCanvas(S, S).getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); (i & 1 ? N : C).set(g.getImageData(0, 0, S, S).data, (i >> 1) * S * S * 4); b.close(); on(++k / 16); }));
+  await Promise.all(Array.from({ length: 16 }, async (_, i) => { const b = await createImageBitmap(await (await got(`${root}data/tex/${i >> 1}_${i & 1 ? 'n' : 'c'}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: S, resizeHeight: S, resizeQuality: 'high' }), g = new OffscreenCanvas(S, S).getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); (i & 1 ? N : C).set(g.getImageData(0, 0, S, S).data, (i >> 1) * S * S * 4); b.close(); on(++k / 16); }));
   const mk = (d, cs) => { const t = new THREE.DataArrayTexture(d, S, S, 8); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = cs; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.source.data = { data: null, width: S, height: S, depth: 8 }; t.onUpdate = null; }; return t; };
   W.shared.uTC = { value: mk(C, THREE.SRGBColorSpace) }; W.shared.uTN = { value: mk(N, THREE.NoColorSpace) };
 }

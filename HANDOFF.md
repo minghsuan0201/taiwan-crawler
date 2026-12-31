@@ -6,7 +6,7 @@
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
 - **線上版是 20 台車**，最後一次上線是威利斯攀岩車（`willys`，commit `8b9fb50`），線上檔案逐一比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
-- 目前沒有做到一半的東西。
+- **新的 Gladiator 做好了、還沒上線**：原始碼已在 main，照片給使用者看過，**等使用者說好**才照下面步驟上線（見下一節）。
 
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
@@ -16,6 +16,15 @@
 5. 更新 Claude 那份：只換有變的檔（`sw.js` 不用），標題與分享設定不動。
 6. 更新這份說明。
 
+## 新的 Gladiator（等使用者說好）
+- 模型：ostinez「Jeep Gladiator 2019」，CC BY 4.0，作者自己用 Maya 建的，沒標 NoAI。作者已寫在操作說明與 README。
+- 轉檔：`node tools/carpack.mjs gladiator 來源.glb` → `data/car/gladiator-1.bin`（575 KB，還沒有玩家載過；上線後再改內容就要換檔名）。模型偏寬，左右另外縮（`sx`）；沒有貼圖，材質照零件名稱分；貨斗內襯、內飾、輪拱裡面是切出來的。對齊尺寸在 `X.gladiator.pk`。
+- 跟舊的不同：拿掉貨斗防滾架，輪圈改成銀色，貨斗蓋沒放（要開斗才能放配件）。底盤、車軸、輪胎仍是遊戲自己的。
+- 測過：20 台都能載入；其他 19 台外形雜湊不變；車損與還原、石頭穿模、跟 Jimny 互撞、拖貨拖車、每個配件、手機低畫質進遊戲。全車三角形電腦 226k→165k、手機 171k→145k。
+- `dfix.mjs` 那次車子剛好沒撞到東西，所以「真的開去撞」沒測到；車損是用 `dmg.mjs`、`dshot.mjs` 直接給撞擊測的。
+- **沒測到**：連線時朋友看到的樣子、RC、離線與從舊版更新（上線前補 `nt.mjs`、`up.mjs`、`off.mjs`）、真的手機。
+- 小瑕疵：駕駛座看左前柱，有一條很細的虛線透光。
+
 ## 威利斯攀岩車做了什麼
 - 模型：Rustam T（rust6989）「Willys mountain buggy 1」，CC BY 4.0，作者寫在操作說明與 README。
 - 懸吊、連桿、避震、傳動軸跟著輪子動（`js/rig.js`）；車色、車架顏色、泥巴、車損、車燈、儀表、配件、拖車、RC、朋友看到的粗版都接好。
@@ -24,13 +33,13 @@
 - **沒測到**：真的手機與顯示卡順不順、引擎聲聽起來像不像、不同網路之間的連線。
 
 ## 還沒做
-一次做一台，做好先拍照給使用者看，說好才上線。使用者說先停，**沒有說要開始前不要動下一台**。每台下載後先查來源與授權。
+一次做一台，做好先拍照給使用者看，說好才上線。使用者說先停，**沒有說要開始前不要動下一台**。每台下載後先查來源與授權。12/31 查過 Sketchfab 頁面：下面每台都標 CC BY 4.0、可下載，標籤沒看到 NoAI；但沒查是不是從別的遊戲拆的。得利卡的標籤有 `nfs`，Patrol 的說明沒寫怎麼做的，這兩台動工前要先查清楚。
 
 換掉現有車身：
 | 車 | Sketchfab（前面加 `https://sketchfab.com/`） | 注意 |
 |---|---|---|
-| Gladiator | `3d-models/jeep-gladiator-2019-3036e734a0944821aca8d4434abf4936` | |
-| Bronco | `3d-models/bronco-car-animation-red-0f5a7d85d82540ab9436527fb8bbe4f7` | 模型是四門，我們的是兩門 |
+| Gladiator | `3d-models/jeep-gladiator-2019-3036e734a0944821aca8d4434abf4936` | 做好了，等使用者說好 |
+| Bronco | `3d-models/bronco-car-animation-red-0f5a7d85d82540ab9436527fb8bbe4f7` | 下一台。模型是四門，我們的是兩門，先問使用者要不要改成四門 |
 | 新 Defender | `3d-models/land-rover-defender-edition-grasmere-green-b7596dc0abc749c3b076d1f830715a54` | |
 | Patrol | `3d-models/nissan-patrol-y60-2443ad8459e144edb02b063510b1a6be` | 來源不清楚，要先查 |
 | 得利卡 | `3d-models/mitsubishi-delica-9c23175b6f034fe292c0b5cdfddaa11a` | |
@@ -60,7 +69,7 @@
 - repo 是公開的：不要寫入個人資料、金鑰。不要改 repo 的公開設定。
 - 模型只用授權清楚的：從別的遊戲拆出來的、標 NoAI 的都不能用。作者要寫進操作說明與 README。
 - Sketchfab 金鑰已經存在雲端環境的網路金鑰設定裡，測過可以下載：`GET https://api.sketchfab.com/v3/models/<編號>/download` 取 `glb.url`，不用自己加標頭，也不要把金鑰寫進任何檔案。
-- 模型轉檔：`MESHOPT=<meshoptimizer 的 index.js> node tools/carpack.mjs <d90|willys> 來源.glb`。原始 glb 沒放進 repo，要用再下載。
+- 模型轉檔：`MESHOPT=<meshoptimizer 的 index.js> node tools/carpack.mjs <d90|willys|gladiator> 來源.glb`。原始 glb 沒放進 repo，要用再下載。
 - 塗裝要寫實、不花俏；不要做 GTA 那種角色或空中前後傾；帶路箭頭要能開關；加效果不能讓手機變卡（使用者手機橫著玩，寬約 750）。
 - 回覆使用者用繁體中文、白話、簡短。測不到的事要直接說沒測。
 - 瀏覽器檢查要先在專案根目錄開 `python3 -m http.server 8137`；連線檢查另開 `tools/t/ps.mjs`；拍照存到 `out/`（不進 git，要先建資料夾）。

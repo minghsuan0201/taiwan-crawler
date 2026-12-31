@@ -10,11 +10,22 @@
 
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
-2. `node tools/site.mjs docs` 重建線上檔。
-3. 看過 `git diff --stat`，commit、推到 main（直接推，不開 PR），等 GitHub Pages 跑完。
-4. 用 curl 抓線上有變的檔，跟 `docs/` 比對。
-5. 更新 Claude 那份：只換有變的檔（`sw.js` 不用），標題與分享設定不動。
-6. 更新這份說明。
+2. **跟線上版比每一格的成本，每次上線都要做**：把線上那個 commit 解到另一個資料夾，兩邊各跑 `tools/perf.mjs`（瀏覽器）或 `ROOT=<資料夾>/ node tools/t/cost.mjs <畫質> 8 tj 200`（不用瀏覽器），比低、中、高三種畫質的繪製次數、三角形、各道繪製和程式時間；有改 `js/materials.js` 就再算地面每個點讀幾次貼圖，分支裡只能用 `textureGrad`／`textureLod`（用 `texture2D` 的話 Windows 的瀏覽器會把分支攤平，每個點都照算，12/31 早上就是這樣變卡的）。變重又說不出理由就不上線。
+3. **有動到畫面的修改，要請使用者打開「設定 → 顯示每秒格數」玩一分鐘**，順了才算通過。這裡的檢查都沒有真的顯示卡，量不出順不順。使用者若說了可以直接上線，就上線後馬上請使用者玩一分鐘回報。
+4. `node tools/site.mjs docs` 重建線上檔。
+5. 看過 `git diff --stat`，commit、推到 main（直接推，不開 PR），等 GitHub Pages 跑完。
+6. 用 curl 抓線上有變的檔，跟 `docs/` 比對。
+7. 更新 Claude 那份：只換有變的檔（`sw.js` 不用），標題與分享設定不動。
+8. 更新這份說明。
+
+## 修卡頓（分支 `claude/smooth-play`，12/31）
+使用者說電腦和手機都卡，前一晚 11 點還正常。12/31 06:54 的地圖更新（1e82155）是最可疑的：山坡溝紋寫在分支裡，Windows 的瀏覽器會每個點都算。檢查清單在 `PERF-CHECK.md`。
+- `js/materials.js`、`js/post.js`、`js/sky.js`：分支裡的貼圖改用 `textureGrad`／`textureLod`；影子只查用得到的那一層。
+- 山、遠樹、天空最後畫，被擋住的就不用算。車身反射（`Mirror`）分 18 格慢慢做，不再每開兩公尺卡一下。
+- `js/shadow.js`：影子遠層三格重畫一次；車子和碎物離鏡頭近時不畫進遠層。
+- `js/sight.js`：近樹、草、石頭先挑鏡頭看得到的才畫。`veg.near`、`W.rocksM` 現在只用來畫影子（圖層 3），畫面上的是 `veg.eye`、`W.rocksE`。
+- `js/perf.js`：設定裡的「顯示每秒格數」和「找出拖慢的原因（15 秒）」；太慢時先降解析度，再收近樹和草，最後才建議降畫質。
+- 遊戲中改畫質，關掉設定就換，不用重新出發。手機的抗鋸齒從四倍改兩倍。較老的內建顯示、筆電版獨顯的預設畫質降一級（只影響第一次玩的人）。
 
 ## 12/31 加的 11 台
 UAZ-469、UAZ-452、第一代 Bronco、GAZ-69、BJ40、Willys 皮卡、Mahindra Thar、Hummer H2、K5（M1009）、Ramcharger、Pinzgauer 716。代號：uaz469、uaz452、bronco70、gaz69、bj40、wpickup、thar、h2、k5、ramch、pinz。

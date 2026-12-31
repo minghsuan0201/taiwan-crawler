@@ -112,7 +112,7 @@ function recLine() { const r = G.rec || {}, b = store.get('rec', {}); return `�
 /** 遊戲中改了畫質：原地重建世界，車子放回原來的位置。計時中不換 */
 async function requal() {
   if (G.state === 'menu' || G.state === 'load' || !G.V || !G.q || O.q === G.q || G.timed) return; const V = G.V, at = [V.p[0], V.p[2], G.yaw()], lead = !!G.course?.show, keep = { range: V.range, psi: V.psi, locks: [...V.locks] }, view = G.view, was = G.q;
-  dlg('d-pause', false); inp.active = false; $('l-text').textContent = '更換畫質'; $('l-bar').style.width = '0'; $('load').hidden = false;
+  dlg('d-pause', false); inp.active = false; $('l-text').textContent = '更換畫質'; $('l-x').textContent = '取消'; $('l-bar').style.width = '0'; $('load').hidden = false;
   try { await G.start({ ...G.o, q: O.q, mode: 'free', lead: false }, (p, t) => { $('l-bar').style.width = p * 100 + '%'; if (t) $('l-text').textContent = `${t} ${Math.round(p * 100)}%`; }); Object.assign(G.V, keep); G.view = view; await G.teleport(...at); } catch (e) { if (e.message === 'cancel') return; console.error(e); O.q = was; save(); return err('換畫質失敗：' + e.message + '。請重新整理頁面。'); }
   $('load').hidden = true; hud.enter(); play(); hud.toast(`畫質換成「${QUALITY[O.q].name}」`); if (lead) G.lead(true);
 }

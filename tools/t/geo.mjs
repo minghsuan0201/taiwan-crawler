@@ -1,0 +1,3 @@
+/* 每台車外形雜湊：node tools/t/geo.mjs 根目錄 份(0..1) */
+import { createHash } from 'crypto'; const R = process.argv[2], k = +process.argv[3]; await import(R + '/tools/t/node3.mjs'); await import(R + '/js/core.js'); const { CarModel } = await import(R + '/js/carmodel.js'), { CARS, build } = await import(R + '/js/vehicles.js');
+for (const [i, c] of CARS.entries()) { if (i % 2 !== k) continue; const h = createHash('sha1'); for (const kit of [false, true]) { let S = 7; Math.random = () => (S = S * 16807 % 2147483647) / 2147483647; new CarModel(build(c, kit, 0), {}).root.traverse(o => { const a = o.geometry?.attributes.position?.array; if (a) h.update(new Uint8Array(a.buffer, a.byteOffset, a.byteLength)); }); } console.log(c.id, h.digest('hex').slice(0, 12)); }

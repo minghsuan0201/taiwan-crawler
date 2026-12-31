@@ -1,0 +1,1 @@
+import './node3.mjs'; await import('../../js/core.js'); const {CarModel}=await import('../../js/carmodel.js'),{CARS,build}=await import('../../js/vehicles.js'); let bad=0; for(const c of CARS) for (const k of [0,true]) try{new CarModel(build(c,k,0))}catch(e){bad++;console.log(c.id,e.stack.slice(0,300))} console.log(bad?'壞 '+bad:'車都能載入 '+CARS.length); process.exit(bad?1:0);

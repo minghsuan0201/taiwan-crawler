@@ -1,0 +1,4 @@
+/* 選單拍照：node tools/t/menu.mjs 名稱 車 分頁 寬x高 */
+import { createRequire } from 'module'; const pw=createRequire('/opt/node22/lib/node_modules/')('playwright'),[,,nm,car,mt,wh]=process.argv,[w,h]=wh.split('x').map(Number);
+const b=await pw.chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:w,height:h}});p.on('pageerror',e=>console.log(e.message));
+await p.addInitScript(([car,mt])=>{localStorage.setItem('twc.opt',JSON.stringify({q:'high',qv:1,adapt:false,music:false,full:false,guide:false}));localStorage.setItem('twc.sel',JSON.stringify({spot:8,car,mt,hour:9,month:11,weather:'clear',mode:'free',rc:false,tab:'car',kit:true}))},[car,mt]);await p.goto('http://127.0.0.1:8137/index.html');await p.waitForFunction('window.ui');await p.evaluate('ui.tab("car")');await p.waitForTimeout(3500);await p.screenshot({path:`out/${nm}.jpg`,type:'jpeg',quality:88});console.log('ok');await b.close();

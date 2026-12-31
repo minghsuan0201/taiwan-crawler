@@ -6,7 +6,7 @@
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
 - **線上版是 20 台車**，最後一次上線是新的 Gladiator（commit `508f88b`，12/31 10:51），有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
-- 目前沒有做到一半的東西。下一台是 Bronco，要先問使用者兩門要不要改成四門。
+- 目前沒有做到一半的東西。下一台是 Bronco，**使用者已決定改成四門**，還沒開始寫程式，看下面「Bronco 開工筆記」。
 
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
@@ -26,6 +26,13 @@
 - **沒測到**：真的手機與顯示卡、不同網路之間的連線、真的 RC 開一段路。
 - 小瑕疵：駕駛座看左前柱，有一條很細的虛線透光。
 
+## Bronco 開工筆記（還沒寫程式）
+- 模型：neshallads「Bronco Car Animation (Red)」，CC BY 4.0，頁面標籤沒有 NoAI；頁面沒寫怎麼做的，看不出是不是從遊戲拆的。約 13.8 萬面，每塊的範圍與顏色用 `python3 tools/glbls.py 來源.glb` 看。
+- 全域座標：車頭朝 +z，前軸 z .0606、後軸 -.049、車身中線 x -.0135、輪心高約 .017。軸距換成四門的 2.949 公尺，`s` 約 26.9；換算後胎徑約 .915、連備胎全長約 4.7 公尺，寬度也合理，應該不用 `sx`。
+- 材質：車身、白車頂、水箱罩、車窗都在 `main_color1` 同一塊，零件名稱分不出來，要照貼圖顏色分：紅＝車漆、灰白＝車頂與水箱罩、透明（alpha 小）＝玻璃或燈。`carpack.mjs` 現在不讀貼圖和 UV，要先補。
+- 可丟掉：`mashine`（引擎底盤 3.7 萬面）、`seate`、`interior1`、`miters`，用遊戲自己的。水箱罩上有 FORD 字樣，遊戲其他車不放廠徽，建議拿掉。
+- 規格也要改（`js/vehicles.js` 的 `bronco`）：軸距、車長、車重、通過角、名稱說明（現在寫「短軸距」），數字先查原廠資料。車變長會影響手感，做完要跑 `stuck.mjs`、`trail.mjs`，並確認朋友連線版本不同時的行為。
+
 ## 威利斯攀岩車做了什麼
 - 模型：Rustam T（rust6989）「Willys mountain buggy 1」，CC BY 4.0，作者寫在操作說明與 README。
 - 懸吊、連桿、避震、傳動軸跟著輪子動（`js/rig.js`）；車色、車架顏色、泥巴、車損、車燈、儀表、配件、拖車、RC、朋友看到的粗版都接好。
@@ -40,7 +47,7 @@
 | 車 | Sketchfab（前面加 `https://sketchfab.com/`） | 注意 |
 |---|---|---|
 | Gladiator | `3d-models/jeep-gladiator-2019-3036e734a0944821aca8d4434abf4936` | 完成，已上線 |
-| Bronco | `3d-models/bronco-car-animation-red-0f5a7d85d82540ab9436527fb8bbe4f7` | 下一台。模型是四門，我們的是兩門，先問使用者要不要改成四門 |
+| Bronco | `3d-models/bronco-car-animation-red-0f5a7d85d82540ab9436527fb8bbe4f7` | 下一台，改成四門（使用者已同意） |
 | 新 Defender | `3d-models/land-rover-defender-edition-grasmere-green-b7596dc0abc749c3b076d1f830715a54` | |
 | Patrol | `3d-models/nissan-patrol-y60-2443ad8459e144edb02b063510b1a6be` | 來源不清楚，要先查 |
 | 得利卡 | `3d-models/mitsubishi-delica-9c23175b6f034fe292c0b5cdfddaa11a` | |

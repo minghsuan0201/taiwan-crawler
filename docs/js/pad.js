@@ -28,7 +28,7 @@ export function padNav(o) {
   const seen = (r, V) => r.bottom > V.top + 6 && r.top < V.bottom - 6;
   const find = k => cands().find(e => keyOf(e) === k);
   /** 每一層一開始停在哪 */
-  const first = () => { const i = sc?.id; if (!sc || i === 'load' || i === 'map') return null; const q = s => sc.querySelector(s), L = cands(); if (i === 'menu') return (o.tab() === 'car' ? q('.cars [aria-pressed=true]') : o.tab() === 'sky' ? q('#p-sky [aria-pressed=true]') : null) || q('nav [aria-selected=true]'); if (i === 'photo') return $('ph-f'); if (i === 'd-help') return q('[data-close]'); if (i === 'd-net') return $('n-host') || $('n-share') || L[0]; if (i === 'd-wx') return q('[aria-pressed=true]') || L[0]; return L.find(e => !('close' in e.dataset) && !('vx' in e.dataset) && !isText(e)) || L[0] || null; };
+  const first = () => { const i = sc?.id; if (!sc || i === 'load' || i === 'map') return null; const q = s => sc.querySelector(s), L = cands(); if (i === 'menu') return (o.tab() === 'car' ? q('.cars [aria-pressed=true]') : o.tab() === 'sky' ? q('#p-sky [aria-pressed=true]') : null) || q('nav [aria-selected=true]'); if (i === 'photo') return $('ph-f'); if (i === 'd-help') return q('[data-close]'); if (i === 'd-net') return $('n-host') || $('n-share') || L[0]; if (i === 'd-wx' || i === 'd-car') return q('[aria-pressed=true]') || L[0]; return L.find(e => !('close' in e.dataset) && !('vx' in e.dataset) && !isText(e)) || L[0] || null; };
   /* ---- 選取框 ---- */
   function ring() { for (const e of all('.pf')) if (!on || !cur || e !== box(cur)) e.classList.remove('pf'); if (on && cur) box(cur).classList.add('pf'); }
   function ensure(e) {

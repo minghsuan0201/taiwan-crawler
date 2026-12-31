@@ -409,6 +409,6 @@ export class CarModel {
   set dirt(v) { this.M.uniforms.dirt.value = v; }
   /** 四個輪子（左前、右前、左後、右後）甩到車身上的泥，0–1：b 往後甩、f 往前甩（倒車）；w 濕不濕、c 泥的顏色 */
   spray(b, f, w = 1, c) { const U = this.M.uniforms; U.spb.value.fromArray(b); U.spw.value.fromArray(f); U.wet.value = w; if (c) U.mud.value.fromArray(c); }
-  paint(c, roof) { this.M.paint.color.set(c); this.M.roof.color.set(roof ?? X[this.s.id].roof ?? c); const t = X[this.s.id].pk?.tint?.cage; t ? this.M.cage.color.set(t) : this.M.cage.color.copy(this.M.roof.color); }
+  paint(c, roof) { this.M.paint.color.set(c); this.M.roof.color.set(roof ?? X[this.s.id].roof ?? c); const t = X[this.s.id].pk?.tint?.cage; t ? this.M.cage.color.set(t) : this.M.cage.color.copy(this.M.roof.color); /* 同色的鋼圈 */ for (const k of ['paint', 'roof', 'cage']) this.M[k + 'W'].color.copy(this.M[k].color); }
   dispose() { this.tl?.dispose(); this.rig?.dispose(); this.root.traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const m of this.xm || []) { m.map?.dispose(); m.dispose(); } }
 }

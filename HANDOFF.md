@@ -77,6 +77,11 @@
 - **沒測到**：真的手機與顯示卡順不順、引擎聲聽起來像不像、不同網路之間的連線。
 
 ## 還沒做
+- 找過下一批車（12/31），還沒做，等使用者挑。Sketchfab 編號前八碼，全部 CC BY、沒標 NoAI、零件名稱沒有拆遊戲的痕跡：
+  - 建議先做：BJ40 `32e23077`（maxipub）、Bronco 1970 `85803c7c`、UAZ 469 `027fa204`、UAZ 452 `7d032b2a`（三台都是 zhe_kan）、GAZ-69 `c6452999`（petar.gachev，寫明可用在遊戲）、Willys 皮卡 1962 `43394652`（LxNazarov）。
+  - 其次：Hummer H2 `5cd3ea8e`（better_peter，寫明可用在遊戲）、Thar `66ee970b`（MB_Mahesh）。
+  - 窗戶不透明、沒內裝：K5 Blazer `d2a462c0`、Ramcharger `05706c6a`（bunnyuwuj）、Pinzgauer `133af4d9`（agt14032013）；虛構車款：日系皮卡 `67beae18`（DanielZhabotinsky）。
+  - 不能用：Suzuki SJ `b6fb9d40`、Santana `27e918a9`（標 CC BY，但作者寫只限私人使用、不要散布）；FJ40 `cbcbd901`（零件名稱是 `.rip`）；LC80／LC300 `97a931e9`、`30b7566b`（上傳者大量放各種車，來源不明）。
 - 六輪車（3 根軸）的程式還在，但現在沒有車用到；`data/snd/samurai.wav` 也沒有車用到。
 使用者說過不用每台先拍照，做好測完可以一次上線（只限 12/31 那批）。目前沒有指定下一台。
 

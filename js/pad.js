@@ -33,7 +33,7 @@ export function padNav(o) {
   /* ---- 選取框 ---- */
   function ring() { for (const e of all('.pf')) if (!on || !cur || e !== box(cur)) e.classList.remove('pf'); if (on && cur) box(cur).classList.add('pf'); }
   function ensure(e) {
-    const s = scr(e), h = e.closest('.cars'); if (h && h.scrollWidth > h.clientWidth + 2) { const a = e.getBoundingClientRect(), b = h.getBoundingClientRect(); h.scrollLeft += (a.left + a.right - b.left - b.right) / 2; }
+    const s = scr(e), h = e.closest('.cars,.pre'); if (h && h.scrollWidth > h.clientWidth + 2) { const a = e.getBoundingClientRect(), b = h.getBoundingClientRect(); h.scrollLeft += (a.left + a.right - b.left - b.right) / 2; }
     if (!s) return; const V = view(s, e), r = R(e), m = 14; if (r.top < V.top + m) s.scrollTop -= V.top + m - r.top; else if (r.bottom > V.bottom - m) s.scrollTop += Math.min(r.bottom - V.bottom + m, r.top - V.top - m);
   }
   function focus(e) { cur = e || null; if (cur) { key = keyOf(cur); if (zone(cur) === 'body') mem.body = key; if (on) ensure(cur); } ring(); hint(); }

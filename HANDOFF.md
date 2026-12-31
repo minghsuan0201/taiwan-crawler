@@ -23,6 +23,7 @@
 
 **Comanche、Patriot、Haflinger 重做（同一分支，還沒上線）**：`comanche-2.bin` 0.94 MB、`patriot-2.bin` 0.42 MB、`haflinger-2.bin` 0.61 MB，都從原始模型重轉。docs/js 還沒重建，重建後三個 `-1.bin` 可以拿掉。使用者的標準：整台一樣細、以實車為準、基準車是 Bronco 和 Defender（細節在 `/mnt/project-files/crawler-tools/car-detail-standard.md`）。
 - 內裝：這三台原始模型的車內太粗，改用新的 `js/cabkit.js`（車款表 `int.fine`）：儀表台、出風口、音響、空調、手套箱、門板、有車線的座椅、踏板、排檔桿、遮陽板、安全帶。Haflinger 用鐵皮儀表板（`metal`）、鐵管座椅（`stool`）和貨台長椅（`cargo`）。材質都是車身本來就有的，繪製次數沒增加。
+- 原廠輪框：這四台改用 `js/rimkit.js` 的 `RIMS`（盤面是連續高度圖，孔有翻邊和厚度，螺帽、中心蓋、氣嘴、配重塊）。Range Rover 照 1973 年實車做 Rostyle；Haflinger 輪框跟帆布同色。`rcol: 'rim'` 是銀漆，每輪多一次繪製。共用的改裝輪框（carkit.js 的 wheelKit）沒有動。車身檔裡的 `wheel` 群組只剩 `x.rim` 還在用。
 - Range Rover 補了時鐘、暖氣拉桿、按鍵、卡帶音響（`rrDash`）；木紋是 `carkit.js` 的 `burl` 材質用算的，不用貼圖，**還沒在真的瀏覽器跑過，要看主控台有沒有著色器錯誤**。水箱罩橢圓牌不放原廠標誌。
 - Comanche：後面改成葉片彈簧（跟說明和實車一致，`leaf: 1`，只影響外觀），避震上端放低（`X.comanche.st`），以前圈簧會穿出車斗地板。輪圈改用原始模型的，`wheel.off` 讓碟盤往裡退。乘客坐低一點（`int.rh`），以前安全帽會穿出車頂。
 - Patriot：照實車整台同色、橫條水箱罩（原始模型是車主改的黑車頂、方格水箱罩、引擎蓋擋板）。黑車頂可以在塗裝裡自己選。頭燈三個反光碗、兩顆圓尾燈、備胎蓋 PATRIOT。

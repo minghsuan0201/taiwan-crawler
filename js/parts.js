@@ -6,10 +6,31 @@ export const RIM = { stock: {}, split: { style: 'split', n: 5, open: .78, hub: .
 const ball = (K, mat, r, x, y, z, s) => K.add(mat, new THREE.SphereGeometry(r, Kit.q < 1 ? 10 : 18, Kit.q < 1 ? 7 : 12), { at: [x, y, z], s });
 /** 車頂座標：z0,z1 範圍、w 半寬、y 架面高 */
 function roof(B) { const c = B.D.cab, yT = itp(c.roof, c.At); return { z0: c.At + .12, z1: c.Rt - .06, w: B.cabX(c.At + .12, yT) - .06, y: yT + .13, yT }; }
+/** 車身右側外皮：從 x 正方向看進去，(z, y) 那點最外面在哪；沒有東西就回傳 null（skin：不是車漆也算沒有，出口才不會開在燈或保桿上）。後照鏡、天線、門縫不算 */
+function side(K, z0, z1, y0, y1) {
+  const T = []; for (const [k, b] of K.b) { if (k === 'steel' || k === 'line' || k === 'chrome') continue; const p = b.p, no = (K.sk || []).filter(q => q[0] === k), ok = k === 'paint' || k === 'roof' || k === 'hood'; for (let i = 0; i < p.length; i += 9) { if (Math.max(p[i], p[i + 3], p[i + 6]) < .3 || no.some(q => i >= q[1] && i < q[2])) continue; const a = Math.min(p[i + 2], p[i + 5], p[i + 8]), c = Math.max(p[i + 2], p[i + 5], p[i + 8]), d = Math.min(p[i + 1], p[i + 4], p[i + 7]), e = Math.max(p[i + 1], p[i + 4], p[i + 7]); if (c >= z0 && a <= z1 && e >= y0 && d <= y1) T.push([a, c, d, e, p, i, ok]); } }
+  return (z, y, skin) => { let x = null, sk = false; for (const [a, c, d, e, p, i, ok] of T) { if (z < a || z > c || y < d || y > e) continue; const u1 = p[i + 5] - p[i + 2], v1 = p[i + 4] - p[i + 1], u2 = p[i + 8] - p[i + 2], v2 = p[i + 7] - p[i + 1], u = z - p[i + 2], v = y - p[i + 1], D = u1 * v2 - u2 * v1; if (Math.abs(D) < 1e-9) continue; const s = (u * v2 - u2 * v) / D, t = (u1 * v - u * v1) / D; if (s < -1e-4 || t < -1e-4 || s + t > 1.0002) continue; const q = p[i] + (p[i + 3] - p[i]) * s + (p[i + 6] - p[i]) * t; if (x === null || q > x) { x = q; sk = ok; } } return skin && !sk ? null : x; };
+}
+/** 涉水喉：從葉子板側面伸出來，貼著前柱上到車頂。每台車的外皮都用量的，現成車身和平頭車才貼得住 */
+export function snorkel(K, B, yT) {
+  const D = B.D, c = D.cab, r = .034, X = side(K, c.A - .7, c.At + .4, c.yA - .6, yT + .1), H = c.At - c.A, V = yT - c.yA;
+  /* 出口：往前找到第一塊平的側板；平頭車前柱前面就是車頭，會退到前柱下面 */ let z0 = c.A - .34, y0 = 0, x0 = null;
+  for (; z0 < c.A + .4 && x0 === null; z0 += .03) for (let y = Math.min(D.top[0][1], c.yA) - .10; y > c.yA - .45; y -= .03) { const L = [[0, 0], [-.07, 0], [.07, 0], [.14, 0], [0, .05], [0, -.06]].map(([a, b]) => X(z0 + a, y + b, 1)); if (L.some(v => v === null) || Math.max(...L) - Math.min(...L) > .035) continue; x0 = L[0]; y0 = y; break; }
+  if (x0 === null) { z0 = c.A + .1; y0 = c.yA - .2; x0 = X(z0, y0) ?? D.hw; } else z0 -= .03;
+  /* 前柱上取點：先找到這個高度前柱外側的前緣（再往前就是擋風玻璃，會量到車子中間去），管子外緣貼著外皮 */ const P = [[x0 - .05, y0, z0], [x0 + r + .006, y0 + .004, z0 + .004]], N = 6, S = [];
+  for (let i = 0; i <= N; i++) { const t = .04 + .90 * i / N, y = c.yA + V * t, zp = c.A + H * t; for (let z = zp - .10; z < zp + .26; z += .015) { const u = X(z, y), v = X(z + .05, y); if (u === null || v === null || Math.abs(v - u) > .025 || v < x0 - .32) continue; z += .028; const L = [-.02, 0, .03].map(d => X(z + d, y)).filter(q => q !== null); S.push([Math.max(...L) + r + .002, y, z]); break; } }
+  for (let i = 1; i < S.length - 1; i++) S[i][0] = Math.max(S[i][0], (S[i - 1][0] + S[i + 1][0]) / 2 - .03); /* 量到縫裡的點拉回來 */
+  for (let i = 1; i < S.length; i++) S[i][2] = Math.max(S[i][2], S[i - 1][2]); /* 往上只會往後，不要忽前忽後 */
+  const G = S.filter(p => p[1] > y0 + .06 && p[2] > z0 - .2); P.push(...G); const e = P[P.length - 1], n = e[1] < yT - .1 ? yT - .1 : e[1]; P[P.length - 1] = [e[0], n, e[2]]; P.push([e[0], yT + .08, e[2] + .012]);
+  K.tube('trim', P, r, { bend: .06, seg: 12 }); K.cyl('trim', .050, .046, .022, 'x', x0 + .008, y0, z0, { seg: 18 }); /* 出口座 */
+  for (const q of [G[1], G[G.length - 2]]) if (q) K.box('trim', .055, .026, .085, q[0] - r - .006, q[1], q[2], { r: .008 }); /* 固定座 */
+  const [x, , z] = P[P.length - 1]; K.box('trim', .10, .13, .10, x, yT + .13, z - .01, { r: .03 }); for (let i = 0; i < 4; i++) K.box('line', .08, .008, .004, x, yT + .09 + i * .025, z - .062, {});
+  return { P, X };
+}
 export function parts(K, B, m, base) {
   const D = B.D, c = D.cab, q = roof(B), { z0, z1, w, yT } = q, yr = q.y, zm = (z0 + z1) / 2, L = z1 - z0;
   if (m.slide) { const y0 = D.sill - .03, a = .42, b = D.L - .42, h = D.hw; K.tube('steel', [[h - .02, y0, a], [h + .07, y0, a + .12], [h + .07, y0, b - .12], [h - .02, y0, b]], .034, { m: 1 }); K.tube('steel', [[h - .03, y0 + .01, a + .06], [h - .03, y0 + .01, b - .06]], .026, { m: 1 }); for (const t of [.12, .37, .63, .88]) K.rod('steel', [.42, y0 + .04, a + (b - a) * t], [h + .05, y0, a + (b - a) * t], .022, { m: 1 }); }
-  if (m.snork) { const x = D.hw + .02, zA = c.A + .02, xa = B.cabX(c.At, yT) + .05; K.tube('trim', [[x - .06, D.top[0][1] - .16, zA - .32], [x + .015, c.yA + .02, zA - .10], [xa, yT - .02, c.At + .02], [xa, yT + .08, c.At + .03]], .034, { bend: .06 }); K.box('trim', .10, .13, .10, xa, yT + .13, c.At + .01, { r: .03 }); for (let i = 0; i < 4; i++) K.box('line', .08, .008, .004, xa, yT + .09 + i * .025, c.At - .042, {}); }
+  if (m.snork) snorkel(K, B, yT);
   const rack = ['rack', 'gear', 'tent', 'board', 'canoe', 'bike', 'box'].includes(m.top); let top = yT + .02;
   if (rack) { for (const y of [yr, yr + .07]) K.tube('trim', [[0, y, z0], [w, y, z0], [w, y, z1], [0, y, z1]], .014, { m: 1, bend: .08 }); for (let i = 0; i <= 6; i++) K.box('trim', w * 2, .018, .045, 0, yr, z0 + L * i / 6, {}); for (const z of [z0 + .1, zm, z1 - .1]) K.rod('trim', [w - .01, yr, z], [w + .02, yT - .01, z], .014, { m: 1 }); for (const z of [z0, z0 + L * .33, z0 + L * .67, z1]) K.rod('trim', [w * (z === z0 || z === z1 ? .5 : 1), yr, z], [w * (z === z0 || z === z1 ? .5 : 1), yr + .07, z], .009, { m: 1 }); top = yr + .02; }
   if (m.top === 'gear') { K.box('amber', .26, .05, Math.min(1.05, L * .8), w - .20, top + .025, zm, { r: .02 }); K.box('orange', .26, .02, Math.min(1.05, L * .8) * .98, w - .20, top + .065, zm, { r: .008 }); K.box('gloss', .40, .20, Math.min(.5, L * .4), -w + .28, top + .10, z1 - .30, { r: .03 }); K.box('trim', .42, .03, Math.min(.52, L * .41), -w + .28, top + .17, z1 - .30, { r: .012 }); for (const d of [-.10, .10]) K.box('metal', .05, .05, .012, -w + .28 + d, top + .15, z1 - .30 - Math.min(.26, L * .2), { r: .004 });

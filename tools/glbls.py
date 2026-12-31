@@ -31,7 +31,7 @@ def W(i,M,out):
 out=[];W(g['scenes'][0]['nodes'][0],np.eye(4),out)
 for n,M in out:
   p=g['meshes'][n['mesh']]['primitives'][0];P=acc(p['attributes']['POSITION'])@M[:3,:3].T+M[:3,3];I=acc(p['indices']).reshape(-1,3).astype(int)
-  m=g['materials'][p['material']];t=m['pbrMetallicRoughness'].get('baseColorTexture')
+  m=g['materials'][p['material']];t=m.get('pbrMetallicRoughness',{}).get('baseColorTexture')
   if not t: print(n['name'],P.min(0).round(3),P.max(0).round(3),m['name'],'塊',len(comps(n)[0]));continue
   v=g['bufferViews'][g['images'][g['textures'][t['index']]['source']]['bufferView']];o=v.get('byteOffset',0)
   im=np.array(Image.open(io.BytesIO(B[o:o+v['byteLength']])).convert('RGBA'));uv=acc(p['attributes']['TEXCOORD_%d'%t.get('texCoord',0)])[I].mean(1)%1

@@ -1,6 +1,6 @@
 /* 現成車身的加工：照實車照片，用程式把門縫、壓筋、字、燈具細節貼在模型表面上。全部併進原本的材質，不多下載、不多畫幾批 */
 import * as THREE from 'three';
-import { Kit, V3, PI, cl } from './carkit.js';
+import { Kit, V3, PI, cl } from './carkit.js'; import { twin, disc } from './wheels.js';
 /** 查車身表面：從外面往裡看，回傳最外層那一點和法線。side(z,y,左右)、front/back(x,y)、top(x,z) */
 export function surf(K, mats = ['paint', 'hood', 'trim', 'gloss']) {
   const T = [], C = .06, G = [new Map(), new Map(), new Map()];
@@ -33,25 +33,6 @@ export function lamp(K, x, y, z, r, o = {}) {
 }
 /** 一顆六角螺絲（朝 ax 方向） */
 export const bolt = (K, x, y, z, ax = 'z', r = .009, o = {}) => { if (Kit.q >= 1) K.cyl(o.mat || 'steel', r, r * .92, .009, ax, x, y, z, { m: o.m ?? 1, seg: 6 }); };
-/** 軍用鋼圈：碟盤一圈橢圓孔、凸出的輪轂和螺帽。孔是真的鏤空 */
-export function steelie(K, rr, h, m, o = {}) {
-  const L = Kit.q < 1, N = o.n || 10, X = r => { const t = r / rr; return h * (o.off ?? .50) + (t > .86 ? .030 * (t - .86) / .14 : t > .50 ? -.022 * Math.sin((t - .50) / .36 * PI) : 0); }, a = rr * .62, b = rr * .84, c = (a + b) / 2, H = (b - a) / 2 * .92, wd = o.wd || .60, S = L ? 4 : 8, M = L ? 24 : 60, pt = (r, t, d = 0) => [X(r) - d, Math.cos(t) * r, Math.sin(t) * r], ring = (r, d) => Array.from({ length: M + 1 }, (_, i) => pt(r, i / M * 2 * PI, d));
-  K.grid(m, [rr * .985, rr * .95, rr * .90, b].map(r => ring(r))); K.grid(m, [a, rr * .55, rr * .50, rr * .36].map(r => ring(r)));
-  const e = r => { const q = (r - c) / H; return Math.abs(q) >= 1 ? 0 : PI / N * wd * Math.sqrt(1 - q * q); }, V = Array.from({ length: S + 1 }, (_, i) => c - H * Math.cos(i / S * PI)), E = [a, ...V, b];
-  for (let k = 0; k < N; k++) { const t0 = k / N * 2 * PI, t1 = (k + 1) / N * 2 * PI; K.grid(m, E.map(r => { const A = t0 + e(r), B = t1 - e(r); return [0, 1, 2, 3].map(j => pt(r, A + (B - A) * j / 3)); })); const O = [...V.map(r => [r, t0 + e(r)]), ...V.slice(0, -1).reverse().map(r => [r, t0 - e(r)])]; K.grid(m, O.map(([r, t]) => [pt(r, t), pt(r * .998 + c * .002, t, .012)])); }
-  const x = X(rr * .4); K.cyl(m, rr * .37, rr * .35, .022, 'x', x + .006, 0, 0, { seg: L ? 18 : 36 }); K.cyl('steel', rr * .215, rr * .195, .050, 'x', x + .036, 0, 0, { seg: L ? 14 : 28 }); K.cyl('steel', rr * .13, rr * .12, .018, 'x', x + .066, 0, 0, { seg: L ? 12 : 22 }); for (let i = 0; i < 5; i++) { const t = i / 5 * 2 * PI + .3; K.cyl('metal', .0125, .0115, .024, 'x', x + .026, Math.cos(t) * rr * .288, Math.sin(t) * rr * .288, { seg: 6 }); if (!L) K.cyl('steel', .006, .006, .012, 'x', x + .042, Math.cos(t) * rr * .288, Math.sin(t) * rr * .288, { seg: 8 }); }
-  if (!L) { K.rod('steel', [x + .012, Math.cos(.95) * rr * .80, Math.sin(.95) * rr * .80], [x + .045, Math.cos(.95) * rr * .72, Math.sin(.95) * rr * .72], .004, { seg: 6 }); for (let i = 0; i < 6; i++) { const t = i / 6 * 2 * PI; K.cyl('metal', .005, .005, .006, 'x', x + .063, Math.cos(t) * rr * .165, Math.sin(t) * rr * .165, { seg: 6 }); } }
-}
-/** 五幅雙肋鋁圈：正面車亮、側面深灰，中間有蓋和五顆螺帽 */
-export function alloy(K, rr, h, m) {
-  const L = Kit.q < 1, ri = rr - .020, X = r => h * .60 - .020 * Math.sin(cl(r / ri) * PI) + .016 * cl(r / ri) ** 3, r0 = .038;
-  for (let k = 0; k < 5; k++) { const a = k / 5 * 2 * PI, C = Math.cos(a), S = Math.sin(a), at = o => (u, v, d) => [X(Math.hypot(u, v)) + o + d, u * C - v * S, u * S + v * C];
-    const O = i => [[r0, -.022 + i * .3], [.080, -.034 + i], [.125, -.031 + i], [ri * .80, -.044 + i], [ri - i, -.066 + i], [ri + .002 - i, 0], [ri - i, .066 - i], [ri * .80, .044 - i], [.125, .031 - i], [.080, .034 - i], [r0, .022 - i * .3]], H = i => [[.112 - i, -.006 - i * .5], [ri * .80, -.020 - i], [ri * .925 + i, -.031 - i], [ri * .925 + i, .031 + i], [ri * .80, .020 + i], [.112 - i, .006 + i * .5]];
-    K.plate('line', O(0), [H(0)], .026, at(-.030), { bevel: L ? 0 : .002 }); K.plate(m, O(.0028), [H(.0022)], 0, at(-.0005)); }
-  const n = L ? 28 : 60, ring = (r, x) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n * 2 * PI; return [x, Math.cos(t) * r, Math.sin(t) * r]; }), xe = X(ri); K.grid(m, [ring(rr - .003, xe + .010), ring(ri + .004, xe + .006), ring(ri - .006, xe - .002)]); K.grid('line', [ring(ri - .006, xe - .002), ring(ri - .006, xe - .030)]);
-  const x = X(.05); K.cyl('line', .078, .074, .030, 'x', x - .022, 0, 0, { seg: L ? 16 : 32 }); K.cyl('line', .036, .033, .022, 'x', x + .004, 0, 0, { seg: L ? 14 : 28 }); K.ring(m, .0345, .0022, 'x', x + .014, 0, 0, { seg: L ? 14 : 28, ts: 6 });
-  for (let i = 0; i < 5; i++) { const t = (i + .5) / 5 * 2 * PI, y = Math.cos(t) * .057, z = Math.sin(t) * .057; K.cyl('line', .0125, .0125, .004, 'x', x - .006, y, z, { seg: 12 }); K.cyl(m, .0088, .0080, .016, 'x', x, y, z, { seg: 6 }); }
-}
 const fil = (P, r) => { const o = [P[0]]; for (let i = 1; i < P.length - 1; i++) { const [a, b, c] = [P[i - 1], P[i], P[i + 1]], la = Math.hypot(a[0] - b[0], a[1] - b[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]), q = Math.min(b[2] ?? r, la * .45, lc * .45); for (let k = 0; k <= 4; k++) { const t = k / 4, u = 1 - t; o.push([0, 1].map(j => u * u * (b[j] + (a[j] - b[j]) * q / la) + 2 * u * t * b[j] + t * t * (b[j] + (c[j] - b[j]) * q / lc))); } } o.push(P[P.length - 1]); return o; };
 const both = f => { for (const s of [-1, 1]) f(s); };
 
@@ -85,7 +66,7 @@ export const thar = {
     for (const y of [.76, 1.13]) { const h = a(.53, y); if (h) { K.cyl('trim', .014, .014, .070, 'y', .545, y, h.p[2] + .012, { seg: 12 }); F.pod(K, 'trim', .110, .044, .018, .488, y, h.p[2] + .008, { m: 0, e: 5 }); } }
     F.pod(K, 'trim', .060, .040, .044, -.300, 1.300, 3.098, { m: 0, e: 3 }); K.rod('trim', [-.300, 1.300, 3.122], [-.055, 1.395, 3.098], .006, { seg: 6 }); K.rod('trim', [-.200, 1.310, 3.108], [.120, 1.445, 3.088], .005, { seg: 6 });
   },
-  face: (K, rr, h, m) => alloy(K, rr, h, m)
+  face: (K, rr, h, m) => twin(K, rr, h, m)
 };
 
 /* ---- Pinzgauer 710（軟篷四輪） ---- */
@@ -111,5 +92,5 @@ export const pinz = {
     K.box('trim', .400, .030, .026, .660, .998, 3.156, { m: 1, r: .005 }); /* 原模型這條飾條是歪的，蓋過去 */ for (const x of [.52, .72]) { K.cyl('trim', .012, .012, .10, 'x', x, 1.002, 3.160, { m: 1, seg: 10 }); F.pod(K, 'trim', .060, .075, .014, x, 1.040, 3.156, { e: 5 }); }
     if (!md?.flap) K.soft('flap', () => { K.box('rubber', .270, .250, .012, .735, .440, 2.955, { m: 1, r: .005 }); K.box('steel', .270, .028, .020, .735, .555, 2.952, { m: 1, r: .004 }); });
   },
-  face: (K, rr, h, m) => steelie(K, rr, h, m, { n: 10 })
+  face: (K, rr, h, m) => disc(K, rr, h, m, { n: 10 })
 };

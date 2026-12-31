@@ -8,6 +8,13 @@
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
 - 目前沒有做到一半的東西。
 
+## 車子細緻度統一（分支 `claude/cars-detail-1`，從 `claude/release-25-plus3` 649985a 開，還沒上線）
+使用者要所有車一樣細緻、一樣真實，標準是新 Bronco 和 Defender 110。分四批，每批附對照照片。
+- 第一批做完：Thar、Pinzgauer。原始模型本身就缺這些細節，所以照實車照片用程式補（`js/cardress.js`），車身檔沒換。Thar 另外蓋掉後側窗角的凹痕、前擋和雨刷板的破邊。
+- 輪框重畫（`js/wheels.js`）：7 款改裝輪框，和 Thar、Pinzgauer、老 Bronco、BJ40、Willys 老皮卡、Ramcharger、H2、管架車、K5、UAZ-469、UAZ-452、GAZ-69、Niva、TJ 的原廠輪框。
+- 要在瀏覽器看：兩台的門縫會不會閃、頭燈夜裡亮起來的樣子、車內往外看前擋上緣、換每一款輪框、輪框顏色、朋友車的輪框。
+- 接下來：9 台小修（Raptor、BJ40、Defender 90、UAZ-452、三代 Land Rover、H2、Niva、K5、Ramcharger）→ Pajero、Willys 老皮卡 → 得利卡。
+
 ## 下一次上線（分支 `claude/release-30-smooth`，還沒上線，25 台）
 **這次不放新車**（12/31 晚上使用者決定）：新車轉檔時細節刪太多（車名字樣、銘牌、車頂線條、內裝顏色），看起來像玩具車。1989 Hilux 不做了；Comanche、1985 兩門 Range Rover、UAZ Patriot、Haflinger 700 AP 要從原始模型重轉，舊的做法和車檔留在分支 `claude/new-cars-hold`（不含 Hilux），原始模型在 `claude/elegant-hopper-yvi9r3` 的 `raw/`。**不要把有 raw/ 的分支合進 main**，公開 repo 會永久多 100 多 MB。
 - 這個分支跟線上一樣是 25 台，新車的車款、排序、聲音、作者名單、說明、車身檔、轉檔表和只給新車用的程式選項都拿掉了。朋友送來不認識的車款代號會換成 TJ（`js/net.js` cleanCar）。

@@ -64,6 +64,7 @@ export const STYLE = {
   /* 原廠 */
   h2: (K, rr, h, m) => cast(K, rr, h, m, { n: 7, hub: .094, lip: .024, legs: V(.100, .092, .0085, .0105), c: { nolug: 1, cap: .078, dome: m } }),
   beadlock: (K, rr, h, m) => cast(K, rr, h, m, { n: 8, hub: .072, legs: [{ w: [[0, .022], [.5, .019], [1, .031]], crown: .003, pocket: [.24, .88, .50], dep: .032 }], c: { lug: 6 } }),
+  dakar: (K, rr, h, m) => cast(K, rr, h, m, { n: 6, hub: .078, lip: .022, legs: V(.13, .40, .0145, .0135), c: { lug: 6, cap: .040, dome: m } }),
   canyon: (K, rr, h, m) => cast(K, rr, h, m, { n: 5, hub: .068, legs: [{ w: [[0, .038], [.45, .036], [1, .052]], crown: .007, dep: .034 }], c: { cap: .032 } }),
   wagon: (K, rr, h, m) => disc(K, rr, h, m, { n: 8, a: .52, b: .86, wd: .66, p: 4, crease: .010, cap: .055, boss: .42 }),
   dog: (K, rr, h, m, W) => disc(K, rr, h, m, { n: W.n || 10, a: .74, b: .89, wd: W.wd || .42, crease: .018, cap: W.cap, lug: W.lug, boss: .40 }),

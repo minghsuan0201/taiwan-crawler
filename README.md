@@ -20,6 +20,6 @@
 本機執行：在這個資料夾執行 `python3 -m http.server`，再開 `http://localhost:8000`
 
 ## 資料來源
-內政部 20 公尺網格數值地形模型（經 OsmHackTW/terrain-rgb）；Copernicus Sentinel-2；ESA WorldCover 2021（CC BY 4.0）；© OpenStreetMap contributors；Overture Maps。3D 引擎 three.js（MIT）。
+內政部 20 公尺網格數值地形模型（經 OsmHackTW/terrain-rgb）；Copernicus Sentinel-2；ESA WorldCover 2021（CC BY 4.0）；© OpenStreetMap contributors；Overture Maps。3D 引擎 three.js（MIT）。Defender 90 車身模型：「Land Rover Defender 90 Lowpoly」，作者 [kekomag](https://sketchfab.com/3d-models/land-rover-defender-90-lowpoly-88e5f30687ec4d508cebafa876e014d6)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，有修改（拆件、換材質、減面）。
 
 車名與商標屬各原廠所有，本專案為非官方的個人作品。

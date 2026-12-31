@@ -4,9 +4,9 @@
 
 ## 目前狀態
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
-- **線上版是 20 台車**，最後一次上線是四門 Bronco（commit `29cc479`，12/31），有變的線上檔案比對過，跟 `docs/` 一樣。
+- **線上版是 20 台車**，最後一次上線是新 Defender（commit `406ce26`，12/31），有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
-- **新 Defender 做好、測過，照片已給使用者看，等使用者說「上線」**。原始碼在 main，`docs/js` 還是舊的。
+- 目前沒有做到一半的東西。下一台照清單是 Patrol（模型來源不清楚，要先查）或得利卡。
 
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
@@ -26,9 +26,9 @@
 - **沒測到**：真的手機與顯示卡、不同網路之間的連線、真的 RC 開一段路。
 - 小瑕疵：駕駛座看左前柱，有一條很細的虛線透光。
 
-## 新 Defender 110（等使用者說好才上線）
+## 新 Defender 110（已上線）
 - 模型：PROJECT CAR90（samuelcarvalho）「Land Rover Defender - Edition Grasmere Green」，CC BY 4.0，沒有 NoAI 標籤，標籤寫 Blender、說明寫可給遊戲開發用；沒寫是不是全部自己建的。作者已寫在操作說明與 README。
-- 轉檔：`node tools/carpack.mjs defender 來源.glb` → `data/car/defender-1.bin`（1.16 MB）。上線前可以直接重轉，上線後要換檔名。原檔 68 萬面，小零件在 `R` 那張表逐項減面；零件對照在 `defn()`，沒列到的就丟掉（字樣、廠徽、車牌、座椅、煞車、備胎蓋）。`LIST=零件編號` 可以列出每塊的範圍。
+- 轉檔：`node tools/carpack.mjs defender 來源.glb` → `data/car/defender-1.bin`（1.16 MB），已上線，再改內容要換檔名。原檔 68 萬面，小零件在 `R` 那張表逐項減面；零件對照在 `defn()`，沒列到的就丟掉（字樣、廠徽、車牌、座椅、煞車、備胎蓋）。`LIST=零件編號` 可以列出每塊的範圍。
 - 規格沒改。座椅與儀表台位置往後移，駕駛座才看得到後照鏡；`int.fz` 是新加的，設車內地板後緣。
 - 測過：20 台都能載入、其他 19 台外形雜湊不變；車損與還原、石頭穿模（含 RC）、跟 Jimny 互撞、拖貨拖車、每個配件、兩人連線互看互撞、離線、從線上版更新、手機低畫質進遊戲、真實地形四個地點各 30 秒沒翻沒卡。
 - 三角形：電腦 219k→203k，手機 174k→182k（多約 5%）。
@@ -60,7 +60,7 @@
 |---|---|---|
 | Gladiator | `3d-models/jeep-gladiator-2019-3036e734a0944821aca8d4434abf4936` | 完成，已上線 |
 | Bronco | `3d-models/bronco-car-animation-red-0f5a7d85d82540ab9436527fb8bbe4f7` | 完成，已上線 |
-| 新 Defender | `3d-models/land-rover-defender-edition-grasmere-green-b7596dc0abc749c3b076d1f830715a54` | 做好了，等上線 |
+| 新 Defender | `3d-models/land-rover-defender-edition-grasmere-green-b7596dc0abc749c3b076d1f830715a54` | 完成，已上線 |
 | Patrol | `3d-models/nissan-patrol-y60-2443ad8459e144edb02b063510b1a6be` | 來源不清楚，要先查 |
 | 得利卡 | `3d-models/mitsubishi-delica-9c23175b6f034fe292c0b5cdfddaa11a` | |
 | Hummer H1 | `3d-models/hummer-h1-retry-school-580511d3b2df43f2bd2edda79655428c` | |

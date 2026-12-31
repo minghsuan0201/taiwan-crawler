@@ -1,0 +1,10 @@
+import { split } from './_util.mjs';
+const s = 1.0948, sx = 1.13, R = .403, y0 = .4314, zf = 1.5537;
+const wheel = p => { if (p.c[0] > 0 || p.c[2] > 1) return null; const V = p.V, r = v => Math.hypot(V[v][1] - R, V[v][2]), T = p.T.filter(t => Math.max(...t.map(r)) < .245); return ['metal', 'wheel', { o: [p.lo[0] + 1 + .012, R, 0], e: .0012 }, T]; };
+const body = p => split(p, [[(c, n) => c[2] < .75 && n[1] > .5 && c[1] > 1.03 && Math.abs(c[0]) < .76, 'hood']], ['paint']), T = (k, o = { e: .002, re: .8 }, t = '') => [k, t, o];
+export default { out: 's3-1', by: 'Land Rover Series III, m8mazay, CC BY 4.0, https://sketchfab.com/3d-models/land-rover-series-iii-ca52577d95004b1db1b0c10861bbf9cd (modified)', m: [-sx, 0, 0, 0, 0, s, 0, 0, 0, 0, -s, 0, .46131 * sx, R - y0 * s, zf * s, 1], e: .0015,
+  see: { glass: /^glass/, skip: /wheels|chairs|dashboard|pedal|lever|switch|button|glove|floor|transmission|exhaust|lower_box|base_low|wheel_low|tent|bag|box_low_adv|canister|cables|hooks|fence|advanced_roof/ },
+  inner: (c, m) => c[2] > .70 && c[2] < 3.68 && c[1] > .66 && (Math.abs(c[0]) > .66 ? m[0] * c[0] > 0 : m[1] > 0 || c[2] > 3.5),
+  rules: [[/wheels_low/, wheel], [/chairs|dashboard|pedal|lever|switch|button|glove|floor|transmission|exhaust|lower_box|base_low|\|wheel_low|tent|bag|box_low_adv|canister|cables|hooks|fence|advanced_roof|back_number/, null],
+    [/^glass/, T('glass', { e: .001 })], [/roof_low_base/, T('roof', { e: .0015 })], [/^base_material/, body], [/mirrors/, p => p.w[0] > .3 ? null : T('gloss', { e: .002, re: .8 }, 'mirror')], [/front_lights/, T('chrome')], [/front_turn/, p => p.c[1] > .95 ? T('drl') : T('turn')], [/back_lights/, p => p.c[1] > 1.1 ? T('turn') : T('tail')],
+    [/grid_low/, T('metal', { e: .003, re: .7 }, 'grille')], [/bumper_low/, p => p.c[2] < 0 ? T('metal', { e: .002 }, 'bumpF') : T('metal', { e: .002 })], [/land_rover/, T('gloss', { e: .001 }, 'name')], [/front_box|back_box/, T('gloss', { e: .002 })], [/lower_side|body_low/, T('paint', { e: .002 })], [/little_windows/, T('paint', { e: .003, re: .8 })], [/wipers/, T('gloss')], [/./, T('steel', { e: .002, re: .8 })]] };

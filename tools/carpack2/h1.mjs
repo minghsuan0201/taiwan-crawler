@@ -1,0 +1,8 @@
+import { split } from './_util.mjs';
+const s = 1.0607, sx = 1.035, F = 'bumpF', wf = p => p.c[0] < 0 && p.c[2] < 1, W = (k, o) => p => wf(p) && p.lo[0] < -1.0 && p.w[2] < .60 ? [k, 'wheel', { o: [-1.219 + 1, .468, 0], ...o }] : null;
+const body = p => Math.abs(p.c[0]) > 1.13 && p.c[1] > 1.3 && p.c[2] < 1.3 ? ['trim', 'mirror', { e: .003 }] : split(p, [[(c, n) => c[2] > .62 && c[1] > 1.80 && n[1] > .30, 'roof'], [(c, n) => c[2] < .82 && n[1] > .45 && c[1] > 1.10 && Math.abs(c[0]) < .85, 'hood']], ['paint']);
+export default { out: 'h1-1', by: 'Hummer H1 (Retry School), voxel_cg, CC BY 4.0, https://sketchfab.com/3d-models/hummer-h1-retry-school-580511d3b2df43f2bd2edda79655428c (modified)', m: [sx, 0, 0, 0, 0, s, 0, 0, 0, 0, s, 0, -.0043 * sx, .9027 * s + .468, 1.562 * s, 1], e: .0032,
+  see: { glass: /^Glass/, skip: /Wheel_D|D31|P1_|N1_|D21|D22|Cylinder/ }, inner: (c, m) => c[2] > .92 && c[2] < 2.75 && c[1] > .75 && (Math.abs(c[0]) > .7 ? m[0] * c[0] > 0 : m[1] > 0 || Math.abs(m[2]) > .5),
+  rules: [[/Material.006\|Wheel_D/, W('metal', { e: .0012 })], [/Material.003\|Wheel_D/, W('gloss', { e: .002, re: .8 })], [/Wheel_D|D31|\|P1_|\|N1_|\|D21|\|D22|\|Cylinder/, null], [/^Glass/, ['glass', '', { e: .001 }]],
+    [/Light_1/, p => ['turn', '', { e: .0015, re: .8 }]], [/Light_2/, ['tail', '', { e: .0015, re: .8 }]], [/^Material\|/, null], [/AddOnJ/, ['steel', F, { e: .0025, re: .8 }]],
+    [/^Material.006\|Sphere/, ['paint', '', { d: 1, e: .002, re: .8 }]], [/^Material.006\|D29/, ['inter', 'lining', { e: .004 }]], [/^Material.00[156]/, body], [/^Material.00[234]/, p => p.hi[1] < .75 && Math.abs(p.c[0]) < .7 && p.hi[2] < 4.0 ? null : ['trim', '', { e: .0025, re: .8 }]]] };

@@ -54,7 +54,7 @@ export const FULL = { ...STOCK, tyre: 'mt', size: 2, lift: .05, wide: .05, lock:
 /** 競技車可以換的項目 */
 export const BUGGY = new Set(['rim', 'rimc', 'bead', 'letter', 'fin', 'decal', 'dcol', 'acc', 'glow', 'driver', 'flag', 'honk', 'plate', 'tyre', 'ballast', 'damp', 'trail']);
 /** 這台車用不到的項目：沒掛備胎、原廠就有雙鎖 */
-const BED = new Set(['raptor', 'gladiator', 'wpickup', 'comanche']), NOSP = new Set(['raptor', 'gladiator', 'h1', 'delica', 'niva', 'uaz452', 'gaz69', 'wpickup', 'comanche', 'h2', 'k5', 'ramch', 'rrover', 'patriot', 'haflinger']);
+const BED = new Set(['raptor', 'gladiator', 'wpickup']), NOSP = new Set(['raptor', 'gladiator', 'h1', 'delica', 'niva', 'uaz452', 'gaz69', 'wpickup', 'h2', 'k5', 'ramch']);
 export const fits = (c, k) => c.bug ? BUGGY.has(k) || k === 'roofc' && !!c.own : !(k === 'cover' && NOSP.has(c.id)) && !(k === 'ladder' && BED.has(c.id)) && !(k === 'lock' && c.lock[0] && c.lock[1]);
 /** 清單裡已經沒有的選項（例如拿掉的花俏塗裝）自動換回預設 */
 const fix = o => { for (const [k, , , L] of MODS) if (Array.isArray(L) && !L.some(q => q[0] === o[k])) o[k] = STOCK[k]; return o; };

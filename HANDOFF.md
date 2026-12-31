@@ -7,7 +7,31 @@
 - **線上版是 25 台車**：原本 14 台，12/31 又加了 11 台（見下面「12/31 加的 11 台」）。同一天使用者說刪掉沒有現成模型的 10 台（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj），已刪；要找回來看 commit `git log -- js/carmodel.js` 刪除前的版本。存檔或朋友選到被刪的車，會改成 Wrangler TJ（也是新玩家的預設車）。同一天早一點上線的：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
 - 12/31 晚上上線：涉水喉、搖桿選單、返回鍵、修圓四台、車色修正、暫停換車、卡住提示、分享預覽（見下一段）。
-- 上線後修的兩個小問題在下一段（還沒上線）。
+- 下一次上線是 `claude/release-29`（29 台，見下一段，還沒上線）。
+
+## 下一次上線（分支 `claude/release-29`，29 台，還沒上線）
+從線上版 main c280d9e 開，依序合進：
+1. `claude/optimize-round` 4469b27：優化一輪（每秒格數的框不再蓋住地名、座標、儀表、按鈕；`tools/slim.mjs` 讓 three 變小；存檔修補、下載重試等，見下面各段和 `NOTES.md`）。
+2. `claude/garage-pages` eefa472（已含 `claude/fix-swap-note` b9c4669）：車輛和改裝分兩頁；換車頁提示字移到標題列、換車時清掉舊車牌貼圖。
+3. 四台新車 `claude/rrover-detail` 2604eb8：Range Rover、Comanche、Patriot、Haflinger（重做過，用 `-2.bin`、`js/cabkit.js` 細內裝、`js/rimkit.js` 原廠輪框），沒有 1989 Hilux。這個分支是從舊的 release-30-smooth 開的，所以只拿它在 22325f6 之後的改動（不含 HANDOFF 和 docs），作者名單補進 `js/main.js` 說明。沒上線過的 `-1.bin` 四個拿掉了。
+4. 舊車細緻度 `claude/cars-detail-1` 到 2d2e2c0（最後合）：Thar、Pinzgauer、9 台小修、Raptor、Pajero、Willys 老皮卡、得利卡、輪框重畫（`js/cardress.js`、`js/wheels.js`）。也是只拿它在 `claude/release-25-plus3` 之後的改動。`js/cabkit.js` 兩邊是同一份；`js/carmodel.js` 的 `interior()` 保留得利卡的 `fine.A`、`wells`、`rear2`，同時 import `RIMS`（新車原廠輪框優先，`dress.face` 再蓋過去，舊車照 cars-detail 的）。
+5. 新加 `wells()`（`js/carmodel.js`）：車內地板、內裝的平面在輪胎範圍內切掉（輪胎內側往外、軸前後各一個半徑多 4 公分、高度到胎頂上 10 公分）。量過原本 11 台穿過輪胎：Raptor、H1、UAZ-452、GAZ-69、H2、K5、Ramcharger、Range Rover、Patriot（地板和內裝）、得利卡（內裝）。切完同步 `sk`（會讓開零件的範圍），車損測試過。量法：`/tmp/poke.mjs` 不在 repo，做法是車內材質取樣點落在輪胎圓柱裡就算；儀表台穿出車頭用「往前、往上都打不到車殼」，29 台沒有（Pinzgauer、Haflinger 量到的是車外飾條和窗內，看過圖不用修）。
+
+檢查（不用瀏覽器，都過）：`load`、`col`（29 台）、`order`、`snork`、`back`、`kitn 0..3`、`dmg`（29 台）、`crash`（四台新車和得利卡對 TJ）、`trail`（四台新車、得利卡、Pajero、Willys 老皮卡）、`block`、`steady`、`mapslice`、`gpu`。`padnav`、`dom`、`fpsbox` 要 jsdom，這次沒裝沒跑。
+每格成本（`cost.mjs 畫質 0 車`，地點 0）跟線上 c280d9e 比：繪製次數沒有一台超過線上最重的 Defender（超高 704）；Thar 多 10 次（+1.5%）。三角形：得利卡多 3%、Pajero 多 2%，新車 Comanche 超高 381 萬（線上最重 Defender 372 萬，多 2.4%），其他新車在線上車的範圍內。高、超高畫質沒動。
+網站 docs/ 109 MB（線上約 108 MB）。
+
+上線前用真的瀏覽器看：
+- 29 台都能選、出發、暫停換車；四台新車和重做的車外觀、車內（駕駛座看儀表台、前擋上緣）、夜裡頭燈。
+- Range Rover 的木紋（`burl` 用算的）主控台沒有著色器錯誤。
+- 11 台讓開輪胎的車：從車外低角度看輪拱、從駕駛座往下看，地板缺口不要太怪；開過石頭時輪胎往上壓也不穿地板。
+- 換每一款輪框（改裝輪框和四台新車原廠輪框）、輪框顏色。
+- 車輛頁和改裝頁：電腦、手機橫、手機直的排版，手把 RB／LB 換頁、LT／RT 換分類，改裝頁列出 29 台。
+- 每秒格數的框不蓋住地名、座標、儀表、按鈕。
+- 換車頁提示字在標題列、捲動還看得到；換車後車牌對。
+- 四種畫質各開一分鐘看每秒格數，跟線上比沒有變卡；高、超高畫質看起來跟線上一樣。
+- 兩人連線一台線上版一台新版；從線上版更新（`sw.js` 有換版本號）。
+上線用壓平的 commit（`git commit-tree`，不要整條分支歷史），不要帶 raw/。
 
 ## 車輛、改裝分頁（分支 `claude/garage-pages`，接在 `claude/fix-swap-note` 後面，還沒上線）
 - 選單變四頁：地點、車輛、改裝、天氣時間。車輛頁只選車和看規格；改裝頁寫著正在改哪台，左上角「← 換車」，性能和輪子兩類列出改完的規格跟原廠差多少。每台車各記各的改裝，存檔格式沒變（`S.tab` 多一個 `mod`）。

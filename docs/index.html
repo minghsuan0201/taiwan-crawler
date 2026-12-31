@@ -24,7 +24,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0f3448"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="台灣攀岩車">
+<link rel="modulepreload" href="./js/main.js"><link rel="modulepreload" href="./js/lib/three.module.js"><link rel="modulepreload" href="./js/lib/three.core.js"><link rel="modulepreload" href="./js/game.js"><link rel="modulepreload" href="./js/shadow.js"><link rel="modulepreload" href="./js/lib/SunLight.js"><link rel="modulepreload" href="./js/lib/SunLightShadow.js"><link rel="modulepreload" href="./js/world.js"><link rel="modulepreload" href="./js/sight.js"><link rel="modulepreload" href="./js/again.js"><link rel="modulepreload" href="./js/materials.js"><link rel="modulepreload" href="./js/sky.js"><link rel="modulepreload" href="./js/veg.js"><link rel="modulepreload" href="./js/post.js"><link rel="modulepreload" href="./js/quality.js"><link rel="modulepreload" href="./js/physics.js"><link rel="modulepreload" href="./js/shell.js"><link rel="modulepreload" href="./js/ground.js"><link rel="modulepreload" href="./js/vehicles.js"><link rel="modulepreload" href="./js/mods.js"><link rel="modulepreload" href="./js/carmodel.js"><link rel="modulepreload" href="./js/mesh.js"><link rel="modulepreload" href="./js/rimkit.js"><link rel="modulepreload" href="./js/carkit.js"><link rel="modulepreload" href="./js/wheels.js"><link rel="modulepreload" href="./js/rig.js"><link rel="modulepreload" href="./js/trailer.js"><link rel="modulepreload" href="./js/parts.js"><link rel="modulepreload" href="./js/charm.js"><link rel="modulepreload" href="./js/cabkit.js"><link rel="modulepreload" href="./js/cardress.js"><link rel="modulepreload" href="./js/cabin.js"><link rel="modulepreload" href="./js/fx.js"><link rel="modulepreload" href="./js/course.js"><link rel="modulepreload" href="./js/route.js"><link rel="modulepreload" href="./js/topo.js"><link rel="modulepreload" href="./js/litter.js"><link rel="modulepreload" href="./js/damage.js"><link rel="modulepreload" href="./js/winch.js"><link rel="modulepreload" href="./js/perf.js"><link rel="modulepreload" href="./js/input.js"><link rel="modulepreload" href="./js/audio.js"><link rel="modulepreload" href="./js/engine.js"><link rel="modulepreload" href="./js/music.js"><link rel="modulepreload" href="./js/net.js"><link rel="modulepreload" href="./js/pad.js"><link rel="modulepreload" href="./js/hud.js"><link rel="modulepreload" href="./js/order.js"><link rel="preload" as="fetch" crossorigin href="./data/index.json"><link rel="preload" as="fetch" crossorigin href="./data/island.png"><link rel="preload" as="fetch" crossorigin href="./data/poi.json">
 </head>
 <body class="menu">
 <canvas id="gl"></canvas>
@@ -36,7 +38,7 @@
   </header>
   <section id="stage">
     <div id="s-spot"><div id="isl"><img id="relief" src="data/relief.webp" alt="台灣地形圖" draggable="false"><div id="pins"></div></div></div>
-    <div id="s-car" hidden><p id="carhint">拖曳可以轉動車子</p></div>
+    <div id="s-car" hidden><p id="carwho"></p><p id="carhint">拖曳可以轉動車子</p></div>
     <button id="m-snd" class="spk" aria-label="聲音" title="聲音大小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.200h3.600L12.500 5v14l-4.900-4.200H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round"/><path class="off" d="M16 9.500 21 14.500M21 9.500 16 14.500" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="m-net">跟朋友連線</button>
     <div id="s-sky" hidden><canvas id="sky" aria-label="當地天際線與太陽軌跡"></canvas></div>
@@ -45,10 +47,12 @@
     <nav role="tablist">
       <button role="tab" data-tab="spot" aria-selected="true">地點</button>
       <button role="tab" data-tab="car">車輛</button>
+      <button role="tab" data-tab="mod">改裝</button>
       <button role="tab" data-tab="sky">天氣時間</button>
     </nav>
     <div id="p-spot" class="body"></div>
     <div id="p-car" class="body" hidden></div>
+    <div id="p-mod" class="body" hidden></div>
     <div id="p-sky" class="body" hidden></div>
   </aside>
   <footer>
@@ -104,7 +108,6 @@
 <dialog id="d-wx" class="pg"><header><button data-close class="ghost">← 返回</button><h2>天氣與時間</h2></header><div id="wx2"></div></dialog>
 <dialog id="d-done"><h2 id="dn-h"></h2><div id="dn"></div><div class="row end"><button id="dn-again">再跑一次</button><button id="dn-free">繼續自由開</button><button id="dn-menu" class="ghost">回選單</button></div></dialog>
 
-<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
 <script src="js/core.js"></script>
 <script src="js/gen.js"></script>
 <script type="module" src="js/main.js"></script>

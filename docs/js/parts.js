@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { itp, PI, Kit } from './carkit.js'; import { gear } from './charm.js';
 /** 輪圈樣式 → wheelKit 參數 */
-export const RIM = { stock: {}, split: { style: 'split', n: 5, open: .78, hub: .4, hr: 0 }, six: { style: '', n: 6, open: .60, hub: .40 }, ten: { style: '', n: 10, open: .56, hub: .40 }, steel: { style: 'round', n: 8, hr: .145 }, mesh: { style: 'split', n: 9, open: .76, hub: .46 }, deep: { style: '', n: 5, open: .66, hub: .36, off: .06 }, turbo: { style: '', n: 16, open: .40, hub: .50, off: .70 } };
+export const RIM = { stock: {}, split: { style: 'split' }, six: { style: 'six' }, ten: { style: 'ten' }, steel: { style: 'steel' }, mesh: { style: 'mesh' }, deep: { style: 'deep', off: .06 }, turbo: { style: 'turbo', off: .70 } };
 const ball = (K, mat, r, x, y, z, s) => K.add(mat, new THREE.SphereGeometry(r, Kit.q < 1 ? 10 : 18, Kit.q < 1 ? 7 : 12), { at: [x, y, z], s });
 /** 車頂座標：z0,z1 範圍、w 半寬、y 架面高 */
 function roof(B) { const c = B.D.cab, yT = itp(c.roof, c.At); return { z0: c.At + .12, z1: c.Rt - .06, w: B.cabX(c.At + .12, yT) - .06, y: yT + .13, yT }; }

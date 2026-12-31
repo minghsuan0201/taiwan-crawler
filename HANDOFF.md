@@ -4,9 +4,9 @@
 
 ## 目前狀態
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
-- **線上版是 20 台車**，最後一次上線是草懸空修正（commit `f8f05e2`，12/31；新得利卡是 `18554a7`），有變的線上檔案比對過，跟 `docs/` 一樣。
+- **線上版是 24 台車**，12/31 最後一次上線：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
-- 目前沒有做到一半的東西。車的清單剩 Patrol（模型來源不清楚，要先查）。
+- 目前沒有做到一半的東西。**等使用者決定**：10 台還是程式畫的車身（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj）要不要刪掉。沒回答前不要刪。
 
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
@@ -15,6 +15,16 @@
 4. 用 curl 抓線上有變的檔，跟 `docs/` 比對。
 5. 更新 Claude 那份：只換有變的檔（`sw.js` 不用），標題與分享設定不動。
 6. 更新這份說明。
+
+## 12/31 一次上線的七台
+- 轉檔工具是新的 `tools/carpack2.mjs`，每台一份對照表 `tools/carpack2/<車>.mjs`（作者、比例、零件分類都在裡面），用法寫在檔頭。跑法：`MESHOPT=<meshoptimizer 的 index.js> node tools/carpack2.mjs <車> 來源.glb`；Niva 另外要 `TEX=<貼圖縮成 1024×1024 的 RGB 原始檔>`。檔案都已上線，再改內容要換檔名。
+- 對齊尺寸在 `js/carmodel.js` 的 `pkg('<車>', …)`；`D.ww` 是絞盤保桿寬度。
+- **Raptor 改成上一代**：能用的模型是上一代，所以規格也改成 2.0 雙渦輪柴油 213 匹、只有後鎖；原本是 3.0 V6 397 匹、雙鎖。
+- Niva 的車長 3.45 是照模型，真車 3.72。
+- 選到才下載：`need(車)`（`js/carmodel.js`）給選單、出發、朋友的車用；沒下載到先用替代車身，選單會寫。沒選過的車離線時沒有模型。檢查用 `tools/t/lazy.mjs`。
+- 沒用的模型：FJ40（零件名稱是 `.rip`，從遊戲拆的）、Jimny（上傳者大量轉貼）、Range Rover 與 1983 Hilux（品質不夠）；lc250、lc80、hilux、g6x6、lc70、fj、xj 找不到能用的。
+- 測過：24 台都能載入、其他 17 台外形雜湊不變；車損與還原、石頭穿模（含 RC）、互撞、每個配件、真實地形四個地點各 30 秒、離線、從線上版更新、兩人連線（Niva 對 Land Rover）、手機低畫質進遊戲。拖車只測了四台新車。地點 3（自動駕駛硬開）會翻：Pajero 3 次、TJ 2 次、Land Rover 5 次；舊的 Jimny 同樣條件也翻 5 次。
+- **沒測到**：真的手機與顯示卡、不同網路連線、一人舊版一人新版連線。
 
 ## 新的 Gladiator（已上線）
 - 模型：ostinez「Jeep Gladiator 2019」，CC BY 4.0，作者自己用 Maya 建的，沒標 NoAI。作者已寫在操作說明與 README。
@@ -67,32 +77,9 @@
 - **沒測到**：真的手機與顯示卡順不順、引擎聲聽起來像不像、不同網路之間的連線。
 
 ## 還沒做
-一次做一台，做好先拍照給使用者看，說好才上線。使用者說先停，**沒有說要開始前不要動下一台**。每台下載後先查來源與授權。12/31 查過 Sketchfab 頁面：下面每台都標 CC BY 4.0、可下載，標籤沒看到 NoAI；但沒查是不是從別的遊戲拆的。得利卡的標籤有 `nfs`，Patrol 的說明沒寫怎麼做的，這兩台動工前要先查清楚。
-
-換掉現有車身：
-| 車 | Sketchfab（前面加 `https://sketchfab.com/`） | 注意 |
-|---|---|---|
-| Gladiator | `3d-models/jeep-gladiator-2019-3036e734a0944821aca8d4434abf4936` | 完成，已上線 |
-| Bronco | `3d-models/bronco-car-animation-red-0f5a7d85d82540ab9436527fb8bbe4f7` | 完成，已上線 |
-| 新 Defender | `3d-models/land-rover-defender-edition-grasmere-green-b7596dc0abc749c3b076d1f830715a54` | 完成，已上線 |
-| Patrol | `3d-models/nissan-patrol-y60-2443ad8459e144edb02b063510b1a6be` | 來源不清楚，要先查 |
-| 得利卡 | `3d-models/mitsubishi-delica-9c23175b6f034fe292c0b5cdfddaa11a` | |
-| Hummer H1 | `3d-models/hummer-h1-retry-school-580511d3b2df43f2bd2edda79655428c` | |
-
-新增的車：
-| 車 | Sketchfab |
-|---|---|
-| 二戰 Willys | `3d-models/willy-jeep-b635f6d5a7a045cf9bae3cc71952cd23` |
-| 1997 Wrangler | `3d-models/jeep-wrangler-1997-reworked-00e6dba30cdd47eeb37a5a0a4d79d084` |
-| FJ40 | `3d-models/toyota-land-cruiser-cbcbd901e8874205b5be294fa3dd3df2` |
-| 1983 Hilux | `3d-models/toyota-hilux-1983-d874f5e016fe41bd8461adb0c6d41ede` |
-| Land Rover Series III | `3d-models/land-rover-series-iii-ca52577d95004b1db1b0c10861bbf9cd` |
-| 1991 Range Rover | `3d-models/range-rover-classic-1991-low-poly-2c87d94df1324140898607df63eda695` |
-| Lada Niva | `3d-models/good-old-niva-93fc33be25e34b44b205c5b962d66e61` |
-| 1998 Pajero | `3d-models/mitsubishi-pajero-1998-4x4-335c7377813a4ff682a3e5d7a676852a` |
+使用者說過不用每台先拍照，做好測完可以一次上線（只限 12/31 那批）。目前沒有指定下一台。
 
 其他：
-- 開場會先載完所有車的模型（現在約 2 MB），再多幾台要改成選到才載。
 - 連線測試時發現：朋友看到的車色跟自己看到的不同（橘色 Gladiator 變白色，Wrangler 也一樣，所以不是換模型造成的）。看起來是還沒自己挑過車色時沒把預設色送出去，還沒查證、還沒修，從 `js/net.js` 的 `cleanCar` 看起。
 - 提過但使用者沒要求：跟朋友比賽、新手引導。
 - 小事寫在 `NOTES.md` 最後的「有空再做」。

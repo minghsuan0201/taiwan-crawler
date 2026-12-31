@@ -1,6 +1,6 @@
 # 台灣攀岩車
 
-在瀏覽器玩的越野攀岩遊戲。地形用內政部 20 公尺數值地形模型、衛星影像與真實河流林道，1:1 還原台灣 27 個越野地點，有 19 台熱門越野車。
+在瀏覽器玩的越野攀岩遊戲。地形用內政部 20 公尺數值地形模型、衛星影像與真實河流林道，1:1 還原台灣 27 個越野地點，有 20 台熱門越野車。
 
 - 手機、平板、電腦都能玩；手機請橫拿，iPhone 建議用「加入主畫面」開啟
 - **RC 遙控車模式**：站在旁邊的視角、無刷馬達直驅、放油門就煞住、前後軸鎖死；也可以切成真車
@@ -20,6 +20,6 @@
 本機執行：在這個資料夾執行 `python3 -m http.server`，再開 `http://localhost:8000`
 
 ## 資料來源
-內政部 20 公尺網格數值地形模型（經 OsmHackTW/terrain-rgb）；Copernicus Sentinel-2；ESA WorldCover 2021（CC BY 4.0）；© OpenStreetMap contributors；Overture Maps。3D 引擎 three.js（MIT）。Defender 90 車身模型：「Land Rover Defender 90 Lowpoly」，作者 [kekomag](https://sketchfab.com/3d-models/land-rover-defender-90-lowpoly-88e5f30687ec4d508cebafa876e014d6)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，有修改（拆件、換材質、減面）。
+內政部 20 公尺網格數值地形模型（經 OsmHackTW/terrain-rgb）；Copernicus Sentinel-2；ESA WorldCover 2021（CC BY 4.0）；© OpenStreetMap contributors；Overture Maps。3D 引擎 three.js（MIT）。Defender 90 車身模型：「Land Rover Defender 90 Lowpoly」，作者 [kekomag](https://sketchfab.com/3d-models/land-rover-defender-90-lowpoly-88e5f30687ec4d508cebafa876e014d6)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，有修改（拆件、換材質、減面）。 威利斯攀岩車模型：「Willys mountain buggy 1」，作者 Rustam T（rust6989），CC BY 4.0，https://sketchfab.com/3d-models/willys-mountain-buggy-1-f536a233a3d84735ab4b967f90e212db （拆件、換材質、減面，懸吊改成會動的）。
 
 車名與商標屬各原廠所有，本專案為非官方的個人作品。

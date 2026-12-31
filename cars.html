@@ -1,7 +1,7 @@
 <!DOCTYPE html><meta charset=utf-8><title>車輛檢視</title><style>body{margin:0;overflow:hidden;background:#888}</style>
 <script type=importmap>{"imports":{"three":"./js/lib/three.module.js"}}</script>
 <script type=module>
-import * as THREE from 'three';import {CARS,build} from './js/vehicles.js';import {CarModel} from './js/carmodel.js';import {prep} from './js/mesh.js';if(!location.search.includes('old'))await prep(['d90-1']);
+import * as THREE from 'three';import {CARS,build} from './js/vehicles.js';import {CarModel,MESHES} from './js/carmodel.js';import {prep} from './js/mesh.js';if(!location.search.includes('old'))await prep(MESHES);
 const r=new THREE.WebGLRenderer({antialias:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.append(r.domElement);
 const S=new THREE.Scene(),E=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,innerWidth/innerHeight,.1,100);
 const sky=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({side:1,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float y=normalize(p).y;vec3 c=y>0.?mix(vec3(.95,.97,1.),vec3(.25,.42,.72),pow(y,.45)):mix(vec3(.42,.4,.36),vec3(.2,.19,.17),pow(-y,.4));gl_FragColor=vec4(c,1.);}'}));E.add(sky);S.environment=new THREE.PMREMGenerator(r).fromScene(E).texture;S.background=new THREE.Color(.72,.75,.78);

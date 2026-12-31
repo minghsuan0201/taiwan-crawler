@@ -23,7 +23,7 @@ export class Vehicle {
     this._o = new Float64Array(4); this._c = new Float64Array(5);
   }
   makePts() { // 底盤與車身碰撞點
-    if (this.s.tl) return this.s.pts; const s = this.s, P = [], y0 = s.gc + (s.bel || 0) - s.cg + .03, f = this.ax[0], r = this.zr, L = this.wb, nb = L > 3.9 ? 9 : 6, fo = f - (s.len - L) * .47, ro = r + (s.len - L) * .53, hw = s.wid / 2 - .06, rad = Math.PI / 180, buggy = s.id === 'crawler';
+    if (this.s.tl) return this.s.pts; const s = this.s, P = [], y0 = s.gc + (s.bel || 0) - s.cg + .03, f = this.ax[0], r = this.zr, L = this.wb, nb = L > 3.9 ? 9 : 6, fo = f - (s.len - L) * .47, ro = r + (s.len - L) * .53, hw = s.wid / 2 - .06, rad = Math.PI / 180, buggy = !!s.bug;
     const yf = s.R * 0 + Math.tan(s.ang[0] * rad) * (Math.abs(fo - f) - s.R * .55) - s.cg, yr = Math.tan(s.ang[2] * rad) * (Math.abs(ro - r) - s.R * .55) - s.cg;
     for (let i = 0; i <= nb; i++) for (const x of [-.48, -.16, .16, .48]) P.push([x, y0 + (i < 1 || i > nb - 1 ? .03 : 0), f + .32 + (L - .64) * i / nb, .45, 0]);
     if (!buggy) for (let i = 0; i <= 4; i++) for (const d of [-1, 1]) P.push([d * hw, y0 + .1, f + s.R + .08 + (L - 2 * s.R - .16) * i / 4, .45, 1]);
@@ -104,7 +104,7 @@ export class Vehicle {
     const s = this.s, W = this.g.water(this.p[0], this.p[2]); this.wet = 0; this.ff = [0, 0, 0]; this.ft = [0, 0, 0]; if (!W || W.wl < this.p[1] - s.cg - .2) { this.eng.flood = Math.max(0, this.eng.flood - .01); return; }
     const add = (l, V, H, A) => { const c = this.toWorld(l), sub = cl((W.wl - (c[1] - H / 2)) / H, 0, 1); if (sub <= 0) return 0; const fy = 1000 * G * V * sub, vx = W.fx - this.v[0], vz = W.fz - this.v[2], sp = Math.hypot(vx, vz), fx = 520 * A * sub * sp * vx, fz = 520 * A * sub * sp * vz, fv = -900 * A * sub * this.v[1], rx = c[0] - this.p[0], ry = c[1] - this.p[1], rz = c[2] - this.p[2], F = [fx, fy + fv, fz]; for (let i = 0; i < 3; i++) this.ff[i] += F[i]; this.ft[0] += ry * F[2] - rz * F[1]; this.ft[1] += rz * F[0] - rx * F[2]; this.ft[2] += rx * F[1] - ry * F[0]; return sub; };
     for (const w of this.wheels) w.sub = add([w.x, this.hy + w.z, this.ax[w.a]], Math.PI * s.R * s.R * s.tw * .62, 2 * s.R, s.R * 1.1);
-    const by = s.gc + .3 - s.cg, buggy = s.id === 'crawler' ? .12 : 1; for (const z of [-.33, 0, .33]) for (const x of [-.3, .3]) this.wet += add([x * s.wid, by, z * this.wb * 1.1], s.wid * this.wb * .5 / 6 * .42 * buggy, .6, .42 * (buggy + .3)) / 6;
+    const by = s.gc + .3 - s.cg, buggy = s.bug ? .12 : 1; for (const z of [-.33, 0, .33]) for (const x of [-.3, .3]) this.wet += add([x * s.wid, by, z * this.wb * 1.1], s.wid * this.wb * .5 / 6 * .42 * buggy, .6, .42 * (buggy + .3)) / 6;
     const ih = this.toWorld([.4, s.intake - s.cg, this.ax[0] * .7])[1]; if (W.wl > ih && this.eng.on) { this.eng.flood += 1 / 60; if (this.eng.flood > .6) this.eng.on = false; } this.waterDepth = W.wl - (this.p[1] - s.cg);
   }
   sub(inp) {
@@ -215,7 +215,7 @@ export class Vehicle {
   /** 離這個前後位置最近的是第幾軸 */
   axle(z) { if (this.nA === 2) return z < 0 ? 0 : 1; let m = 0; for (let a = 1; a < this.nA; a++) if (Math.abs(z - this.ax[a]) < Math.abs(z - this.ax[m])) m = a; return m; }
   /** 車身在幾個高度的實心輪廓：[高, 半寬, 前, 後]，拿來擋樹幹 */
-  slabs() { if (this.s.tl) return this.s.slab; const s = this.s, f = this.ax[0], r = this.zr, L = this.wb, fo = f - (s.len - L) * .47, ro = r + (s.len - L) * .53, bug = s.id === 'crawler', hw = s.wid / 2 - .03, y0 = s.gc - s.cg, hood = s.hgt * .6 - s.cg, top = s.hgt - s.cg, b = bug ? .62 : 1, tw = s.T[0] / 2 + s.tw / 2 - .03; return [[y0 + .20, hw * b, fo, ro], [hood * .9, hw * b, fo + .10, ro - .04], [top * .72 + hood * .28, hw * (bug ? .6 : .84), f + s.L * .38, r + .15], ...this.ax.map(z => [this.hy, tw, z - s.R * .8, z + s.R * .8])]; }
+  slabs() { if (this.s.tl) return this.s.slab; const s = this.s, f = this.ax[0], r = this.zr, L = this.wb, fo = f - (s.len - L) * .47, ro = r + (s.len - L) * .53, bug = !!s.bug, hw = s.wid / 2 - .03, y0 = s.gc - s.cg, hood = s.hgt * .6 - s.cg, top = s.hgt - s.cg, b = bug ? .62 : 1, tw = s.T[0] / 2 + s.tw / 2 - .03; return [[y0 + .20, hw * b, fo, ro], [hood * .9, hw * b, fo + .10, ro - .04], [top * .72 + hood * .28, hw * (bug ? .6 : .84), f + s.L * .38, r + .15], ...this.ax.map(z => [this.hy, tw, z - s.R * .8, z + s.R * .8])]; }
   /** 樹幹不會動，車身是實心的：直接把「往樹裡面鑽」的速度消掉，任何速度都穿不過去 */
   stem(c) {
     const R = this.R, p = this.p, v = this.v, w = this.w, I = this.I, dx = c.x - p[0], dz = c.z - p[2], S = this._sl ||= this.slabs();

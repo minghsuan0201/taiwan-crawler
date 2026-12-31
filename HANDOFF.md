@@ -4,9 +4,9 @@
 
 ## 目前狀態
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
-- **線上版是 20 台車**，最後一次上線是威利斯攀岩車（`willys`，commit `8b9fb50`），線上檔案逐一比對過，跟 `docs/` 一樣。
+- **線上版是 20 台車**，最後一次上線是新的 Gladiator（commit `508f88b`，12/31 10:51），有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
-- **新的 Gladiator 做好了、還沒上線**：原始碼已在 main，照片給使用者看過，**等使用者說好**才照下面步驟上線（見下一節）。
+- 目前沒有做到一半的東西。下一台是 Bronco，要先問使用者兩門要不要改成四門。
 
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
@@ -16,13 +16,13 @@
 5. 更新 Claude 那份：只換有變的檔（`sw.js` 不用），標題與分享設定不動。
 6. 更新這份說明。
 
-## 新的 Gladiator（等使用者說好）
+## 新的 Gladiator（已上線）
 - 模型：ostinez「Jeep Gladiator 2019」，CC BY 4.0，作者自己用 Maya 建的，沒標 NoAI。作者已寫在操作說明與 README。
-- 轉檔：`node tools/carpack.mjs gladiator 來源.glb` → `data/car/gladiator-1.bin`（575 KB，還沒有玩家載過；上線後再改內容就要換檔名）。模型偏寬，左右另外縮（`sx`）；沒有貼圖，材質照零件名稱分；貨斗內襯、內飾、輪拱裡面是切出來的。對齊尺寸在 `X.gladiator.pk`。
+- 轉檔：`node tools/carpack.mjs gladiator 來源.glb` → `data/car/gladiator-1.bin`（575 KB，已上線，再改內容要換檔名）。模型偏寬，左右另外縮（`sx`）；沒有貼圖，材質照零件名稱分；貨斗內襯、內飾、輪拱裡面是切出來的。對齊尺寸在 `X.gladiator.pk`。
 - 跟舊的不同：拿掉貨斗防滾架，輪圈改成銀色，貨斗蓋沒放（要開斗才能放配件）。底盤、車軸、輪胎仍是遊戲自己的。
 - 測過：20 台都能載入；其他 19 台外形雜湊不變；車損與還原、石頭穿模、跟 Jimny 互撞、拖貨拖車、每個配件、手機低畫質進遊戲。全車三角形電腦 226k→165k、手機 171k→145k。
 - `dfix.mjs` 那次車子剛好沒撞到東西，所以「真的開去撞」沒測到；車損是用 `dmg.mjs`、`dshot.mjs` 直接給撞擊測的。
-- 上線前檢查也跑過（12/31 10:50）：兩人連線互看與互撞、RC 石頭穿模、離線開啟、從線上版更新到新版，都沒有錯誤。說好之後直接從「上線步驟」第 1 步開始。
+- 上線前檢查也跑過：兩人連線互看與互撞、RC 石頭穿模、離線開啟、從線上版更新到新版，都沒有錯誤。
 - **沒測到**：真的手機與顯示卡、不同網路之間的連線、真的 RC 開一段路。
 - 小瑕疵：駕駛座看左前柱，有一條很細的虛線透光。
 
@@ -39,7 +39,7 @@
 換掉現有車身：
 | 車 | Sketchfab（前面加 `https://sketchfab.com/`） | 注意 |
 |---|---|---|
-| Gladiator | `3d-models/jeep-gladiator-2019-3036e734a0944821aca8d4434abf4936` | 做好了，等使用者說好 |
+| Gladiator | `3d-models/jeep-gladiator-2019-3036e734a0944821aca8d4434abf4936` | 完成，已上線 |
 | Bronco | `3d-models/bronco-car-animation-red-0f5a7d85d82540ab9436527fb8bbe4f7` | 下一台。模型是四門，我們的是兩門，先問使用者要不要改成四門 |
 | 新 Defender | `3d-models/land-rover-defender-edition-grasmere-green-b7596dc0abc749c3b076d1f830715a54` | |
 | Patrol | `3d-models/nissan-patrol-y60-2443ad8459e144edb02b063510b1a6be` | 來源不清楚，要先查 |

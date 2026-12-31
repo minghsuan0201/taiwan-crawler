@@ -11,7 +11,7 @@ export function plan(m, { z0, z1, w }, B) {
 }
 /** 單排座貨卡的車斗：長東西後端的門形架、帳篷底下的矮架 */
 function stage(K, P, y) {
-  const D = P.D, x = D.hw - .13; if (P.long || P.has('box')) { const z = D.bed + (P.has('box') ? .22 : .55), h = y + P.up; K.tube('steel', [[-x, D.bedY, z], [-x, h - .018, z], [x, h - .018, z], [x, D.bedY, z]], .020, { bend: .10 }); for (const e of [-1, 1]) K.rod('steel', [e * x, D.bedY + .02, z + .24], [e * x, h - .30, z], .013, {}); }
+  const D = P.D, x = D.hw - .13; if (P.long || P.has('box')) { const z = D.bed + (P.has('box') ? .22 : .55), h = y + P.up + (P.has('box') ? .072 : 0); K.tube('steel', [[-x, D.bedY, z], [-x, h - .018, z], [x, h - .018, z], [x, D.bedY, z]], .020, { bend: .10 }); for (const e of [-1, 1]) K.rod('steel', [e * x, D.bedY + .02, z + .24], [e * x, h - .30, z], .013, {}); }
   if (P.has('tent')) for (const d of [-.36, .36]) { const z = P.tz + d * P.tl; K.tube('steel', [[-x, D.bedY, z], [-x, P.ty - .012, z], [x, P.ty - .012, z], [x, D.bedY, z]], .018, { bend: .06 }); }
 }
 /** 架高長東西的兩根橫桿 */

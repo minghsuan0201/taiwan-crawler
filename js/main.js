@@ -41,7 +41,7 @@ function modFill(e, head = '') { const px = e.querySelector('.pre')?.scrollLeft;
 function pMod() { const c = CARS.find(c => c.id === S.car); $('carwho').textContent = c.name; modFill($('p-mod'), `<div class="who"><button data-tab="car" class="ghost">← 換車</button><h2>${esc(c.name)}</h2></div>`); show.focus(S.mt === 'wheel'); show.car(); }
 const PAINT = [0xe6e5df, 0xb4b8ba, 0x6d7276, 0x3a3d40, 0x111214, 0xc2b08c, 0x8c7a5a, 0x5a6148, 0x2c4034, 0x4d6a80, 0x22344e, 0x7a1f1c]; /* 都是車廠會出的顏色 */
 /** 改一個項目，保留捲動位置 */
-function setMod(k, v) { const M = mod(); S.mod = { ...S.mod, [S.car]: { ...M, ...(k === 'top' ? roofPick(M, v, S.car) : { [k]: v }) } }; repaint(); }
+function setMod(k, v) { const M = mod(); S.mod = { ...S.mod, [S.car]: { ...M, ...(k === 'top' ? roofPick(M, v, S.car) : k === 'front' && v !== 'std' ? { front: v, bump: 1 } : { [k]: v }) } }; repaint(); }
 /** 暫停時的改裝頁開著 */
 const inMod = () => $('d-mod').open;
 function repaint() { if (inMod()) { const e = $('d-mod'), y = e.scrollTop; modFill($('mods')); e.scrollTop = y; return modFit(); } const e = $('p-' + S.tab), y = e.scrollTop; S.tab === 'mod' ? pMod() : pCar(); e.scrollTop = y; bar(); }

@@ -43,14 +43,14 @@ export class Kit {
 }
 
 /* ---------- 材質：含可調泥污 ---------- */
-const PNT = `{float sd=1.-smoothstep(.5,.8,abs(vOn.y)),kd=0.;vec3 kc=uDk;if(uDc.x>.5){vec3 q=vOb;if(uDc.x<1.5)kd=1.-smoothstep(uDc.y-.262,uDc.y-.258,q.y);
+const PNT = `{float sd=1.-smoothstep(.5,.8,abs(vOn.y)),kd=0.;vec3 kc=uDk;if(uDc.x>.5){vec3 q=vOb,on=normalize(vOn)*(gl_FrontFacing?1.:-1.);/*有的車身模型法線朝內，看的是朝著鏡頭的那一面*/if(uDc.x<1.5)kd=1.-smoothstep(uDc.y-.262,uDc.y-.258,q.y);
 else if(uDc.x<2.5){float y=uDc.y-.085-q.y,w=max(fwidth(y),.0004);kd=sd*max(1.-smoothstep(.0055,.0055+w,abs(y)),1.-smoothstep(.0018,.0018+w,abs(y-.017)))*step(.75,smoothstep(uDc.z-.16,uDc.z-.10,abs(q.x)));}
-else if(uDc.x<3.5){kc=vec3(.012);kd=mt=smoothstep(.55,.75,vOn.y)*(1.-smoothstep(uDc.z-.24,uDc.z-.236,abs(q.x)))*(1.-smoothstep(uDz.y,uDz.y+.004,q.z))*step(uDz.x,q.z)*step(uDc.y-.12,q.y);}
-else if(uDc.x>4.5){float h=uDc.y-uDc.w,y=uDc.y-q.y,w=max(fwidth(q.y),.0004),x=smoothstep(uDc.z-.16,uDc.z-.10,abs(q.x))*smoothstep(.62,.72,normalize(vOn).x*sign(q.x))*step(uDz.w,q.z-y*.45)*(1.-step(uDw,abs(q.x)));
+else if(uDc.x<3.5){kc=vec3(.012);kd=mt=smoothstep(.55,.75,on.y)*(1.-smoothstep(uDc.z-.24,uDc.z-.236,abs(q.x)))*(1.-smoothstep(uDz.y,uDz.y+.004,q.z))*step(uDz.x,q.z)*step(uDc.y-.12,q.y);}
+else if(uDc.x>4.5){float h=uDc.y-uDc.w,y=uDc.y-q.y,w=max(fwidth(q.y),.0004),x=smoothstep(uDc.z-.16,uDc.z-.10,abs(q.x))*smoothstep(.62,.72,on.x*sign(q.x))*step(uDz.w,q.z-y*.45)*(1.-step(uDw,abs(q.x)));
 if(uDc.x<5.5){y-=h*.14;float t=y/.036;kc=t<1.?vec3(.195,.024,.010):t<2.?vec3(.55,.098,.012):vec3(.69,.35,.037);kd=x*smoothstep(-w,0.,y)*(1.-smoothstep(0.,w,y-.108))*smoothstep(.0022,.0022+w,min(abs(y-.036),abs(y-.072)));}
 else if(uDc.x<6.5)kd=x*smoothstep(-w,0.,y-h*.28)*(1.-smoothstep(0.,w,y-h*.60));
 else if(uDc.x<7.5){float k=max(0.,q.z-uDz.z),b=y-h*.40+min(k*1.15,h*.27),e=.020+.012*smoothstep(0.,.10,k);kd=x*(1.-smoothstep(e,e+w,abs(b)));}
-else{float f=max(fwidth(q.x),.0004),a=abs(q.x);kd=smoothstep(.40,.60,vOn.y)*smoothstep(-f,0.,a-.075)*(1.-smoothstep(0.,f,a-.235))*(1.-smoothstep(uDz.y,uDz.y+.004,q.z))*step(uDc.y-.30,q.y);}}
+else{float f=max(fwidth(q.x),.0004),a=abs(q.x);kd=smoothstep(.40,.60,on.y)*smoothstep(-f,0.,a-.075)*(1.-smoothstep(0.,f,a-.235))*(1.-smoothstep(uDz.y,uDz.y+.004,q.z))*step(uDc.y-.30,q.y);}}
 else{float n=dn(q*90.);kc=vec3(.017)*(.8+.5*n);kd=mt=1.-smoothstep(uDc.w+.235,uDc.w+.238,q.y);}diffuseColor.rgb=mix(diffuseColor.rgb,kc,kd);}}`;
 /** 選的顏色和車色太接近就看不出來，自動換成槍灰（白車配白線這種） */
 const near = (a, b) => { const A = new THREE.Color(a), B = new THREE.Color(b); return Math.abs(A.r - B.r) + Math.abs(A.g - B.g) + Math.abs(A.b - B.b) < .25 ? new THREE.Color(A.r + A.g + A.b > .5 ? 0x4b4f53 : 0xb2b5b5) : B; };

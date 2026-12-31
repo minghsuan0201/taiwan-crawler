@@ -10,7 +10,7 @@ export const MODS = [
   ['wide', 'perf', '輪距加寬', [[0, '原廠'], [.05, '5 公分'], [.12, '12 公分']], '站得更穩、不容易翻，窄路就難過。'],
   ['lock', 'perf', '前後差速鎖', 1, '輪子懸空時還推得動'],
   ['bump', 'perf', '絞盤前保桿', 1, '真的上不去時可以拉自己'],
-  ['front', 'perf', '前保桿樣式', [['std', '絞盤護桿'], ['full', '全寬鋼板', '整片鋼板包到輪子前，兩側嵌燈'], ['stub', '短版', '兩邊收短，輪子露出來，貼著石頭上也不會先碰到'], ['tube', '鋼管', '粗鋼管焊的，護到頭燈前面']], '裝了絞盤前保桿才看得到。'],
+  ['front', 'perf', '前保桿樣式', [['std', '絞盤護桿'], ['full', '全寬鋼板', '整片鋼板包到輪子前，兩側嵌燈'], ['stub', '短版', '兩邊收短，輪子露出來，斜著上石頭比較不會先碰到'], ['tube', '鋼管', '粗鋼管焊的，護到頭燈前面']], '選了新樣式會一起裝上絞盤。'],
   ['rear', 'perf', '後保桿', [['std', '原廠'], ['steel', '鋼板後保桿', '帶拖車方管和踏板，多 35 公斤'], ['carrier', '鋼板加備胎架', '備胎掛在可以打開的擺臂上，旁邊有油桶，多 60 公斤']]],
   ['snork', 'perf', '涉水喉', 1, '進氣口變高，可以過更深的水'],
   ['slide', 'perf', '側邊護桿與護板', 1, '側面可以靠著石頭滑過去'],
@@ -101,7 +101,7 @@ const SANDY = [1, 1, 1, 1, 1, 1.24, 1, 1, 1.05], CHAIN = [.94, .88, 1.03, 1.05, 
 /** 回傳套用改裝後的規格；kit 可為 true（全套）、false（原廠）或改裝物件；rc 為遙控車手感 */
 export function build(car, kit, rc) {
   const c = JSON.parse(JSON.stringify(car)), m = c.mod = norm(kit), bug = !!c.bug; let lift = 0; if (!picks(c, 'decal', DECALS).some(o => o[0] === m.decal)) m.decal = 'none'; Object.assign(m, roofFix(m, c.id));
-  if (bug) { Object.assign(m, { size: 0, lift: 0, wide: 0, lock: 1, bump: 1, snork: 0, slide: 0 }); if (m.tyre === 'stock') { m.tyre = 'sticky'; if (c.own) m.own = 1; /* 用模型自己的輪胎外形 */ } }
+  if (bug) { Object.assign(m, { size: 0, lift: 0, wide: 0, lock: 1, bump: 1, front: 'std', rear: 'std', snork: 0, slide: 0 }); if (m.tyre === 'stock') { m.tyre = 'sticky'; if (c.own) m.own = 1; /* 用模型自己的輪胎外形 */ } }
   else {
     const full = c.id === 'bronco' ? .06 : .095, R = c.R * (1 + [0, .5, 1, 1.5][m.size] * full), dR = R - c.R; lift = m.lift = Math.max(m.lift, Math.ceil(Math.max(0, dR - .036) * 100) / 100); const n = m.size / 2;
     c.gc += dR + lift; c.cg += dR + lift * .8; c.hgt += dR + lift; c.R = R; c.tw *= 1 + .15 * Math.min(n, 1.2); c.trav = [c.trav[0] + Math.min(lift, .12), c.trav[1] + Math.min(lift, .1) * .4]; c.mass += m.size * 12 + (m.bump ? 45 : 0) + ({ steel: 35, carrier: 60 }[m.rear] || 0) + (m.slide ? 26 : 0); c.T = c.T.map(t => t + m.wide); if (m.lock) c.lock = [1, 1]; if (m.snork) { c.wade += .1; c.intake += .55; }

@@ -8,6 +8,14 @@
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
 - 目前沒有做到一半的東西。
 
+## 2027 年第一批（準備好，還沒上線）
+- 分支 `claude/release-30-cars`：從 main 接一個合併好的版本，不含 raw/（原始模型只在 `claude/elegant-hopper-yvi9r3` 等工作分支，**不要把那些分支直接合進 main**，公開 repo 會永久多 100 多 MB）。docs/ 已經用 `tools/site.mjs docs` 重建。
+- 內容：車色修正（`js/main.js` myCar、`js/net.js` cleanCar，檢查 `tools/t/col.mjs`）；新車 1989 Hilux（`hilux89`）、Jeep Comanche（`comanche`）、1985 兩門 Range Rover（`rrover`）、UAZ Patriot（`patriot`）、Haflinger 700 AP（`haflinger`），共 30 台；涉水喉重新貼車身（`js/parts.js`，檢查 `tools/t/snork.mjs`）；操作說明與設定加返回鍵、改按鍵移到操作說明（`tools/t/back.mjs`）；選單車子排序（`js/order.js`，`tools/t/order.mjs`）；一代 Bronco、Defender 90、得利卡、Thar 修圓（換成 `*-2.bin`，舊檔留著給線上舊版）。
+- Hilux：模型前方是 -x；軸距照模型 2.80（真車 2.85）；原模型是兩驅高度，車身墊高 8 公分到美規四驅 1700；頭燈位是空的，用 `F.sbeam` 補；原模型內裝拿掉。
+- Comanche：照長斗長寬縮放 0.357；原模型後輪太前面，轉檔時把車斗側板在輪拱前後拉伸、壓縮，後輪拱移到原廠軸距 3045（`tools/carpack2/comanche.mjs` 的 `pre`）；車斗防滾架和架高是原作者加的，拿掉；駕駛室後牆、車斗前牆原本是黑色，改車身色。
+- 沒瀏覽器時拍照：`tools/t/dump.mjs`，畫圖程式在專案共用資料夾 crawler-tools。
+- 沒測到（這次環境沒有瀏覽器）：進遊戲畫面、駕駛座、夜燈、兩人連線、手機、離線、從線上版更新。
+
 ## 上線步驟（下次用）
 1. `node tools/t/load.mjs`，每台都要能載入。
 2. `node tools/site.mjs docs` 重建線上檔。
@@ -92,7 +100,7 @@ UAZ-469、UAZ-452、第一代 Bronco、GAZ-69、BJ40、Willys 皮卡、Mahindra 
 使用者說過不用每台先拍照，做好測完可以一次上線（只限 12/31 那兩批）。目前沒有指定下一台。
 
 其他：
-- 連線測試時發現：朋友看到的車色跟自己看到的不同（橘色 Gladiator 變白色，Wrangler 也一樣，所以不是換模型造成的）。看起來是還沒自己挑過車色時沒把預設色送出去，還沒查證、還沒修，從 `js/net.js` 的 `cleanCar` 看起。
+- 朋友看到的車色不同（沒挑過車色時朋友看到白色）：12/31 下午已修，**還沒上線**。原因是 `myCar()` 送出整組車色表（陣列）而不是第一個顏色，`cleanCar` 的備用色也是陣列，車漆就變白。兩邊都改成 `PALETTE[id][0]`，舊版玩家送來的陣列也會變回正確顏色。檢查：`node tools/t/col.mjs`（不用瀏覽器）。使用者 12/31 決定跟下一批新車一起上線。這次的雲端環境沒有瀏覽器、連不到 github.io，Sketchfab 連得到但沒有下載金鑰（回 401），所以瀏覽器檢查和上線後比對都還沒跑。
 - 提過但使用者沒要求：跟朋友比賽、新手引導。
 - 小事寫在 `NOTES.md` 最後的「有空再做」。
 

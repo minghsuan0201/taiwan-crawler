@@ -176,3 +176,4 @@
 - 暫停時換車：`game.swap()`，世界不動，只拆車、組車（`mount()`、`ride()` 跟出發時共用），新車用 `placeCar()` 放在打開換車頁時的位置，放不下就退到剛剛經過的平地。胎壓、四驅檔位帶過去，車損、差速鎖、定速重設。計時中不換（成績是跟著車記的）。連線時送 `myCar` 再補一筆位置。畫面是 `main.js` 的 `carPage()`、`carRun()`。檢查：`swap.mjs`、`padnav.mjs … car`。
 - 卡住提示：`game.blocked()` 每半秒看一次，踩著油門、車頭方向幾乎沒速度、又頂著樹（`V.stemF`／`stemB`）2.5 秒，或前面半公尺就是大石頭而且 4 秒沒移動才說。同一個地方只說一次。檢查：`block.mjs`。
 - 分享連結的預覽：標籤在 `index.html`，圖是 `tools/site/share.jpg`（地點 0 的遊戲實景加字），`site.mjs` 會複製到網站根目錄。通訊軟體會記住舊圖，要換圖就換檔名。
+- 車輛和改裝是兩頁（`main.js` 的 `pCar()`、`pMod()`），共用 `show` 展示車（`onCar()`）。改完的規格用 `specs()` 跟原廠比。電腦版 `.who`（車名、換頁鍵）和 `.mtab` 都黏在上緣，`.mtab` 的 `top` 是 `.who` 的高 64 減掉內距 20；小畫面 `.who` 不黏，車名改寫在 `#carwho`。檢查：`padnav.mjs … mod`。

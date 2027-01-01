@@ -266,7 +266,7 @@ const SITE = {
       } }
     /* 從上面掉下來的大石塊：平台上少，坡腳多 */
     let bo = 0; if (q < 1.5 && lod < 1.2) { const C = 3.6, ci = Math.floor(x / C), cj = Math.floor(z / C); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { if (hash(i, j, 71) > .16 + .5 * sst(.7, 1, q)) continue; const r = .22 + .78 * hash(i, j, 72) ** 2, bx = (i + .25 + .5 * hash(i, j, 73)) * C, bz = (j + .25 + .5 * hash(i, j, 74)) * C, t = hash(i, j, 75) * 6.28, cs = Math.cos(t), sn = Math.sin(t), dx = ((x - bx) * cs + (z - bz) * sn) / r, dz = ((z - bz) * cs - (x - bx) * sn) / (r * .74), e = (Math.abs(dx) ** 3.2 + Math.abs(dz) ** 3.2) ** (1 / 3.2); if (e < 1 && Math.hypot(bx - x + X, bz - z + Z) > 2.4 + r) { const y = r * (.42 + .4 * hash(i, j, 76)) * (1 - e ** 5) ** .6 * (1 + .16 * dx * (hash(i, j, 77) - .5) * 2); if (y > bo) bo = y; } } h += bo; }
-    const k = Math.max(1 - sst(1.0, 1.16, q + noise(x / 1.3, z / 1.3) * .10), sst(.01, .05, bo)), s = k * clamp(.10 + noise(x / 2.1, z / 2.1) * .5, 0, .30); for (let i = 0; i < 8; i++) w[i] *= 1 - k; w[1] += k - s; w[5] += s * .7; w[2] += s * .3; o.rough = Math.max(o.rough * (1 - k), k * .22); o.bed *= 1 - k; o.h = h;
+    const k = Math.max(1 - sst(1.0, 1.16, q + noise(x / 1.3, z / 1.3) * .10), sst(.01, .05, bo)), s = k * clamp(.10 + noise(x / 2.1, z / 2.1) * .5, 0, .30); for (let i = 0; i < 8; i++) w[i] *= 1 - k; w[1] += k - s; w[5] += s * .7; w[2] += s * .3; o.rough = o.rough * (1 - k) + k * (.03 + .16 * sst(.75, 1, q)) /* 山頂乾淨，碎石都在邊緣和坡腳 */; o.bed *= 1 - k; o.h = h;
   },
 };
 /** 完整取樣（遊戲座標）。一般地點 mag 是空的，跟 real() 一樣 */

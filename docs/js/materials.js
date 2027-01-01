@@ -86,6 +86,8 @@ ${W.hq > 0 ? 'GUL(.034,sp*(1.-smoothstep(60.,240.,dc))*(1.-vA.y*.4)*.62,r,1.3)' 
 vec3 sc=S*(1.45+.25*nw.g)/(1.+L*1.1)+.006;sc*=mix(1.,.42+1.25*cr*cr+.25*nz.g,cm);float gd_=.55+.9*gu;gd_=mix(1.,gd_,step(.001,ga));sc*=gd_;
 vec3 c=aC.rgb*mix(vec3(1.),clamp(sc/(L*1.35+.03),.8,1.45),.42)*(.92+.42*nw.r);c*=1.-.26*vA.y*vW1.x*(1.-far*.6);c*=mix(1.,(.60+.80*aC.a)*mix(1.,aS,1.-uWx.x*.7),1.-far);c*=mix(1.,gd_,.8);
 float mixS=1.-dt_*(1.-smoothstep(30.,420.,dc)*.86);c=mix(c,sc*mix(1.,.75+.5*aC.a,dt_),mixS);float rough=mix(aR,.97,mixS);
+// 樹林底下的地：遠看時樹縫露出來的是林下的暗綠色，不是一塊塊亮白的岩屑
+{float fo=smoothstep(.42,.72,vA.y+(nz.g-.5)*.5+(cr-.5)*.25)*smoothstep(45.,190.,dc);c=mix(c,mix(vec3(.050,.066,.026)*(.65+.7*nz.g),vec3(.092,.130,.040)*(.45+1.1*cr),smoothstep(260.,700.,dc)),fo*.85);}
 // 濕地、積水
 float open=1.-vA.y*.35,hol=smoothstep(.60,.74,nz.r*.45+texture2D(uNoise,q/17.).r*.40+(1.-aC.a)*.22)*smoothstep(.984,.997,G.y),wet=max(vA.x,uWx.x*open),pud=clamp(hol*(vW0.z*1.3+vW1.w+vW0.w*.5+vW1.z)*smoothstep(.55,.95,uWx.x)*1.3,0.,1.)*(1.-smoothstep(90.,260.,dc));
 c*=mix(1.,.40,wet*(1.-vW1.w*.3));rough=mix(rough,.50,wet*.8);c=mix(c,c*vec3(.42,.38,.33),pud);rough=mix(rough,.06,pud);

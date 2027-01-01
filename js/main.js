@@ -86,7 +86,7 @@ async function full(on, quiet) {
     if (!on) { fsMe = true; await (D.exitFullscreen || D.webkitExitFullscreen).call(D); return; }
     await (el.requestFullscreen ? el.requestFullscreen({ navigationUI: 'hide' }) : el.webkitRequestFullscreen());
   } catch { if (!quiet) hud?.toast('瀏覽器沒有允許全螢幕'); return; } finally { fsT = -1e9; }
-  if (coarse) try { await screen.orientation.lock('landscape'); } catch { }
+  /* 不鎖方向：直拿、橫拿都跟著手機轉（以前鎖橫的，直拿時轉不過來）。之前鎖過的也放掉 */ try { screen.orientation?.unlock?.(); } catch { }
 }
 /** 從主畫面圖示打開的（Android）本來就是全螢幕，不用再要求 */
 const icon = () => matchMedia('(display-mode: fullscreen)').matches;
@@ -94,7 +94,7 @@ const icon = () => matchMedia('(display-mode: fullscreen)').matches;
 function firstFull() { if (fauto || !O.full || !canFull || navigator.userActivation && !navigator.userActivation.isActive) return; fauto = true; if (!icon()) full(true, true); }
 { const typing = e => /^(INPUT|SELECT|TEXTAREA|A)$/.test(e.target.tagName) && !/^(range|checkbox)$/.test(e.target.type); D.addEventListener('pointerup', e => { if (!e.button && !typing(e)) firstFull(); }, true); D.addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey || e.altKey || typing(e) || /^(Escape|Tab|CapsLock|F\d+|(Control|Shift|Alt|Meta).*)$/.test(e.code))) firstFull(); }, true); }
 for (const e of ['fullscreenchange', 'webkitfullscreenchange']) D.addEventListener(e, () => { D.body.classList.toggle('full', isFull()); G.size(); redraw(); /* 全螢幕時按 Esc 或手機的返回，瀏覽器只會離開全螢幕、不告訴網頁，所以在這裡補上：開車中暫停，地圖、拍照關掉 */ if (!isFull()) { if (!fsMe && !D.querySelector('dialog[open]') && (G.state === 'play' || G.state === 'photo' || !$('map').hidden)) goBack(); fsMe = false; } });
-$('h-full').hidden = !canFull; $('h-full').onclick = () => full(!isFull());
+for (const b of ['h-full', 'm-full']) { $(b).hidden = !canFull; $(b).onclick = () => full(!isFull()); } /* 選單和遊戲裡各一顆，圖示跟著 body.full 換；iPhone 等不支援全螢幕的瀏覽器兩顆都不顯示 */
 const coarse = matchMedia('(pointer: coarse)').matches; const dlg = (i, on = true) => { const d = $(i); if (on) { if (i === 'd-help') { keysUi(); padUi(); } if (!d.open) d.showModal(); d.scrollTop = 0; } else d.close(); };
 function err(t) { $('l-text').textContent = t; $('l-x').textContent = '回選單'; }
 /** 系統把 3D 畫面收掉了（手機切到別的 App、顯示卡重設）：只有重新整理救得回來。先把開著的視窗關掉，不然訊息會被擋住 */

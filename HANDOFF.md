@@ -9,6 +9,14 @@
 - 12/31 晚上上線：涉水喉、搖桿選單、返回鍵、修圓四台、車色修正、暫停換車、卡住提示、分享預覽（見下一段）。
 - 下一次上線是 `claude/release-29-full`（29 台＋低畫質下載、八項改裝、泥巴底盤輪胎，見下一段，還沒上線）；`claude/release-29` 43079a4 是備案。
 
+## 手機全螢幕直橫都能轉、選單加全螢幕鍵（分支 `claude/fullscreen-rotate`，從 d389616 開，還沒上線，要併進完整版）
+使用者 1/1 早上用 Android 手機玩線上版：自動全螢幕會鎖成橫的，直拿轉不過來；選單也想要跟遊戲裡一樣的全螢幕鍵。
+- `js/main.js`：全螢幕後不再 `screen.orientation.lock('landscape')`，改成放掉鎖（`unlock`），直拿、橫拿都跟著手機轉。遊戲裡那顆全螢幕鍵走同一個 `full()`，一樣不鎖。
+- 選單右上角加 `#m-full`（`index.html`、`css/game.css`），跟遊戲裡的 `#h-full` 同一個圖示，跟著 `body.full` 換成「離開」；按 Esc、返回鍵離開全螢幕時也會跟著換。瀏覽器不支援全螢幕（像 iPhone 的 Safari）兩顆都不顯示。
+- 安裝到主畫面的版本（`manifest.webmanifest`，`tools/site.mjs` 產生）方向從 landscape 改成 any。
+- 測試：新的 `tools/t/rotate.mjs`（開車中橫轉直再轉回、選單鍵進出、不支援時不顯示）；`padnav` 三種畫面大小 8 項都過（第一下觸控那項改成「不鎖方向」）、`back`、`fpsbox`、`steady`、`broken`、`load`、`order` 都過。
+- 真瀏覽器要看：Android Chrome 選車時第一下觸控進全螢幕後，直拿、橫拿都會轉；開車中轉向畫面不歪、觸控按鈕位置對；選單右上角的全螢幕鍵在直拿、橫拿、電腦都不蓋到東西，按了進出正常，按返回鍵離開後圖示換回來；iPhone 上看不到這顆鍵。直拿開車時觸控按鈕、小地圖、儀表排得下（以前只能橫拿，直拿的版面沒人開車用過）。
+
 ## 使用者說「上線」時照做（完整版 `claude/release-29-full`）
 先確認：使用者本人在這次對話說了「上線」；最後一次真的瀏覽器檢查過了這一版（commit 要對得上）。兩樣缺一樣就不上。
 1. `git fetch origin`，確認 `origin/main` 還是 c280d9e（`git rev-parse --short origin/main`）。不是的話停下來，先問清楚誰動了 main。

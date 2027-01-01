@@ -90,4 +90,6 @@ export const CARS = [
     L: 1.50, T: [1.13, 1.13], len: 2.83, wid: 1.35, hgt: 1.74, mass: 700, R: .278, tw: .165, fw: .53, cg: .60, gc: .24, sus: 'ii', trav: [.11, .11], k: [18, 18], c: [1.35, 1.35], arb: 500, ang: [45, 38, 40], wade: .40, intake: .70,
     tq: [[900, 32], [1800, 39], [2800, 42], [3600, 41], [4500, 40], [5000, 28]], idle: 900, red: 5000, Ie: .07, mt: true, gears: [4.90, 2.80, 1.65, 1], rev: 4.9, final: 7.40, low: 1.70, lock: [1, 1], steer: 32, cda: 1.5, hp: 27, prt: 1 },
 ];
+/** 選單裡不放的車（使用者 1/1 拿掉：Thar、Ramcharger、Series III）。規格、車身檔、程式都留著：存檔選過的會換成 TJ、其他設定照舊；朋友用舊版開這幾台連進來時還是看得到原本的車。要加回來就從這裡刪掉 */
+export const OFF = new Set(['thar', 'ramch', 's3']), PICK = CARS.filter(c => !OFF.has(c.id));
 export { build } from './mods.js';

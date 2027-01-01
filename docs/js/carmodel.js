@@ -341,8 +341,9 @@ function glassIn(cg) {
     const ax = Math.abs(n[0]) / l > .6 ? 0 : Math.abs(n[2]) / l > .6 ? 2 : -1; if (ax < 0) continue; const T = ax ? F : S, a = ax ? 0 : 1, b = ax ? 1 : 2, e = Math.max(Math.hypot(...u), Math.hypot(...v)), N = Math.min(80, Math.ceil(e * G * 1.5) + 1);
     for (let x = 0; x <= N; x++) for (let y = 0; x + y <= N; y++) { const w1 = x / N, w2 = y / N, q = [0, 1, 2].map(k => p[0][k] + u[k] * w1 + v[k] * w2), k = Math.sign(q[ax]) + ':' + Math.round(q[a] * G) + ':' + Math.round(q[b] * G), o = T.get(k), d = Math.abs(q[ax]); if (o === undefined || d < o) T.set(k, d); } } }
   const inside = (T, s, i, j) => { for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) if (!T.has(s + ':' + (i + di) + ':' + (j + dj))) return false; return true; };
-  for (const m of cg.body.children) { if (!/^(seat|inter|burl|liner)$/.test(m.name)) continue; const at = m.geometry.attributes.position, A = at.array; let hit = 0;
-    for (let i = 0; i < A.length; i += 3) for (const [ax, T, a, b] of [[0, S, 1, 2], [2, F, 0, 1]]) { const s = Math.sign(A[i + ax]) || 1, ci = Math.round(A[i + a] * G), cj = Math.round(A[i + b] * G), g = T.get(s + ':' + ci + ':' + cj); if (g === undefined) continue; const d = Math.abs(A[i + ax]); if (d < g - .015 || d > g + .08 || !inside(T, s, ci, cj)) continue; A[i + ax] = s * (g - .015); hit = 1; }
+  const key = m => m.name || Object.keys(cg.M || {}).find(k => cg.M[k] === m.material) || '', flat = m => { for (let p = m.parent; p && p !== cg.body; p = p.parent) { p.updateMatrix(); if (!p.matrix.equals(new THREE.Matrix4())) return false; } return true; }, L = []; cg.body.traverse(m => { if (m.isMesh && /^(seat|inter|burl|liner)$/.test(key(m)) && flat(m)) L.push(m); });
+  for (const m of L) { const at = m.geometry.attributes.position, A = at.array; let hit = 0;
+    for (let i = 0; i < A.length; i += 3) for (const [ax, T, a, b] of [[0, S, 1, 2], [2, F, 0, 1]]) { const s = Math.sign(A[i + ax]) || 1, ci = Math.round(A[i + a] * G), cj = Math.round(A[i + b] * G), g = T.get(s + ':' + ci + ':' + cj); if (g === undefined) continue; const d = Math.abs(A[i + ax]); if (d < g - .025 || d > g + .08 || !inside(T, s, ci, cj)) continue; A[i + ax] = s * (g - .025); hit = 1; }
     if (hit) { at.needsUpdate = true; m.geometry.computeBoundingSphere(); } }
 }
 function wells(cg) {

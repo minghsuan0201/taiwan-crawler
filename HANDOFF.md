@@ -9,6 +9,23 @@
 - 12/31 晚上上線：涉水喉、搖桿選單、返回鍵、修圓四台、車色修正、暫停換車、卡住提示、分享預覽（見下一段）。
 - 下一次上線是 `claude/release-29-full`（29 台＋低畫質下載、八項改裝、泥巴底盤輪胎，見下一段，還沒上線）；`claude/release-29` 43079a4 是備案。
 
+## 第二次更新（分支 `claude/looks-fix`，從 db9975d 開，還沒上線）
+1/1 早上 d389616 上線成 main 7403e89 之後，使用者要的下一包，都在這條分支（含 db9975d 的手機全螢幕）：
+- 選單拿掉 Thar、Ramcharger、Series III（`js/vehicles.js` 的 `OFF`，規格和車身檔留著；存檔選過的換成 TJ），剩 26 台。拿掉 6 個地點（`js/main.js` 的 `OFFSPOT`：隘寮北溪、蘭陽溪、太麻里溪、木瓜溪、西林林道、延平林道），編號不動，存檔換成泰崗溪，朋友房間、舊連結還能去，剩 21 個。
+- Raptor 腳邊紅邊和鋸齒：門板下半、門檻飾板加寬。Range Rover 後面備胎罩穿出玻璃：`glassIn()` 照實際玻璃面把座椅、內飾推進去離玻璃 2.5 公分（所有車都跑，26 台量過沒有穿出）。K5 後輪拱：`X.k5.tubz` 輪拱罩加長。Patriot 發亮的鐵件：排氣管穿出地板，排氣管和消音器不高過地板。UAZ-452：前差速器上面的地板凸起（`hump` 可以寫好幾個）。
+- 消光黑引擎蓋：`hoodCut()` 在引擎蓋縫切直（Raptor、Pajero、UAZ-469、GAZ-69、H2 的 `hoodX`），RC 車殼插銷用 `topY()` 插在實際車殼上。
+- Haflinger、Pinzgauer 的 `prt`（門型軸）以前寫 1 當記號，RC 模式改成整體橋時橋、彈簧和碰撞高了一公尺；改成 .09 公尺（一般模式是獨立懸吊，不用到）。Niva、Patrol、Pinzgauer 的消光黑引擎蓋也切直。跟線上 7403e89 比（高畫質、地點 8）：TJ、Raptor 繪製次數和三角形一樣，Pinzgauer 三角形多約 0.3%。
+- 還沒修：H2 消光黑引擎蓋後緣靠擋風玻璃那邊有幾塊淺色（是原模型飾條跟引擎蓋疊在一起，閃爍）；Defender、Comanche、Haflinger 等自己寫車身的車沒有套用切邊（Comanche 裝消光黑本來就沒變色）；Raptor 車門飾板上緣跟玻璃下緣交界 1 公分左右。
+- 測試：新的 `gone.mjs`（拿掉的車和地點），`padnav` 三種畫面、`order`、`load`、`col`、`dmg`、`rotate`、`back`、`fpsbox`、`mix`、`crash` 等都過。照片：`crawler-photos/looks-fix/`（處理器算的圖，不是真的顯示卡畫面）。
+
+## 手機全螢幕直橫都能轉、選單加全螢幕鍵（分支 `claude/fullscreen-rotate`，從 d389616 開，還沒上線，要併進完整版）
+使用者 1/1 早上用 Android 手機玩線上版：自動全螢幕會鎖成橫的，直拿轉不過來；選單也想要跟遊戲裡一樣的全螢幕鍵。
+- `js/main.js`：全螢幕後不再 `screen.orientation.lock('landscape')`，改成放掉鎖（`unlock`），直拿、橫拿都跟著手機轉。遊戲裡那顆全螢幕鍵走同一個 `full()`，一樣不鎖。
+- 選單右上角加 `#m-full`（`index.html`、`css/game.css`），跟遊戲裡的 `#h-full` 同一個圖示，跟著 `body.full` 換成「離開」；按 Esc、返回鍵離開全螢幕時也會跟著換。瀏覽器不支援全螢幕（像 iPhone 的 Safari）兩顆都不顯示。
+- 安裝到主畫面的版本（`manifest.webmanifest`，`tools/site.mjs` 產生）方向從 landscape 改成 any。
+- 測試：新的 `tools/t/rotate.mjs`（開車中橫轉直再轉回、選單鍵進出、不支援時不顯示）；`padnav` 三種畫面大小 8 項都過（第一下觸控那項改成「不鎖方向」）、`back`、`fpsbox`、`steady`、`broken`、`load`、`order` 都過。
+- 真瀏覽器要看：Android Chrome 選車時第一下觸控進全螢幕後，直拿、橫拿都會轉；開車中轉向畫面不歪、觸控按鈕位置對；選單右上角的全螢幕鍵在直拿、橫拿、電腦都不蓋到東西，按了進出正常，按返回鍵離開後圖示換回來；iPhone 上看不到這顆鍵。直拿開車時觸控按鈕、小地圖、儀表排得下（以前只能橫拿，直拿的版面沒人開車用過）。
+
 ## 使用者說「上線」時照做（完整版 `claude/release-29-full`）
 先確認：使用者本人在這次對話說了「上線」；最後一次真的瀏覽器檢查過了這一版（commit 要對得上）。兩樣缺一樣就不上。
 1. `git fetch origin`，確認 `origin/main` 還是 c280d9e（`git rev-parse --short origin/main`）。不是的話停下來，先問清楚誰動了 main。

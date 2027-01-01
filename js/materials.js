@@ -21,7 +21,7 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
 const ARR = `uniform sampler2DArray uTC,uTN;`;
 /** 直射光乘上山體與雲的遮蔽；背光面柔化陰影邊界 */
 /* 車底接地陰影與底盤燈：uCs＝車底中心與高度、uCd＝車身朝向與半寬半長、uCt／uCe＝拖車的、uGl＝燈色 */
-const UND = 'uniform vec4 uCs,uCd,uCt,uCe;uniform vec3 uGl;uniform float uGu;\n', under = 'float occ=0.,glw=0.;{vec3 d=vP-uCs.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCd.y,-uCd.x)),dot(d.xz,uCd.xy)))/uCd.zw;float a=length(max(k-.45,0.)/vec2(.85,.62)),b=length(max(k-.55,0.)/vec2(1.5,.75)),h=1.-smoothstep(.1,1.2,-d.y);occ=(1.-smoothstep(0.,1.,a))*h;glw=pow(1.-smoothstep(0.,1.,b),1.6)*(1.-smoothstep(.5,2.2,abs(d.y)));}if(uCt.w>.5){vec3 d=vP-uCt.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCe.y,-uCe.x)),dot(d.xz,uCe.xy)))/uCe.zw;occ=max(occ,(1.-smoothstep(0.,1.,length(max(k-.45,0.)/vec2(.85,.62))))*(1.-smoothstep(.1,1.2,-d.y)));}c*=1.-(.52+.24*uWx.x)*occ;', glow = 'totalEmissiveRadiance+=uGl*(diffuseColor.rgb+.012)*glw*(1.+occ);';
+const UND = 'uniform vec4 uCs,uCd,uCt,uCe;uniform vec3 uGl;uniform float uGu,uSzR;\n', under = 'float occ=0.,glw=0.;{vec3 d=vP-uCs.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCd.y,-uCd.x)),dot(d.xz,uCd.xy)))/uCd.zw;float a=length(max(k-.45,0.)/vec2(.85,.62)),b=length(max(k-.55,0.)/vec2(1.5,.75)),h=1.-smoothstep(.1,1.2,-d.y);occ=(1.-smoothstep(0.,1.,a))*h;glw=pow(1.-smoothstep(0.,1.,b),1.6)*(1.-smoothstep(.5,2.2,abs(d.y)));}if(uCt.w>.5){vec3 d=vP-uCt.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCe.y,-uCe.x)),dot(d.xz,uCe.xy)))/uCe.zw;occ=max(occ,(1.-smoothstep(0.,1.,length(max(k-.45,0.)/vec2(.85,.62))))*(1.-smoothstep(.1,1.2,-d.y)));}c*=1.-(.52+.24*uWx.x)*occ;', glow = 'totalEmissiveRadiance+=uGl*(diffuseColor.rgb+.012)*glw*(1.+occ);';
 export const lit = (f, soft = true) => f.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight ); directLight.color*=sunv(vP.xz); vec3 lc0=directLight.color; float nl0=dot(nonPerturbedNormal,directLight.direction);' + (soft ? 'directLight.color*=smoothstep(-.03,.07,nl0);' : '')).replace(/(directLight\.color \*= [^;]*getSunShadow\([^;]*;)/, soft ? '$1 directLight.color=mix(lc0,directLight.color,smoothstep(.0,.05,nl0));' : '$1')).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + AIR);
 /** 載入 8 層色彩與法線陣列。size 512（低畫質）改抓 data/tex/s/ 的小圖（tools/texsmall.py 做的），下載從 6 MB 變 1.5 MB；大圖已經存在手機裡就直接用大圖，不再抓。
     沒網路又只存過小圖時，中、高、極致先拿小圖放大頂著，W.lowTex 會是 true（畫面上會說），下次有網路就抓回大圖 */
@@ -74,7 +74,7 @@ float ap=abs(G.x)-abs(G.z)+(nz.b-.5)*.22>0.?1.:0.,gy_=G.y+(nz.g-.5)*.10,s2=smoot
 vec3 ax_=X,ay_=Z,az_=Y,by_=kd,bz_=kn;if(s2>0.){ax_=sx;ay_=kd;az_=kn;by_=-Y;bz_=sn_;}
 vec2 qa=vec2(dot(vP,ax_),dot(vP,ay_)),aX=vec2(dot(Dx,ax_),dot(Dx,ay_)),aY=vec2(dot(Dy,ax_),dot(Dy,ay_)),sd=vec2(dot(vP,sx),dot(vP,by_)),sX=vec2(dot(Dx,sx),dot(Dx,by_)),sY=vec2(dot(Dy,sx),dot(Dy,by_));
 #define LY(i,w,sz,str,ro,dp) if(w>.02){if(st>.02)lay(i,w*st,sd/sz,sX/sz,sY/sz,str,ro,far,sx,by_,bz_,dp/sz);if(st<.98)lay(i,w*(1.-st),qa/sz,aX/sz,aY/sz,str,ro,far,ax_,ay_,az_,dp/sz);}
-LY(0.,w0.x,2.7,1.5,.86,.10)LY(2.,w0.z,3.3,1.1,.95,.05)LY(3.,w0.w,2.1,1.,.93,.05)LY(4.,w1.x,2.3,1.1,.92,.05)if(w1.y>.02)lay(5.,w1.y,q/3.7,Dx.xz/3.7,Dy.xz/3.7,.8,.9,far,X,Z,Y,.02/3.7);if(w1.w>.02)lay(7.,w1.w,q/3.1,Dx.xz/3.1,Dy.xz/3.1,.55,.88,far,X,Z,Y,.02/3.1);LY(1.,w0.y,6.5,1.5,.85,.16)LY(6.,w1.z,4.3,1.,.82,.06)}
+LY(0.,w0.x,2.7,1.5,.86,.10)LY(2.,w0.z,3.3,1.1,.95,.05)LY(3.,w0.w,2.1,1.,.93,.05)LY(4.,w1.x,2.3,1.1,.92,.05)if(w1.y>.02)lay(5.,w1.y,q/3.7,Dx.xz/3.7,Dy.xz/3.7,.8,.9,far,X,Z,Y,.02/3.7);if(w1.w>.02)lay(7.,w1.w,q/3.1,Dx.xz/3.1,Dy.xz/3.1,.55,.88,far,X,Z,Y,.02/3.1);LY(1.,w0.y,(6.5*uSzR),1.5,.85,.16)LY(6.,w1.z,4.3,1.,.82,.06)}
 aC/=aW;aN/=aW;aR/=aW;aS=aS/aW;if(dt_<=0.)aS=1.;float L=dot(S,vec3(.3,.6,.1));
 // 遠景：衛星色 + 樹冠起伏
 float cr=texture2D(uNoise,q/118.).b,cm=vA.y*smoothstep(450.,1150.,dc)*(1.-smoothstep(3000.,10000.,dc));vec3 dn=vec3(0.);if(cm>.01){float e=.9/118.;vec2 ex=Dx.xz/118.,ey=Dy.xz/118.;dn=vec3(cr-textureGrad(uNoise,q/118.+vec2(e,0.),ex,ey).b,0.,cr-textureGrad(uNoise,q/118.+vec2(0.,e),ex,ey).b)*1.7*cm;}
@@ -86,6 +86,8 @@ ${W.hq > 0 ? 'GUL(.034,sp*(1.-smoothstep(60.,240.,dc))*(1.-vA.y*.4)*.62,r,1.3)' 
 vec3 sc=S*(1.45+.25*nw.g)/(1.+L*1.1)+.006;sc*=mix(1.,.42+1.25*cr*cr+.25*nz.g,cm);float gd_=.55+.9*gu;gd_=mix(1.,gd_,step(.001,ga));sc*=gd_;
 vec3 c=aC.rgb*mix(vec3(1.),clamp(sc/(L*1.35+.03),.8,1.45),.42)*(.92+.42*nw.r);c*=1.-.26*vA.y*vW1.x*(1.-far*.6);c*=mix(1.,(.60+.80*aC.a)*mix(1.,aS,1.-uWx.x*.7),1.-far);c*=mix(1.,gd_,.8);
 float mixS=1.-dt_*(1.-smoothstep(30.,420.,dc)*.86);c=mix(c,sc*mix(1.,.75+.5*aC.a,dt_),mixS);float rough=mix(aR,.97,mixS);
+// 樹林底下的地：遠看時樹縫露出來的是林下的暗綠色，不是一塊塊亮白的岩屑
+{float fo=smoothstep(.42,.72,vA.y+(nz.g-.5)*.5+(cr-.5)*.25)*smoothstep(45.,190.,dc);c=mix(c,mix(vec3(.050,.066,.026)*(.65+.7*nz.g),vec3(.092,.130,.040)*(.45+1.1*cr),smoothstep(260.,700.,dc)),fo*.85);}
 // 濕地、積水
 float open=1.-vA.y*.35,hol=smoothstep(.60,.74,nz.r*.45+texture2D(uNoise,q/17.).r*.40+(1.-aC.a)*.22)*smoothstep(.984,.997,G.y),wet=max(vA.x,uWx.x*open),pud=clamp(hol*(vW0.z*1.3+vW1.w+vW0.w*.5+vW1.z)*smoothstep(.55,.95,uWx.x)*1.3,0.,1.)*(1.-smoothstep(90.,260.,dc));
 c*=mix(1.,.40,wet*(1.-vW1.w*.3));rough=mix(rough,.50,wet*.8);c=mix(c,c*vec3(.42,.38,.33),pud);rough=mix(rough,.06,pud);

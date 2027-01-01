@@ -157,7 +157,7 @@ function base(x, z, lod) {
 // 輸出：h 高度；w[0..7] 材質權重：0 河床礫石 1 岩盤 2 泥土 3 草 4 林床 5 沙 6 泥岩 7 鋪面；aux
 const w = new Float32Array(8), O = { h: 0, w, wet: 0, wl: -1e4, depth: 0, tree: 0, slope: 0, road: 0, rd: 1e3, rk: -1, river: 0, rough: 0, flowx: 0, flowz: 0, grad: 0, crop: 0, coast: 1e5, built: 0 };
 const cw = new Float32Array(11), RV = Array.from({ length: 4 }, () => new Float64Array(8)); let nrv = 0; // 鄰近的不同河流：[線, e, d, hw, 水位, 坡降, 里程]
-function sample(x, z, lod) {
+function real(x, z, lod) {
   w.fill(0); O.wet = 0; O.wl = -1e4; O.depth = 0; O.road = 0; O.rd = 1e3; O.rk = -1; O.river = 0; O.tree = 0; O.flowx = O.flowz = 0; O.grad = 0; O.crop = O.built = 0; O.coast = 1e5;
   const m = Math.max(Math.abs(x), Math.abs(z)); let h = base(x, z, lod);
   if (m > HALF - 30) { O.h = h; O.slope = 0; w[4] = 1; O.tree = h > 3 && h < 3400 ? 1 : 0; return O; }
@@ -246,6 +246,34 @@ function sample(x, z, lod) {
   O.tree = tree * (1 - bed) * (1 - road) * (1 - bad * .8) * (1 - rock * .75); O.rough = rock; O.crop = crop * (1 - bed); O.built = built; O.shrub = shrub * (1 - bed); O.grass = grass; O.bed = bed; O.bad = bad; O.sand = sand;
   return O;
 }
+/* ---------- RC 1:10 場地 ----------
+   車子、輪胎、物理都照原尺寸不動，改把「周圍」放大 W.mag 倍：地形、樹、草都從這裡取樣，所以只要在這裡換算一次。
+   遊戲座標 1 公尺＝真實 1/mag 公尺；下面 SITE 裡的函式用真實公尺寫，車子在裡面就是 40 公分長的小車。 */
+const SITE = {
+  /** 軍艦岩：山頂一整片斜斜的砂岩。節理把它切成一塊塊，邊緣是一階一階的層面；20 公尺網格看不到這些，照實地的樣子做出來 */
+  junjian(x, z, lod, o) {
+    const X = x - (302310 - W.cx), Z = z - (W.cy - 2779958), d0 = Math.hypot(X, Z); if (d0 > 75) return;
+    const u = X * .985 + Z * .174 + noise(x / 6, z / 6) * 1.7, v = Z * .985 - X * .174 + noise(x / 6 + 9, z / 6) * 1.7, q = Math.hypot(u / 34, v / 13), m = 1 - sst(.84, 1.2, q), calm = sst(1.0, 2.6, d0); let h = o.h;
+    const far = sst(1.15, 1.6, q); o.tree *= far; o.road *= far; o.built *= far; if (far < .5) o.rk = -1;
+    if (m > 0) {
+      const top = 178.5 - .075 * v + .015 * u + noise(x / 9, z / 9) * .45 * calm + noise(x / 3.3, z / 3.3) * .10 * calm; h = lerp(h, top, m);
+      { const t = .26 + .05 * noise(u / 7, 3), a = h + v * .06, f = a / t - Math.floor(a / t), k = clamp(4.2 * m * (1 - m), 0, 1); h += t * (sst(.5 - Math.max(.1, lod / t), .5 + Math.max(.1, lod / t), f) - f) * k; } // 邊緣的層面一階一階
+      if (lod < 1) {
+        const cut = (a, b, A, B, seed, off, gap, deep) => { const j = Math.floor(b / B), s = a + hash(j, seed, 1) * A * 3, i = Math.floor(s / A), fa = s / A - i, fb = b / B - j, e = Math.min(Math.min(fa, 1 - fa) * A, Math.min(fb, 1 - fb) * B), r = hash(i, j, seed), r1 = hash(i, j, seed + 1), r2 = hash(i, j, seed + 2), w = gap * (.5 + r1); let y = (r - .5) * off * 2 + (fa - .5) * (r1 - .5) * off * 1.6 + (fb - .5) * (r2 - .5) * off * 1.6; if (lod < gap * 1.5) y -= deep * (.5 + r2) * (1 - sst(w * .3, w, e)) + off * .35 * (1 - sst(0, B * .2, e)) ** 2; return y; };
+        const a = u * .94 + v * .34, b = v * .94 - u * .34, garden = sst(.02, .30, noise(x / 8 + 3.3, z / 8 + 1.7)); // garden：碎成小塊、適合一塊一塊爬的地方
+        h += cut(a, b, 3.3, 2.4, 11, .085, .075, .10) * m * calm + cut(a * .97 + b * .24, b * .97 - a * .24, .82, .58, 31, .042, .05, .05) * garden * m * calm;
+        if (lod < .2) { const C = 1.5, i = Math.floor(u / C), j = Math.floor(v / C); if (hash(i, j, 51) < .42) { const r = .09 + .24 * hash(i, j, 52), dx = u - (i + .3 + .4 * hash(i, j, 53)) * C, dz = v - (j + .3 + .4 * hash(i, j, 54)) * C, d = Math.hypot(dx, dz * 1.3) / r; if (d < 1) h -= r * .26 * (1 - d * d) ** .7 * m * calm; } h += (noise(x / .31, z / .31) * .008 + noise(x / .11, z / .11) * .0035) * m; } // 風化的淺坑、砂岩表面的粗糙
+      } }
+    /* 從上面掉下來的大石塊：平台上少，坡腳多 */
+    let bo = 0; if (q < 1.5 && lod < 1.2) { const C = 3.6, ci = Math.floor(x / C), cj = Math.floor(z / C); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { if (hash(i, j, 71) > .16 + .5 * sst(.7, 1, q)) continue; const r = .22 + .78 * hash(i, j, 72) ** 2, bx = (i + .25 + .5 * hash(i, j, 73)) * C, bz = (j + .25 + .5 * hash(i, j, 74)) * C, t = hash(i, j, 75) * 6.28, cs = Math.cos(t), sn = Math.sin(t), dx = ((x - bx) * cs + (z - bz) * sn) / r, dz = ((z - bz) * cs - (x - bx) * sn) / (r * .74), e = (Math.abs(dx) ** 3.2 + Math.abs(dz) ** 3.2) ** (1 / 3.2); if (e < 1 && Math.hypot(bx - x + X, bz - z + Z) > 2.4 + r) { const y = r * (.42 + .4 * hash(i, j, 76)) * (1 - e ** 5) ** .6 * (1 + .16 * dx * (hash(i, j, 77) - .5) * 2); if (y > bo) bo = y; } } h += bo; }
+    /* 起點前方的石頭區：真實 20～80 公分的方塊，一顆接一顆，給小車慢慢爬 */
+    const fd = Math.hypot(X / 7, (Z + 8.5) / 6.2); if (fd < 1 && lod < .6) { const C = .86, ci = Math.floor(x / C), cj = Math.floor(z / C), pr = .80 * (1 - sst(.55, 1, fd)) + .12; let b2 = 0; for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { if (hash(i, j, 91) > pr) continue; const r = .12 + .38 * hash(i, j, 92) ** 1.5, bx = (i + .2 + .6 * hash(i, j, 93)) * C, bz = (j + .2 + .6 * hash(i, j, 94)) * C; if (Math.hypot(bx - x + X, bz - z + Z) < 1.3 + r) continue; const t = hash(i, j, 95) * 6.28, cs = Math.cos(t), sn = Math.sin(t), dx = ((x - bx) * cs + (z - bz) * sn) / r, dz = ((z - bz) * cs - (x - bx) * sn) / (r * (.6 + .4 * hash(i, j, 96))), e = (Math.abs(dx) ** 3 + Math.abs(dz) ** 3) ** (1 / 3); if (e < 1) { const y = r * (.50 + .45 * hash(i, j, 97)) * (1 - e ** 5) ** .55 * (1 + .30 * dx * (hash(i, j, 98) - .5) * 2); if (y > b2) b2 = y; } } h += b2; if (b2 > bo) bo = b2; }
+    const k = Math.max(1 - sst(1.0, 1.16, q + noise(x / 1.3, z / 1.3) * .10), sst(.01, .05, bo)), s = k * clamp(.10 + noise(x / 2.1, z / 2.1) * .5, 0, .30); for (let i = 0; i < 8; i++) w[i] *= 1 - k; w[1] += k - s; w[5] += s * .7; w[2] += s * .3; o.rough = o.rough * (1 - k) + k * (.03 + .16 * sst(.75, 1, q)) /* 山頂乾淨，碎石都在邊緣和坡腳 */; o.bed *= 1 - k; o.h = h;
+  },
+};
+/** 完整取樣（遊戲座標）。一般地點 mag 是空的，跟 real() 一樣 */
+function sample(x, z, lod) {
+  const k = W.mag; if (!k) return real(x, z, lod); const o = real(x / k, z / k, lod / k); SITE[W.site]?.(x / k, z / k, lod / k, o); o.h *= k; if (o.wl > -999) o.wl *= k; o.depth = o.wl > -999 ? o.wl - o.h : -1; o.rd *= k; o.coast *= k; return o; }
 const height = (x, z) => sample(x, z, .25).h;
 
 G.TC = { TS, TN, OX, OY, NX, NY, HALF, N20, clamp, sst, lerp, noise, ridge, hash, rng, unpng, undem, decodeTile, decodeVec, assemble, init, base, wide, sample, height, inside, ROADW, get W() { return W; }, set W(v) { W = v; } };

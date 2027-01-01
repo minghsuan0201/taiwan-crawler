@@ -17,6 +17,10 @@ export function vectors(g, X0, Z0, mpp, w, h, big) {
 }
 /** 12 km 圖幅（1200 px = 10 m/px） */
 export function sheet(px = 1200) { const c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d'), I = g.createImageData(px, px), m = 2 * HALF / px; paint(I.data, px, 0, px, -HALF, -HALF, m, hgt, cov, 50); g.putImageData(I, 0, 0); vectors(g, -HALF, -HALF, m, px, px, true); return c; }
+/** 大張的圖幅分小段畫，每段約 10 毫秒，畫面才不會停住。go() 回傳 true＝還要繼續畫；畫完叫 done(圖) */
+export function sheetSoon(px, go, done) {
+  const c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d'), I = g.createImageData(px, px), m = 2 * HALF / px; let y = 0;
+  const run = () => { if (!go()) return; const t = performance.now(); while (y < px && performance.now() - t < 10) { const e = Math.min(px, y + 10); paint(I.data, px, y, e, -HALF, -HALF, m, hgt, cov, 50); y = e; } if (y < px) return void setTimeout(run); g.putImageData(I, 0, 0); vectors(g, -HALF, -HALF, m, px, px, true); done(c); }; return run; }
 /** 隨車小地圖：1 km 見方，背景分批重繪 */
 export class Mini {
   constructor() { this.n = 512; this.m = 2; this.a = null; this.mk = () => { const c = document.createElement('canvas'); c.width = c.height = this.n; return c; }; this.b = null; }

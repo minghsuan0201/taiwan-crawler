@@ -24,6 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
 </head>
 <body class="menu">
 <canvas id="gl"></canvas>
@@ -35,7 +36,7 @@
   </header>
   <section id="stage">
     <div id="s-spot"><div id="isl"><img id="relief" src="data/relief.webp" alt="台灣地形圖" draggable="false"><div id="pins"></div></div></div>
-    <div id="s-car" hidden><p id="carhint">拖曳可以轉動車子</p></div>
+    <div id="s-car" hidden><p id="carwho"></p><p id="carhint">拖曳可以轉動車子</p></div>
     <button id="m-snd" class="spk" aria-label="聲音" title="聲音大小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.200h3.600L12.500 5v14l-4.900-4.200H4z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round"/><path class="off" d="M16 9.500 21 14.500M21 9.500 16 14.500" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button id="m-net">跟朋友連線</button>
     <div id="s-sky" hidden><canvas id="sky" aria-label="當地天際線與太陽軌跡"></canvas></div>
@@ -44,10 +45,12 @@
     <nav role="tablist">
       <button role="tab" data-tab="spot" aria-selected="true">地點</button>
       <button role="tab" data-tab="car">車輛</button>
+      <button role="tab" data-tab="mod">改裝</button>
       <button role="tab" data-tab="sky">天氣時間</button>
     </nav>
     <div id="p-spot" class="body"></div>
     <div id="p-car" class="body" hidden></div>
+    <div id="p-mod" class="body" hidden></div>
     <div id="p-sky" class="body" hidden></div>
   </aside>
   <footer>
@@ -96,14 +99,14 @@
 <section id="photo" hidden><button id="ph-x" class="ghost">← 返回</button><label for="ph-f">焦段</label><input id="ph-f" type="range" min="12" max="75" value="40"></section>
 
 <dialog id="d-pause" class="pg"><header><button data-close class="ghost">← 返回</button><h2>暫停</h2></header><p id="pr" class="sub" style="margin:0 0 12px"></p><div class="col" id="pz"></div></dialog>
-<dialog id="d-car" class="pg"><header><button data-close class="ghost">← 返回</button><h2>換車</h2></header><div id="cars"></div></dialog>
+<dialog id="d-car" class="pg"><header><button data-close class="ghost">← 返回</button><h2>換車</h2><p id="cn" role="status"></p></header><div id="cars"></div></dialog>
+<dialog id="d-mod" class="pg"><header><button data-close class="ghost">← 返回</button><h2>改裝</h2><button id="mv" class="ghost">看車尾</button><p id="mn" role="status"></p></header><div id="mods"></div></dialog>
 <dialog id="d-set" class="pg"><header><button data-close class="ghost">← 返回</button><h2>設定</h2></header><div id="set"></div></dialog>
 <dialog id="d-help" class="pg"><header><button data-close class="ghost">← 返回</button><h2>操作說明</h2></header><div id="help"></div></dialog>
 <dialog id="d-net" class="pg"><header><button data-close class="ghost">← 返回</button><h2>跟朋友連線</h2></header><div id="net"></div></dialog>
 <dialog id="d-wx" class="pg"><header><button data-close class="ghost">← 返回</button><h2>天氣與時間</h2></header><div id="wx2"></div></dialog>
 <dialog id="d-done"><h2 id="dn-h"></h2><div id="dn"></div><div class="row end"><button id="dn-again">再跑一次</button><button id="dn-free">繼續自由開</button><button id="dn-menu" class="ghost">回選單</button></div></dialog>
 
-<script type="importmap">{"imports":{"three":"./js/lib/three.module.js"}}</script>
 <script src="js/core.js"></script>
 <script src="js/gen.js"></script>
 <script type="module" src="js/main.js"></script>

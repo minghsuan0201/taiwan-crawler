@@ -2,10 +2,10 @@
 export const ORDER = [
   'niva', 'bj40', 'bronco70', 'tj', 'thar', 'gaz69', 'uaz469', 'pajero', // 小型短軸
   'd90', 's3', // Land Rover
-  'uaz452', 'delica', 'pinz', // 廂型車
-  'bronco', 'k5', 'ramch', 'defender', 'patrol', // 大型休旅
+  'haflinger', 'uaz452', 'delica', 'pinz', // 廂型車
+  'rrover', 'bronco', 'k5', 'ramch', 'defender', 'patriot', 'patrol', // 大型休旅
   'h1', 'h2', // 悍馬
-  'wpickup', 'raptor', 'gladiator', // 皮卡
+  'wpickup', 'comanche', 'raptor', 'gladiator', // 皮卡
   'willys', 'crawler', // 攀岩車
 ];
 /** 照 ORDER 排；還沒做的車略過，沒寫進 ORDER 的車放最後，不會不見 */

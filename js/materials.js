@@ -1,5 +1,5 @@
 /* 地表 8 層貼圖混合、岩石、河水。天空、霧、濕度、積雪來自 sky.js 的共用 uniform */
-import * as THREE from 'three';
+import { got, has } from './again.js'; import * as THREE from 'three';
 import { ENV, AIR } from './sky.js';
 export const NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -23,10 +23,15 @@ const ARR = `uniform sampler2DArray uTC,uTN;`;
 /* 車底接地陰影與底盤燈：uCs＝車底中心與高度、uCd＝車身朝向與半寬半長、uCt／uCe＝拖車的、uGl＝燈色 */
 const UND = 'uniform vec4 uCs,uCd,uCt,uCe;uniform vec3 uGl;uniform float uGu;\n', under = 'float occ=0.,glw=0.;{vec3 d=vP-uCs.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCd.y,-uCd.x)),dot(d.xz,uCd.xy)))/uCd.zw;float a=length(max(k-.45,0.)/vec2(.85,.62)),b=length(max(k-.55,0.)/vec2(1.5,.75)),h=1.-smoothstep(.1,1.2,-d.y);occ=(1.-smoothstep(0.,1.,a))*h;glw=pow(1.-smoothstep(0.,1.,b),1.6)*(1.-smoothstep(.5,2.2,abs(d.y)));}if(uCt.w>.5){vec3 d=vP-uCt.xyz;vec2 k=abs(vec2(dot(d.xz,vec2(uCe.y,-uCe.x)),dot(d.xz,uCe.xy)))/uCe.zw;occ=max(occ,(1.-smoothstep(0.,1.,length(max(k-.45,0.)/vec2(.85,.62))))*(1.-smoothstep(.1,1.2,-d.y)));}c*=1.-(.52+.24*uWx.x)*occ;', glow = 'totalEmissiveRadiance+=uGl*(diffuseColor.rgb+.012)*glw*(1.+occ);';
 export const lit = (f, soft = true) => f.replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace('getSunLightInfo( sunLight, directLight );', 'getSunLightInfo( sunLight, directLight ); directLight.color*=sunv(vP.xz); vec3 lc0=directLight.color; float nl0=dot(nonPerturbedNormal,directLight.direction);' + (soft ? 'directLight.color*=smoothstep(-.03,.07,nl0);' : '')).replace(/(directLight\.color \*= [^;]*getSunShadow\([^;]*;)/, soft ? '$1 directLight.color=mix(lc0,directLight.color,smoothstep(.0,.05,nl0));' : '$1')).replace('#include <opaque_fragment>', '#include <opaque_fragment>\n' + AIR);
-/** 載入 8 層色彩與法線陣列。size 可降為 512（手機） */
+/** 載入 8 層色彩與法線陣列。size 512（低畫質）改抓 data/tex/s/ 的小圖（tools/texsmall.py 做的），下載從 6 MB 變 1.5 MB；大圖已經存在手機裡就直接用大圖，不再抓。
+    沒網路又只存過小圖時，中、高、極致先拿小圖放大頂著，W.lowTex 會是 true（畫面上會說），下次有網路就抓回大圖 */
 export async function textures(W, root = './', size = 1024, on = () => {}) {
   const S = size, C = new Uint8Array(S * S * 4 * 8), N = new Uint8Array(S * S * 4 * 8); let k = 0;
-  await Promise.all(Array.from({ length: 16 }, async (_, i) => { const b = await createImageBitmap(await (await fetch(`${root}data/tex/${i >> 1}_${i & 1 ? 'n' : 'c'}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none', resizeWidth: S, resizeHeight: S, resizeQuality: 'high' }), g = new OffscreenCanvas(S, S).getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); (i & 1 ? N : C).set(g.getImageData(0, 0, S, S).data, (i >> 1) * S * S * 4); b.close(); on(++k / 16); }));
+  const raw = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }, pic = async (u, o) => createImageBitmap(await (await got(u)).blob(), o), ctx = () => new OffscreenCanvas(S, S).getContext('2d', { willReadFrequently: true });
+  const big = async (u, i) => { const b = await pic(u, { ...raw, resizeWidth: S, resizeHeight: S, resizeQuality: 'high' }), g = ctx(); g.drawImage(b, 0, 0); (i & 1 ? N : C).set(g.getImageData(0, 0, S, S).data, (i >> 1) * S * S * 4); b.close(); };
+  /* 小的凹凸圖是直排三張灰階：左右斜、上下斜、高低，拼回同一個點的紅、綠、藍 */
+  const small = async (u, i) => { const b = await pic(u, raw), g = ctx(), w = b.width, o = (i >> 1) * S * S * 4; g.imageSmoothingQuality = 'high'; if (i & 1) for (let c = 0; c < 3; c++) { g.drawImage(b, 0, c * w, w, w, 0, 0, S, S); const p = g.getImageData(0, 0, S, S).data; for (let j = 0; j < S * S * 4; j += 4) { N[o + j + c] = p[j]; N[o + j + 3] = 255; } } else { g.drawImage(b, 0, 0, w, w, 0, 0, S, S); C.set(g.getImageData(0, 0, S, S).data, o); } b.close(); };
+  await Promise.all(Array.from({ length: 16 }, async (_, i) => { const f = `${i >> 1}_${i & 1 ? 'n' : 'c'}.webp`, a = `${root}data/tex/${f}`, s = `${root}data/tex/s/${f}`; if (S <= 512 && !await has(a)) await small(s, i); else try { await big(a, i); } catch (e) { if (!await has(s)) throw e; await small(s, i); W.lowTex = S > 512; } on(++k / 16); }));
   const mk = (d, cs) => { const t = new THREE.DataArrayTexture(d, S, S, 8); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.colorSpace = cs; t.needsUpdate = true; t.onUpdate = () => { t.image.data = null; t.source.data = { data: null, width: S, height: S, depth: 8 }; t.onUpdate = null; }; return t; };
   W.shared.uTC = { value: mk(C, THREE.SRGBColorSpace) }; W.shared.uTN = { value: mk(N, THREE.NoColorSpace) };
 }

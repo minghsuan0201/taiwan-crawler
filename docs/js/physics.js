@@ -71,7 +71,7 @@ export class Vehicle {
     const lim = s.steer * Math.PI / 180 * cl(1.15 - Math.abs(fv) / 30, .22, 1), tgt = inp.steer * lim, rate = (Math.abs(fv) > 1 ? 1.05 : .72) * (Math.abs(tgt) < Math.abs(this.steer) ? 1.35 : 1) * (s.rc ? 2.4 : 1) / 60; // 打到底約 0.6 秒，回正較快
     this.steer += cl(tgt - this.steer, -rate, rate);
     if (s.rsteer) this.rsteer += cl((inp.rsteer || 0) * s.rsteer * Math.PI / 180 - this.rsteer, -.02, .02);
-    for (const w of this.wheels) { const c = this.toWorld([w.x, this.hy + w.z - s.R, this.ax[w.a]]); w.surf = this.g.surf(c[0], c[2]); if (this.aid && w.surf.mu < .52) w.surf.mu = w.surf.mu * .35 + .338; if (s.mud !== 1 && s.mud && w.surf.soft > .1) w.surf.mu *= 1 + (s.mud - 1) * cl(w.surf.soft * 2.5, 0, 1); if (this._sf?.length) w.surf.mu *= .12; /* 推開時輪胎要能滑，不然會被推翻 */ const a = w.a ? this.rsteer : this.steer; w.st = a ? Math.atan(s.L / (s.L / Math.tan(a) + w.sd * -s.T[0] / 2 * (w.a ? -1 : 1))) : 0; if (!isFinite(w.st)) w.st = 0; }
+    for (const w of this.wheels) { const c = this.toWorld([w.x, this.hy + w.z - s.R, this.ax[w.a]]); w.surf = this.g.surf(c[0], c[2]); if (s.on) w.surf.mu *= s.on[w.surf.type] ?? 1; if (this.aid && w.surf.mu < .52) w.surf.mu = w.surf.mu * .35 + .338; if (s.mud !== 1 && s.mud && w.surf.soft > .1) w.surf.mu *= 1 + (s.mud - 1) * cl(w.surf.soft * 2.5, 0, 1); if (this._sf?.length) w.surf.mu *= .12; /* 推開時輪胎要能滑，不然會被推翻 */ const a = w.a ? this.rsteer : this.steer; w.st = a ? Math.atan(s.L / (s.L / Math.tan(a) + w.sd * -s.T[0] / 2 * (w.a ? -1 : 1))) : 0; if (!isFinite(w.st)) w.st = 0; }
     if (s.tl) this.fluid(); else { this.auto(inp); this.fluid(); inp = this.help(inp); } if (this.sh) this.wide(); return inp;
   }
   post() {
@@ -288,7 +288,7 @@ export class Vehicle {
     turn(u, w => { const o = Math.abs(yaw) - 1.05, s = yaw < 0 ? -1 : 1; return o > 0 && w * s > -Math.min(o * 8, 1) ? -s * Math.min(o * 8, 1) - w : -w * .0025; });
     const l = Math.hypot(q[1] * u[2] - q[2] * u[1], q[2] * u[0] - q[0] * u[2], q[0] * u[1] - q[1] * u[0]); if (l > .1 && Math.abs(by) > .56) { const s = by < 0 ? -1 : 1, o = Math.abs(by) - .56; turn([(q[1] * u[2] - q[2] * u[1]) / l, (q[2] * u[0] - q[0] * u[2]) / l, (q[0] * u[1] - q[1] * u[0]) / l], w => w * s > -Math.min(o * 8, 1) ? -s * Math.min(o * 8, 1) - w : 0); }
   }
-  winchPoint() { const s = this.s; return [0, s.gc + .28 - s.cg, this.ax[0] - (s.len - this.wb) * .46]; }
+  winchPoint() { const s = this.s; return s.wp || [0, s.gc + .28 - s.cg, this.ax[0] - (s.len - this.wb) * .46]; }
   /** 朋友用絞盤拉我：往他的車頭方向，拉力由他那邊算好傳過來，這裡慢慢跟上 */
   towed(add) { const W = this.tow, s = this.s, l = W.e ? [0, s.gc + .30 - s.cg, this.zr + (s.len - this.wb) * .46] : this.winchPoint(), R = this.R, p = this.p, rx = R[0] * l[0] + R[1] * l[1] + R[2] * l[2], ry = R[3] * l[0] + R[4] * l[1] + R[5] * l[2], rz = R[6] * l[0] + R[7] * l[1] + R[8] * l[2], dx = W.a[0] - p[0] - rx, dy = W.a[1] - p[1] - ry, dz = W.a[2] - p[2] - rz, d = Math.hypot(dx, dy, dz) + 1e-6; W.s += (cl(W.T, 0, 30000) - W.s) * Math.min(1, DT / .15); if (d < 1.2) return; const v = (this.v[0] * dx + this.v[1] * dy + this.v[2] * dz) / d, T = Math.max(0, W.s - Math.max(0, v) * 5200); add(dx / d * T, dy / d * T, dz / d * T, rx, ry, rz); }
   /** 停著時自動煞車要踩多少：被鋼索拉到撐得住坡度才慢慢放；我掛著朋友的車時自己煞住，把他拉過來 */

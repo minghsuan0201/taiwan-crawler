@@ -7,7 +7,101 @@
 - **線上版是 25 台車**：原本 14 台，12/31 又加了 11 台（見下面「12/31 加的 11 台」）。同一天使用者說刪掉沒有現成模型的 10 台（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj），已刪；要找回來看 commit `git log -- js/carmodel.js` 刪除前的版本。存檔或朋友選到被刪的車，會改成 Wrangler TJ（也是新玩家的預設車）。同一天早一點上線的：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。
 - Claude 裡另有一份同樣的遊戲「台灣攀岩車」（私人、沒有連線功能），已更新成同一版。
 - 12/31 晚上上線：涉水喉、搖桿選單、返回鍵、修圓四台、車色修正、暫停換車、卡住提示、分享預覽（見下一段）。
-- 還要修的兩個小問題在下一段最後。
+- 下一次上線是 `claude/release-29-full`（29 台＋低畫質下載、八項改裝、泥巴底盤輪胎，見下一段，還沒上線）；`claude/release-29` 43079a4 是備案。
+
+## 使用者說「上線」時照做（完整版 `claude/release-29-full`）
+先確認：使用者本人在這次對話說了「上線」；最後一次真的瀏覽器檢查過了這一版（commit 要對得上）。兩樣缺一樣就不上。
+1. `git fetch origin`，確認 `origin/main` 還是 c280d9e（`git rev-parse --short origin/main`）。不是的話停下來，先問清楚誰動了 main。
+2. 確認要上的 commit：`R=$(git rev-parse origin/claude/release-29-full)`，跟瀏覽器檢查那一筆一樣（寫這段時是 4d6ed31 之後只加了這份說明）。
+3. 不帶 raw/、線上檔跟原始碼一致：`git ls-tree -r --name-only $R | grep -c '^raw/'` 要是 0；在 `git checkout $R` 的乾淨資料夾跑 `node tools/site.mjs docs`，`git status --short` 要是空的。
+4. 線上的車身檔不能改內容（玩家會永久快取）：`git diff --name-status origin/main $R -- docs/data/` 只能有 A（新增），不能有 M。寫這段時只有新增：四台新車的 `-2.bin`、「低」的 `data/tex/s/` 小圖。
+5. 壓平成一筆推上 main（不要整條分支歷史，公開 repo 會多 100 多 MB）：
+   `C=$(git commit-tree "$R^{tree}" -p origin/main -m "上線：29 台車、四台新車、舊車細緻化、八項改裝、泥巴底盤輪胎、「低」下載變小、車輛和改裝分頁")`，然後 `git push origin $C:main`。
+6. 等 GitHub Pages 跑完（約 1 到 3 分鐘），用 curl 抓 `https://minghsuan0201.github.io/taiwan-crawler/sw.js`、`index.html`、`js/carmodel.js`、`data/car/rrover-2.bin` 跟 `docs/` 逐位元比對。
+7. 請使用者電腦和手機各玩一分鐘、開每秒格數看順不順（有改畫面的版本都要）。
+8. 更新 Claude 裡那份私人的「台灣攀岩車」：只換有變的檔，`sw.js` 不用，標題和分享設定不動。
+9. 這份說明的「目前狀態」改成 29 台、新的 main commit；主頻道會在上線後幫使用者把這次的任務標成完成（使用者 12/31 23:29 說「等上線再按」）。
+最後一次測試（4d6ed31，1/1 凌晨）：線上檔重建後跟原始碼一致、沒有 raw/、著色器 29 種組合語法都過；72 項不用瀏覽器的測試 70 項一次過，含「低」下載（lowtex、lowgame）、手把選單 24 種、每秒格數框、舊存檔、離線、新舊版連線（mix）、拖車、碰撞；`block.mjs` 在八個測試一起跑時誤報一次，單獨重跑兩次都過；`swap.mjs` 地點 1 那項線上版也不過。
+出問題要退回：`git push origin c280d9e:main --force-with-lease=main:$C`（只退 main，分支都留著）。
+
+## 完整版（分支 `claude/release-29-full`，從 `claude/release-29` 43079a4 開，還沒上線）
+使用者 12/31 深夜說整套一起做，起床自己驗證再說「上線」。`claude/release-29` 43079a4 不動，留著當備案。
+- 合進來：「低」畫質下載變小 `claude/release-29-low` 9cb4ef9、八項改裝 `claude/more-mods-29` f3c754f（只在 NOTES.md 衝突）、泥巴底盤輪胎 `claude/mud-look-29` efe7397（含 `js/under.js`；carkit.js、carmodel.js 用 crawler-tools/real-shots 的 `word-merge.py` 逐字三方合併，conflicts 0）。
+- 這裡另外修的：
+  - Raptor：原模型把車斗側面一大塊和前葉子板幾片分成尾燈（紅色），換白、換黑時留一塊紅。`DR.raptor.mat.tail` 只留車尾朝後的面。
+  - 車底：朝下的面（`glossB`、`steelB` 等鐵件、車漆）髒了有一塊塊乾泥，不再是一整片平的灰（carkit.js 的 MUDDY，`uqd`／`ucr`）。
+  - 頭燈：`DR.lamp`、`DR.square` 的反光碗改用 `head`，晚上整個碗會亮（以前只亮燈泡，夜裡只剩一小點）。`X.<車>.hb` 調亮小燈的車：得利卡 1.8、Haflinger 1.8、Comanche 1.3。
+  - 地板讓開輪胎（`wells()`）：不再留洞，改蓋輪拱罩（頂面在胎頂上 15 公分、內側和前後各一片），從駕駛座看不到草地，從輪拱也看不進車裡。
+  - Patriot：地板加寬（`fine.w` .845）補掉駕駛座左邊的縫；後軸上方地板凸起（`X.patriot.hump`），懸吊壓到底時差速器、傳動軸不穿出。
+- 著色器檢查（沒有顯示卡也能做）：`apt install glslang-tools`，跑 `/tmp/gs/chk.mjs` 那種做法（把 carMaterials 每個材質的 onBeforeCompile 結果展開 ShaderChunk 後丟給 glslangValidator），29 種組合都過。
+- 測試（不用瀏覽器）72 項，71 過。沒過的是 `swap.mjs` 地點 1「換完可以繼續開」（0.7 公尺），線上版 c280d9e 和 43079a4 也一樣，是測試地點的問題，不是這次改的。
+- 每格成本（`cost.mjs`，地點 0）跟線上 c280d9e 比：繪製次數沒有一台超過線上最重的 Defender；原廠三角形 Comanche 極致 375 萬、Defender 365 萬（多 2.7%），在 3% 內。送繪製的處理器時間跟線上差不多。顯示卡時間這裡量不到。
+- 網站 docs/ 111 MB。
+- 真的遊戲畫面檢查（不用瀏覽器，著色器真的編譯，crawler-tools/real-shots 的 `qa.sh`）：29 台原廠加全套改裝，低、中全載入，高、極致抽幾台，主控台錯誤和警告都是 0。照片在 `crawler-photos/release-full/real/`。這一輪順手修的：
+  - 輪拱罩只蓋到防火牆（`idf`）：之前從車頭穿出去，路華三代的大燈被黑板擋掉一半，H1 也有一塊。輪拱罩往門邊多 3.5 公分，得利卡門邊不再有白縫，UAZ-452 壓到底也看不到輪胎。
+  - 連桿、傳動軸、車架橫樑裝在車身這頭的高度不高過地板底（`ftop`）：Patriot 踏板旁不再穿出鏽桿和傳動軸。
+  - Comanche、得利卡、K5 方燈的反光碗往前移，Haflinger 的燈碗改淺：之前被後面的板子切掉，低畫質只亮一部分。
+  - 得利卡車頭底下那片灰板蓋一片會沾泥的；Raptor、K5 門檻內側加飾板，Patriot、UAZ-452 腳邊補縫。
+  - 三角形和網格數跟 96fb867 一樣。
+- 線上就有、這次沒修的：Patrol、老 Bronco 的低畫質大燈模型本來就粗，燈面缺角；Raptor 門邊還有很小的一排鋸齒；手機直拿時「跟朋友連線」蓋住一點提示字（沒動）；K5 後輪拱有輪拱罩擋住，實際畫面看過沒問題。
+- 照片：`crawler-photos/release-full/`（駕駛座往下看、懸吊壓到底、夜間大燈會亮的範圍、29 台總覽）。這些是處理器算的圖，不是真的顯示卡畫面。
+
+真瀏覽器要特別看：
+- 得利卡、Patriot 從駕駛座往左下看地板；Patriot 懸吊壓到底（開過大石頭）；夜裡開大燈：得利卡、Haflinger、Comanche 和其他重做過的舊車，跟 Bronco、Defender 比亮度。
+- Raptor 換白色、黑色：車尾和前葉子板沒有紅色；駕駛座腳邊沒有紅色鋸齒。
+- 開髒、過河洗掉：車底（特別是 Raptor、H1 車頭下面）有泥塊，洗了會掉。
+- 新保桿、塗裝、備胎有沾泥；雪鏈、沙地胎沒被泥蓋掉。
+- 主控台沒有錯誤（著色器只做過語法檢查）。
+
+## 下一次上線（分支 `claude/release-29`，29 台，還沒上線）
+從線上版 main c280d9e 開，依序合進：
+1. `claude/optimize-round` 4469b27：優化一輪（每秒格數的框不再蓋住地名、座標、儀表、按鈕；`tools/slim.mjs` 讓 three 變小；存檔修補、下載重試等，見下面各段和 `NOTES.md`）。
+2. `claude/garage-pages` eefa472（已含 `claude/fix-swap-note` b9c4669）：車輛和改裝分兩頁；換車頁提示字移到標題列、換車時清掉舊車牌貼圖。
+3. 四台新車 `claude/rrover-detail` 2604eb8：Range Rover、Comanche、Patriot、Haflinger（重做過，用 `-2.bin`、`js/cabkit.js` 細內裝、`js/rimkit.js` 原廠輪框），沒有 1989 Hilux。這個分支是從舊的 release-30-smooth 開的，所以只拿它在 22325f6 之後的改動（不含 HANDOFF 和 docs），作者名單補進 `js/main.js` 說明。沒上線過的 `-1.bin` 四個拿掉了。
+4. 舊車細緻度 `claude/cars-detail-1` 到 2d2e2c0（最後合）：Thar、Pinzgauer、9 台小修、Raptor、Pajero、Willys 老皮卡、得利卡、輪框重畫（`js/cardress.js`、`js/wheels.js`）。也是只拿它在 `claude/release-25-plus3` 之後的改動。`js/cabkit.js` 兩邊是同一份；`js/carmodel.js` 的 `interior()` 保留得利卡的 `fine.A`、`wells`、`rear2`，同時 import `RIMS`（新車原廠輪框優先，`dress.face` 再蓋過去，舊車照 cars-detail 的）。
+5. 新加 `wells()`（`js/carmodel.js`）：車內地板、內裝的平面在輪胎範圍內切掉（輪胎內側往外、軸前後各一個半徑多 4 公分、高度到胎頂上 10 公分）。量過原本 11 台穿過輪胎：Raptor、H1、UAZ-452、GAZ-69、H2、K5、Ramcharger、Range Rover、Patriot（地板和內裝）、得利卡（內裝）。切完同步 `sk`（會讓開零件的範圍），車損測試過。量法：`/tmp/poke.mjs` 不在 repo，做法是車內材質取樣點落在輪胎圓柱裡就算；儀表台穿出車頭用「往前、往上都打不到車殼」，29 台沒有（Pinzgauer、Haflinger 量到的是車外飾條和窗內，看過圖不用修）。
+
+檢查（不用瀏覽器，都過）：`load`、`col`（29 台）、`order`、`snork`、`back`、`kitn 0..3`、`dmg`（29 台）、`crash`（四台新車和得利卡對 TJ）、`trail`（四台新車、得利卡、Pajero、Willys 老皮卡）、`block`、`steady`、`mapslice`、`gpu`。`padnav`、`dom`、`fpsbox` 要 jsdom，這次沒裝沒跑。
+每格成本（`cost.mjs 畫質 0 車`，地點 0）跟線上 c280d9e 比：繪製次數沒有一台超過線上最重的 Defender（超高 704）；Thar 多 10 次（+1.5%）。三角形：得利卡多 3%、Pajero 多 2%，新車 Comanche 超高 381 萬（線上最重 Defender 372 萬，多 2.4%），其他新車在線上車的範圍內。高、超高畫質沒動。
+網站 docs/ 109 MB（線上約 108 MB）。
+
+上線前用真的瀏覽器看：
+- 29 台都能選、出發、暫停換車；四台新車和重做的車外觀、車內（駕駛座看儀表台、前擋上緣）、夜裡頭燈。
+- Range Rover 的木紋（`burl` 用算的）主控台沒有著色器錯誤。
+- 11 台讓開輪胎的車：從車外低角度看輪拱、從駕駛座往下看，地板缺口不要太怪；開過石頭時輪胎往上壓也不穿地板。
+- 換每一款輪框（改裝輪框和四台新車原廠輪框）、輪框顏色。
+- 車輛頁和改裝頁：電腦、手機橫、手機直的排版，手把 RB／LB 換頁、LT／RT 換分類，改裝頁列出 29 台。
+- 每秒格數的框不蓋住地名、座標、儀表、按鈕。
+- 換車頁提示字在標題列、捲動還看得到；換車後車牌對。
+- 四種畫質各開一分鐘看每秒格數，跟線上比沒有變卡；高、超高畫質看起來跟線上一樣。
+- 兩人連線一台線上版一台新版；從線上版更新（`sw.js` 有換版本號）。
+上線用壓平的 commit（`git commit-tree`，不要整條分支歷史），不要帶 raw/。
+
+## 改裝八項（分支 `claude/more-mods-29`，接在 `claude/release-29` 43079a4 後面，還沒上線）
+
+- **一鍵風格**：`js/mods.js` 的 `STYLES`。**車頂燈照路**：不加新燈，加強原本的頭燈，成本不變。**四種塗裝**：三色條、色帶、折線、引擎蓋雙條，都在 `js/carkit.js` 的 `PNT` 著色器裡算；「朝外的面」用 `gl_FrontFacing` 判斷，因為有的車身模型法線朝內（Defender 90）。
+- **暫停時改裝**：`#d-mod`，跟改裝頁共用 `modHtml()`；鏡頭讓出面板那一邊（`game.js` 的 `stand`／`shift`）。
+- **車頂一起放**：存檔的 `top` 是第一樣、`add` 是其他（`a+b`），舊版看得懂第一樣。排位置在 `js/roof.js` 的 `plan()`，誰不能跟誰放在 `mods.js` 的 `seat`／`stow`。單排座貨卡的帳篷放車斗上。
+- **雪鏈、沙地胎**：獨立在 `js/tyres.js`，抓地看地面種類（`SANDY`、`CHAIN`）。改泥巴和輪胎外形時不用動這個檔。
+- **前保桿三款、後保桿、備胎架**：`js/bumpers.js`。位置從車身量，不用一台一台寫；`cut()` 先把原廠保桿剩下的部分沿平面切掉。量不準的車在 `carmodel.js` 的 `D` 加：`fbt`／`rbt`（前／後保桿上緣高度，不要蓋到頭燈、尾燈）、`rcov`（車身模型自帶的備胎罩從哪裡切掉）、`rct`（多出來的飾條切到多高）。選了樣式才會記進成績代號，舊成績不受影響。絞盤的繩子從新的導繩口出來（`spec.wp`）。
+- **檢查結果（模擬，沒有真瀏覽器）**：29 台的輪胎在方向打到底、懸吊從最低到最高、原廠和特大輪胎時都不會碰到新保桿，最近 3.7 公分；絞盤在 20 度的坡都拉得上去；沒裝新零件的車物理逐格跟 43079a4 一樣；跟線上版的人連線沒問題（舊版會看到原本的絞盤保桿）。Bronco 全套跟線上版 c280d9e 比，四級的繪製次數和三角形都一樣；再加新前保桿和備胎架，繪製多 0 到 1 次、三角形多 1 到 3%。
+- **還沒看過**：著色器沒真的編譯過，要在真瀏覽器看塗裝（尤其 Defender 90）、暫停改裝的面板、手把。`docs/` 沒重建。
+
+## 車輛、改裝分頁（分支 `claude/garage-pages`，接在 `claude/fix-swap-note` 後面，還沒上線）
+- 選單變四頁：地點、車輛、改裝、天氣時間。車輛頁只選車和看規格；改裝頁寫著正在改哪台，左上角「← 換車」，性能和輪子兩類列出改完的規格跟原廠差多少。每台車各記各的改裝，存檔格式沒變（`S.tab` 多一個 `mod`）。
+- 手把：RB／LB 多一頁；改裝頁 LT、RT 換分類，B 回車輛頁。手機的返回鍵在改裝頁是回車輛頁。
+- 改到的檔：`index.html`、`css/game.css`、`js/main.js`、`js/pad.js`、`tools/t/dom.mjs`、`tools/t/padnav.mjs`（多了 `mod` 一份）。`docs/` 沒重建。
+- 跟 `claude/optimize-round` 合：直接 merge 會有很多假衝突（main 是壓平的）。用 5d4563e 當共同底逐檔三方合併，遊戲的檔都沒衝突，只有 `padnav.mjs` 一行（車數）；合起來的版本 `padnav … menu`、`mod` 都過。
+- 測過（不用瀏覽器）：`padnav` 的 menu、mod、back、car 各三種大小，每格繪製次數、三角形跟之前一樣。
+- 上線前要用真的瀏覽器看：電腦、手機橫、手機直的車輛頁和改裝頁排版；電腦版往下捲時車名那條和分類列有沒有疊好；手機「← 換車」和三個整組按鍵是不是同一排；切到輪子時鏡頭拉近；切回車輛頁停在目前那台。
+
+## 車子細緻度統一（分支 `claude/cars-detail-1`，從 `claude/release-25-plus3` 649985a 開，還沒上線）
+使用者要所有車一樣細緻、一樣真實，標準是新 Bronco 和 Defender 110。分四批，每批附對照照片。
+- 第一批做完：Thar、Pinzgauer。原始模型本身就缺這些細節，所以照實車照片用程式補（`js/cardress.js`），車身檔沒換。Thar 另外蓋掉後側窗角的凹痕、前擋和雨刷板的破邊。
+- 輪框重畫（`js/wheels.js`）：7 款改裝輪框，和 Thar、Pinzgauer、老 Bronco、BJ40、Willys 老皮卡、Ramcharger、H2、管架車、K5、UAZ-469、UAZ-452、GAZ-69、Niva、TJ 的原廠輪框。
+- 第二批小修 9 台做完：圓頭燈（`DR.lamp`）和方頭燈（`DR.square`）有反光碗、燈泡和玻璃紋，UAZ-469、老 Bronco、GAZ-69 也跟著換；Raptor 頭燈、門縫、尾門、尾燈黑框；K5、Ramcharger 門縫和尾門；Defender 90、三代的亮面球換成燈；UAZ-452 水箱罩橫條；H2 水箱罩洞上方的黑塊；Niva 車頭角的黑三角、方向燈和側燈；BJ40 方向燈、輪框改 6 顆螺帽。低畫質的輪框少分材質，繪製次數跟線上版差不多。
+- 要在瀏覽器看：兩台的門縫會不會閃、頭燈夜裡亮起來的樣子、車內往外看前擋上緣、換每一款輪框、輪框顏色、朋友車的輪框。
+- 接下來：9 台小修（Raptor、BJ40、Defender 90、UAZ-452、三代 Land Rover、H2、Niva、K5、Ramcharger）→ Pajero、Willys 老皮卡 → 得利卡。
 
 ## 12/31 晚上上線的（25 台，分支 `claude/release-25-plus3` 649985a 壓平）
 **這次不放新車**（12/31 晚上使用者決定）：新車轉檔時細節刪太多（車名字樣、銘牌、車頂線條、內裝顏色），看起來像玩具車。1989 Hilux 不做了；Comanche、1985 兩門 Range Rover、UAZ Patriot、Haflinger 700 AP 要從原始模型重轉，舊的做法和車檔留在分支 `claude/new-cars-hold`（不含 Hilux），原始模型在 `claude/elegant-hopper-yvi9r3` 的 `raw/`。**不要把有 raw/ 的分支合進 main**，公開 repo 會永久多 100 多 MB。
@@ -22,7 +116,7 @@
   - 三個小改進（分支 `claude/release-25-plus3`，接在 `claude/release-30-smooth` 的 22325f6 後面；12/31 21:27 使用者看過檢查結果後同意上線）：暫停時換車、頂著樹或大石頭的提示、分享連結的預覽圖。細節在 `NOTES.md` 最後三條，檢查 `tools/t/swap.mjs`、`block.mjs`、`share.mjs`、`padnav.mjs … car`。
 - 檢查（沒瀏覽器）：25 台載入、車色一致、選單順序、涉水喉都貼住、返回鍵、25 台配件都過；原廠外形雜湊除了修圓的四台，其他跟線上一樣。每台車平均跟線上 main 16efa2e 比（`tools/t/perf.mjs`，在 `claude/car-perf` 分支）：繪製次數一樣（原廠 高 91、中 91、低 82，全改 高 105、低 95），三角形多 0.7%（修圓四台），建立時間差不多。整個遊戲畫面的每格成本要在瀏覽器量。`tools/t/padnav.mjs` 要先裝 jsdom，這裡沒裝、沒跑（搖桿分支上跑過）。
 - **瀏覽器檢查結果（12/31，22325f6 和 649985a）：**下面清單都過，沒有一定要修的。每格成本線上 16efa2e → 649985a（TJ、地點 8）：繪製次數 低 343→341、中 360→360、高 367→362、極致 366→367；三角形（萬）59→59、143→143、232→224、309→315。高、極致各兩個角度跟線上版逐點相同。`swap.mjs` 在地點 1 有一項會顯示「壞」（開 0.7 公尺，門檻 0.8），是起點地形的關係，直接出發開的距離一樣。真的手機、搖桿、顯示卡沒測。
-- **兩個小問題（接著修，使用者看過再上線）：**換車頁往下捲再選車，「下載中／換成○○了」捲出畫面看不到（`js/main.js` carPage 的 `#cn`）；每換一次車多留一張車牌貼圖約 0.15 MB（`js/carmodel.js` dispose 沒清）。
+- **兩個小問題已修，還沒上線（分支 `claude/fix-swap-note`，接在 main c280d9e 後面，等使用者看過）：**換車頁的「下載中／換成○○了」（`#cn`）搬進標題列，捲到哪都看得到，直拿固定兩行高、清單不會跳；車牌的材質放進 `xm`，換車、重新出發都會清掉（換六次貼圖數都是 25，掛拖車也一樣）。瀏覽器看過電腦、手機橫、手機直、搖桿、下載中、計時中。
 - 在瀏覽器看過的清單：
   - 修圓四台：外觀、駕駛座、夜燈；Defender 90 車頂後緣（白天、夕陽）；Thar 左右後側窗後上角、車頂後角。
   - 涉水喉：得利卡、UAZ-452 和幾台別的車，管子貼著前柱。
@@ -136,6 +230,17 @@ UAZ-469、UAZ-452、第一代 Bronco、GAZ-69、BJ40、Willys 皮卡、Mahindra 
 - 三角形：電腦 214k→200k，手機 165k→176k（多約 7%）。
 - **沒測到**：真的手機與顯示卡、不同網路連線、一人舊版一人新版連線（車身長度會不同）。
 - 小瑕疵：車內門板下緣、行李廂內側看得到車身色。
+
+## Raptor 再修、Pajero、Willys 老皮卡重做（還沒上線）
+- Raptor：日行燈改成沿著燈殼外側和下緣的厚燈條，收在透明燈罩裡；車門、後斗側板、尾門的折面磨平，腰線和輪拱線留著。引擎蓋和前葉子板的折面沒動。
+- Pajero：前後輪拱補成整圈銀灰色、雨刷和進氣飾板、前擋黑邊、車門窗膠條、後保險桿踏板；頭燈、方向燈、水箱罩、霧燈、直紋尾燈（紅、橘、紅、白）、門縫、車牌位置、六爪雙輻輪框；下半部、保險桿、輪眉改成銀灰色；換掉模型自帶的椅子和儀表台，用新的細內裝。
+- Willys 老皮卡：車頭和前葉子板細分磨圓、車頂滴水槽接成整圈；葉子板和引擎蓋磨順、門縫、尾門框和鏈條、斗床木條、圓形方向燈；鐵皮儀表台、長排座椅。
+- 細內裝 `js/cabkit.js` 和 `cabin.js`、`carmodel.js` 相關的幾行，跟 `claude/rrover-detail` 一樣，合併時兩邊內容相同。
+- 線上版對照的繪製次數和三角形：低畫質三台一樣或更少，高畫質 Pajero 三角形多 2%。**沒有用真的瀏覽器看過。**
+
+## 得利卡重做（還沒上線）
+- 照第三代 L300 實車補：水箱罩和鍍鉻框、頭燈、直紋方向燈和尾燈、車頭黑色飾板、保險桿方向燈、滴水槽、車頂壓筋、側滑窗中柱、滑門軌道、尾門縫和把手、加油口、擋泥皮；兩排後座的細內裝；六顆螺帽的鐵圈。原本車頭那個紅色廠徽拿掉。
+- 繪製次數：低 343→339、高 453→452。**沒有用真的瀏覽器看過。**
 
 ## 威利斯攀岩車做了什麼
 - 模型：Rustam T（rust6989）「Willys mountain buggy 1」，CC BY 4.0，作者寫在操作說明與 README。

@@ -14,6 +14,7 @@
 - 選單拿掉 Thar、Ramcharger、Series III（`js/vehicles.js` 的 `OFF`，規格和車身檔留著；存檔選過的換成 TJ），剩 26 台。拿掉 6 個地點（`js/main.js` 的 `OFFSPOT`：隘寮北溪、蘭陽溪、太麻里溪、木瓜溪、西林林道、延平林道），編號不動，存檔換成泰崗溪，朋友房間、舊連結還能去，剩 21 個。
 - Raptor 腳邊紅邊和鋸齒：門板下半、門檻飾板加寬。Range Rover 後面備胎罩穿出玻璃：`glassIn()` 照實際玻璃面把座椅、內飾推進去離玻璃 2.5 公分（所有車都跑，26 台量過沒有穿出）。K5 後輪拱：`X.k5.tubz` 輪拱罩加長。Patriot 發亮的鐵件：排氣管穿出地板，排氣管和消音器不高過地板。UAZ-452：前差速器上面的地板凸起（`hump` 可以寫好幾個）。
 - 消光黑引擎蓋：`hoodCut()` 在引擎蓋縫切直（Raptor、Pajero、UAZ-469、GAZ-69、H2 的 `hoodX`），RC 車殼插銷用 `topY()` 插在實際車殼上。
+- Haflinger、Pinzgauer 的 `prt`（門型軸）以前寫 1 當記號，RC 模式改成整體橋時橋、彈簧和碰撞高了一公尺；改成 .09 公尺（一般模式是獨立懸吊，不用到）。Niva、Patrol、Pinzgauer 的消光黑引擎蓋也切直。跟線上 7403e89 比（高畫質、地點 8）：TJ、Raptor 繪製次數和三角形一樣，Pinzgauer 三角形多約 0.3%。
 - 還沒修：H2 消光黑引擎蓋後緣靠擋風玻璃那邊有幾塊淺色（是原模型飾條跟引擎蓋疊在一起，閃爍）；Defender、Comanche、Haflinger 等自己寫車身的車沒有套用切邊（Comanche 裝消光黑本來就沒變色）；Raptor 車門飾板上緣跟玻璃下緣交界 1 公分左右。
 - 測試：新的 `gone.mjs`（拿掉的車和地點），`padnav` 三種畫面、`order`、`load`、`col`、`dmg`、`rotate`、`back`、`fpsbox`、`mix`、`crash` 等都過。照片：`crawler-photos/looks-fix/`（處理器算的圖，不是真的顯示卡畫面）。
 

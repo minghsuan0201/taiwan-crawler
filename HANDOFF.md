@@ -2,6 +2,10 @@
 
 接手先看這份，細節在 `NOTES.md`，檢查腳本在 `tools/t/README.md`。
 
+## 目前線上（1/1 12:44 上線）：main 5156f66
+內容同 `claude/looks-fix` 9236ce9（壓成一筆放在 7403e89 後面）：手機全螢幕直橫都能轉、選單全螢幕鍵；選單 26 台車、21 個地點；Raptor 腳邊、K5 輪拱、Patriot 排氣管、UAZ-452 地板、Range Rover 玻璃、消光黑引擎蓋和插銷、Haflinger 和 Pinzgauer 的 RC 懸吊。使用者 1/1 12:43 回「上」。上線後用雲端瀏覽器看到 sw.js 快取編號是新的 87c42f1c1b（這台機器的 shell 連不到 github.io）。
+出問題要退回：`git push origin 7403e89:main --force-with-lease=main:5156f66`（只退 main）。再前一版是 c280d9e。
+
 ## 目前狀態
 - 遊戲網址：https://minghsuan0201.github.io/taiwan-crawler/ （GitHub Pages 讀 `docs/`，網址不能變）。
 - **線上版是 25 台車**：原本 14 台，12/31 又加了 11 台（見下面「12/31 加的 11 台」）。同一天使用者說刪掉沒有現成模型的 10 台（jimny、wrangler、lc250、lc80、hilux、gclass、g6x6、lc70、fj、xj），已刪；要找回來看 commit `git log -- js/carmodel.js` 刪除前的版本。存檔或朋友選到被刪的車，會改成 Wrangler TJ（也是新玩家的預設車）。同一天早一點上線的：Patrol、H1、Raptor 換現成車身，新增 Land Rover 三代（`s3`）、Wrangler TJ（`tj`）、Pajero（`pajero`）、Niva（`niva`），車子模型改成選到才下載。有變的線上檔案比對過，跟 `docs/` 一樣。

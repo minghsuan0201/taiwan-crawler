@@ -7,7 +7,7 @@ const OUT = process.argv[2] || 'data/car/xj-1.bin', SRC = 'data/car/comanche-2.b
 const ZC = 1.535, WB = 2.576, ZA = WB, YA = .37, RH = .53, ZE = 3.475, LEAN = .13, YL = 1.08, RC = .05;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cr = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nz = a => { const l = Math.hypot(...a) || 1; return a.map(x => x / l); }, lerp = (a, b, t) => a + (b - a) * t;
 /* 車身斷面（右半，從門檻往上到車頂中間）：在 Comanche 駕駛室 z=1.56 量的 */
-const P0 = [[.685, .475], [.723, .50], [.742, .525], [.752, .55], [.764, .60], [.772, .65], [.762, .685], [.754, .70], [.762, .80], [.767, .90], [.768, .95], [.766, 1.00], [.757, 1.015], [.751, 1.025], [.746, 1.05], [.724, 1.15], [.698, 1.275], [.675, 1.35], [.656, 1.40], [.628, 1.50], [.613, 1.55], [.600, 1.585], [.585, 1.605], [.560, 1.618], [.50, 1.625], [.40, 1.631], [.25, 1.636], [.10, 1.637], [0, 1.637]];
+const P0 = [[.685, .475], [.723, .50], [.742, .525], [.752, .55], [.764, .60], [.772, .65], [.762, .685], [.754, .70], [.762, .80], [.767, .90], [.768, .95], [.766, 1.00], [.757, 1.015], [.751, 1.025], [.746, 1.05], [.724, 1.15], [.698, 1.275], [.675, 1.35], [.656, 1.40], [.633, 1.47], [.614, 1.515], [.610, 1.540], [.610, 1.566], [.596, 1.590], [.579, 1.604], [.572, 1.611], [.528, 1.622], [.469, 1.628], [.383, 1.632], [.266, 1.636], [.13, 1.638], [0, 1.638]];
 /* 重新取樣：每 1.5 公分一點 */
 const arc = [0]; for (let i = 1; i < P0.length; i++) arc.push(arc[i - 1] + Math.hypot(P0[i][0] - P0[i - 1][0], P0[i][1] - P0[i - 1][1]));
 const SL = arc[arc.length - 1];
@@ -37,6 +37,7 @@ for (const g of src.G) {
   for (const t of g.T) {
     let P = t.map(i => g.V[i]); const c = [0, 1, 2].map(k => (P[0][k] + P[1][k] + P[2][k]) / 3);
     if ((g.k === 'chrome' || g.k === 'trim') && c[2] > .33 && c[2] < .54 && c[1] > .855 && c[1] < .90 && Math.abs(c[0]) > .75) continue; /* 葉子板上的 COMANCHE 字 */
+    if (g.k === 'trim' && c[2] < -.50 && Math.abs(c[0]) < .472 && c[1] > .805 && c[1] < .962) continue; /* 84–96 年的水箱罩，換成 97 年後七孔 */
     if (Math.max(...P.map(p => p[2])) >= ZC) { P = clip(P, ZC); if (P.length < 3) continue; }
     let k = g.k; if (k === 'paint' && c[2] > 1.505 && c[1] > 1.12 && c[1] < 1.535 && Math.abs(c[0]) > .5) k = 'trim'; /* B 柱黑色 */
     const o = grp(k, g.tag, g.d); for (let i = 1; i < P.length - 1; i++) tri(o, P[0], P[i], P[i + 1]);
@@ -44,6 +45,19 @@ for (const g of src.G) {
     if (g.k === 'trim' && c[2] > 1.28 && c[2] < 1.53 && c[1] > .99 && c[1] < 1.08 && Math.abs(c[0]) > .70) tri(o, ...t.map(i => { const v = g.V[i]; return [v[0] * (Math.abs(v[0]) > .6 ? 1 : 1), v[1], v[2] + .84, v[3], v[4], v[5]]; }));
   }
 }
+/* 1b. 1997–2001 年水箱罩：七個直孔，黑色，孔內深 4 公分 */
+const grille = d => { const g = grp('trim', '', d), back = grp('inter', 'lining', d), gz = y => lerp(-.608, -.578, (y - .80) / .16), X0 = .470, Y0 = .805, Y1 = .962, fr = .022, bar = .030, sw = (2 * X0 - 2 * fr - 6 * bar) / 7, sy0 = Y0 + .016, sy1 = Y1 - .018, dep = .045;
+  const P = (x, y, o = 0) => [x, y, gz(y) + o, 0, .19, -1], N = [0, .19, -1];
+  const rect = (x0, y0, x1, y1, o = 0) => quad(g, P(x0, y0, o), P(x1, y0, o), P(x1, y1, o), P(x0, y1, o));
+  rect(-X0, Y0, X0, sy0); rect(-X0, sy1, X0, Y1); /* 上下框 */
+  const xs = []; for (let i = 0; i < 7; i++) { const a = -X0 + fr + i * (sw + bar); xs.push([a, a + sw]); }
+  rect(-X0, sy0, xs[0][0], sy1); rect(xs[6][1], sy0, X0, sy1); for (let i = 0; i < 6; i++) rect(xs[i][1], sy0, xs[i + 1][0], sy1, -.004); /* 直條 */
+  for (const [a, b] of xs) { /* 孔的四面牆和底 */ const w = (p, q, n) => { const A = P(...p), B = P(...q), C = P(q[0], q[1], dep), E = P(p[0], p[1], dep); for (const v of [A, B, C, E]) { v[3] = n[0]; v[4] = n[1]; v[5] = n[2]; } quad(g, A, B, C, E); };
+    w([a, sy0], [b, sy0], [0, 1, 0]); w([b, sy1], [a, sy1], [0, -1, 0]); w([b, sy0], [b, sy1], [-1, 0, 0]); w([a, sy1], [a, sy0], [1, 0, 0]);
+    quad(back, P(a, sy0, dep), P(b, sy0, dep), P(b, sy1, dep), P(a, sy1, dep)); }
+  /* 外框一圈亮黑邊，蓋住和頭燈之間的縫 */
+  for (const sx of [1, -1]) quad(g, [sx * X0, Y0, gz(Y0), sx, 0, 0], [sx * X0, Y1, gz(Y1), sx, 0, 0], [sx * X0, Y1, gz(Y1) + .05, sx, 0, 0], [sx * X0, Y0, gz(Y0) + .05, sx, 0, 0]);
+};
 /* 2. 後半段車身：從 ZC 擠到車尾 */
 const inArch = (z, y, x) => Math.abs(x) > .5 && ((z - ZA) ** 2 + (y - YA) ** 2 < RH * RH || (y < YA && Math.abs(z - ZA) < RH));
 const WIN = [[1.655, 2.400, 0], [2.500, 3.270, .045]], WY = [1.138, 1.505];
@@ -63,14 +77,21 @@ const build = (d, ds, dz) => {
       const m = S((s0 + s1) / 2, (z0 + z1) / 2, sx); if (inArch(m[2], m[1], m[0])) continue; if (inWin(m[2], m[1])) continue;
       quad(m[1] < .70 ? trim : paint, a, b, c, e);
     }
-    const s0 = sOfY(.95), ns = d ? 4 : 10, nzs = d ? 6 : 14; for (let i = 0; i < ns; i++) for (let j = 0; j < nzs; j++) { const sa = lerp(s0, SL, i / ns), sb = lerp(s0, SL, (i + 1) / ns), za = lerp(ZC, ZE, j / nzs), zb = lerp(ZC, ZE, (j + 1) / nzs), li = (p, q) => { const v = S(p, q, sx, -.03); v[3] *= -1; v[4] *= -1; v[5] *= -1; return v; }; quad(lin, li(sa, za), li(sa, zb), li(sb, zb), li(sb, za)); }
+    /* 車內襯（窗戶的地方空著，從窗外看得到後座和後車廂） */
+    const sub2 = (L, n) => L.flatMap((v, i) => i ? Array.from({ length: n }, (_, k) => lerp(L[i - 1], v, (k + 1) / n)) : [v]);
+    const LS = sub2([sOfY(.95), sOfY(WY[0]), sOfY(WY[1]), sOfY(1.58), SL], d ? 1 : 3), LZ = sub2([ZC, 1.655, 2.40, 2.50, 3.27, ZE], d ? 1 : 3);
+    for (let i = 0; i < LS.length - 1; i++) for (let j = 0; j < LZ.length - 1; j++) { const sa = LS[i], sb = LS[i + 1], za = LZ[j], zb = LZ[j + 1], m = S((sa + sb) / 2, (za + zb) / 2, sx); if (inWin(m[2], m[1])) continue; const li = (p, q) => { const v = S(p, q, sx, -.03); v[3] *= -1; v[4] *= -1; v[5] *= -1; return v; }; quad(lin, li(sa, za), li(sa, zb), li(sb, zb), li(sb, za)); }
   }
   /* 尾門 */
   const rows = []; { const ys = new Set(); for (let s = 0; s <= SL; s += ds / 2) ys.add(+S(s, 9, 1)[1].toFixed(4)); rows.push(...[...ys].sort((a, b) => a - b)); }
-  const HW = rows.map(y => hwE(y)), nc = d ? 12 : 28, cap = grp('paint', '', d), cl = grp('inter', 'lining', d);
-  for (let k = 0; k < rows.length - 1; k++) for (let j = 0; j < nc; j++) { const t0 = -1 + 2 * j / nc, t1 = -1 + 2 * (j + 1) / nc, y0 = rows[k], y1 = rows[k + 1];
-    quad(cap, C(HW[k] * t0, y0), C(HW[k] * t1, y0), C(HW[k + 1] * t1, y1), C(HW[k + 1] * t0, y1)); }
-  { const q = (x, y) => { const v = C(x, y, -.03); v[3] *= -1; v[4] *= -1; v[5] *= -1; return v; }; for (let k = 0; k < 6; k++) { const ya = lerp(.95, 1.58, k / 6), yb = lerp(.95, 1.58, (k + 1) / 6), wa = HW[rows.findIndex(r => r >= ya)] - .04, wb = HW[rows.findIndex(r => r >= yb)] - .04; quad(cl, q(-wa, ya), q(-wb, yb), q(wb, yb), q(wa, ya)); } }
+  const HW = rows.map(y => hwE(y)), nc = d ? 8 : 16, cap = grp('paint', '', d), cl = grp('inter', 'lining', d);
+  /* 尾門：每一列 x 分三段（玻璃兩邊、玻璃寬度），玻璃的地方空著 */
+  const GX = .50, GY = [1.115, 1.485], GR = .05, inGlass = (x, y) => { if (Math.abs(x) >= GX || y <= GY[0] || y >= GY[1]) return false; const cx = Math.max(0, Math.abs(x) - (GX - GR)), cy = Math.max(0, Math.max(GY[0] + GR - y, y - (GY[1] - GR))); return cx * cx + cy * cy < GR * GR; };
+  const cols = (w, u) => w > GX + .02 ? [-w, -lerp(w, GX, .5), -GX, ...Array.from({ length: nc - 1 }, (_, i) => -GX + 2 * GX * (i + 1) / nc), GX, lerp(w, GX, .5), w] : Array.from({ length: nc + 1 }, (_, i) => -w + 2 * w * i / nc);
+  for (let k = 0; k < rows.length - 1; k++) { const y0 = rows[k], y1 = rows[k + 1], A = cols(HW[k]), B = cols(HW[k + 1]); if (A.length !== B.length) { const n = nc; for (let j = 0; j < n; j++) { const t0 = -1 + 2 * j / n, t1 = -1 + 2 * (j + 1) / n; if (inGlass((HW[k] * t0 + HW[k] * t1) / 2, (y0 + y1) / 2)) continue; quad(cap, C(HW[k] * t0, y0), C(HW[k] * t1, y0), C(HW[k + 1] * t1, y1), C(HW[k + 1] * t0, y1)); } continue; }
+    for (let j = 0; j < A.length - 1; j++) { if (inGlass((A[j] + A[j + 1] + B[j] + B[j + 1]) / 4, (y0 + y1) / 2)) continue; quad(cap, C(A[j], y0), C(A[j + 1], y0), C(B[j + 1], y1), C(B[j], y1)); } }
+  { const q = (x, y) => { const v = C(x, y, -.03); v[3] *= -1; v[4] *= -1; v[5] *= -1; return v; }, hw = y => HW[Math.max(0, rows.findIndex(r => r >= y))] - .04;
+    for (const [ya, yb, inner] of [[.95, 1.115, 0], [1.115, 1.485, .50], [1.485, 1.58, 0]]) { const wa = hw(ya), wb = hw(yb); if (!inner) quad(cl, q(-wa, ya), q(-wb, yb), q(wb, yb), q(wa, ya)); else for (const sx of [1, -1]) quad(cl, q(sx * wa, ya), q(sx * wb, yb), q(sx * inner, yb), q(sx * inner, ya)); } }
   return { hwAt: y => { let i = rows.findIndex(r => r >= y); if (i <= 0) return HW[0]; return lerp(HW[i - 1], HW[i], (y - rows[i - 1]) / (rows[i] - rows[i - 1])); } };
 };
 /* 貼在車身表面的圓角方塊（窗、框、燈、縫）：f(z,y)→點 */
@@ -109,24 +130,38 @@ const details = (d, cap) => {
   }
   /* 尾門：玻璃、尾燈、第三煞車燈、門縫、把手 */
   const Cf = off => (x, y) => C(x, y, off), glass = grp('glass', '', d), trim = grp('trim', '', d);
-  const gi = rr(0, 1.30, .50, .185, .05, lo), go = rr(0, 1.30, .525, .21, .075, lo); fill(glass, rr(0, 1.30, .50, .185, .05, lo, .07), Cf(.002), 3); ring(trim, gi, go, Cf(.0022));
+  const gi = rr(0, 1.30, .50, .185, .05, lo), go = rr(0, 1.30, .525, .21, .075, lo); fill(glass, rr(0, 1.30, .50, .185, .05, lo, .07), Cf(-.006), 3); ring(trim, gi, go, Cf(.0022));
   fill(grp('stop', '', d), rr(0, 1.532, .12, .012, .006, 2), Cf(.006), 1);
   for (const sx of [1, -1]) strip(trim, seg([.545 * sx, .64], [.545 * sx, 1.52], 14), Cf(.0015), .005);
   strip(trim, seg([-.545, 1.548], [.545, 1.548], 12), Cf(.0015), .005); strip(trim, seg([-.545, .64], [.545, .64], 12), Cf(.0015), .005);
   fill(trim, rr(0, .985, .11, .018, .01, 2), Cf(.004), 1);
-  /* 尾燈：直的、包到車尾轉角 */
-  for (const sx of [1, -1]) for (const [k, y0, y1] of [['stop', .70, .80], ['rev', .80, .865], ['tail', .865, 1.075]]) { const g = grp(k, '', d), ny = d ? 2 : 4;
-    for (let r = 0; r < ny; r++) { const ya = lerp(y0, y1, r / ny), yb = lerp(y0, y1, (r + 1) / ny), path = y => { const s = sOfY(y), pts = []; for (let u = 0; u <= 8; u++) pts.push(S(s, zend(y) - RC - .025 + (RC + .025) * u / 8, sx, .004)); const w = cap.hwAt(y); for (let u = 1; u <= 5; u++) pts.push(C(sx * (w - .13 * u / 5), y, .004)); return pts; }, A = path(ya), B = path(yb); for (let i = 0; i < A.length - 1; i++) quad(g, A[i], A[i + 1], B[i + 1], B[i]); } }
-  /* 後保桿（黑色）：圓角方塊 */
-  const bp = grp('trim', 'bumpP', d), bz0 = 3.28, bz1 = ZE + .105, bx = .80, y0 = .45, y1 = .625, r = .09; const pl = []; for (const [qx, qz, a0] of [[1, 1, 0], [-1, 1, 90]]) for (let i = 0; i <= 6; i++) { const a = (a0 + 90 * i / 6) * Math.PI / 180; pl.push([qx * (bx - r) + r * Math.cos(a), qz * (bz1 - r) + r * Math.sin(a)]); } pl.unshift([bx, bz0]); pl.push([-bx, bz0]);
-  for (let i = 0; i < pl.length - 1; i++) { const [x0, z0] = pl[i], [x1, z1] = pl[i + 1], n = nz([z1 - z0, 0, -(x1 - x0)]).map(v => -v); quad(bp, [x0, y0, z0, n[0], 0, n[2]], [x1, y0, z1, n[0], 0, n[2]], [x1, y1, z1, n[0], 0, n[2]], [x0, y1, z0, n[0], 0, n[2]]); }
-  for (let i = 1; i < pl.length - 1; i++) { tri(bp, [...pl[0].slice(0, 1), y1, pl[0][1], 0, 1, 0].slice(0, 6), [pl[i][0], y1, pl[i][1], 0, 1, 0], [pl[i + 1][0], y1, pl[i + 1][1], 0, 1, 0]); tri(bp, [pl[0][0], y0, pl[0][1], 0, -1, 0], [pl[i + 1][0], y0, pl[i + 1][1], 0, -1, 0], [pl[i][0], y0, pl[i][1], 0, -1, 0]); }
+  /* 尾燈：直的、包到車尾轉角，燈殼凸出 1.4 公分，四周有側面，燈塊之間黑色分隔 */
+  for (const sx of [1, -1]) { const OF = .014, path = (y, off) => { const s = sOfY(y), pts = []; for (let u = 0; u <= 8; u++) pts.push(S(s, zend(y) - RC - .025 + (RC + .025) * u / 8, sx, off)); const w = cap.hwAt(y); for (let u = 1; u <= 5; u++) pts.push(C(sx * (w - .13 * u / 5), y, off)); return pts; }, ny = d ? 2 : 4, bz = grp('trim', '', d);
+    for (const [k, y0, y1, o] of [['stop', .70, .795, OF], ['rev', .80, .862, OF - .004], ['tail', .867, 1.075, OF]]) { const g = grp(k, '', d);
+      for (let r = 0; r < ny; r++) { const ya = lerp(y0, y1, r / ny), yb = lerp(y0, y1, (r + 1) / ny), A = path(ya, o), B = path(yb, o); for (let i = 0; i < A.length - 1; i++) quad(g, A[i], A[i + 1], B[i + 1], B[i]); } }
+    /* 分隔條和外殼側面 */
+    for (const [y0, y1] of [[.795, .80], [.862, .867]]) { const A = path(y0, OF - .001), B = path(y1, OF - .001); for (let i = 0; i < A.length - 1; i++) quad(bz, A[i], A[i + 1], B[i + 1], B[i]); }
+    for (const [y, up] of [[.70, -1], [1.075, 1]]) { const A = path(y, 0), B = path(y, OF); for (let i = 0; i < A.length - 1; i++) { const f = v => [v[0], v[1], v[2], 0, up, 0]; quad(bz, f(A[i]), f(A[i + 1]), f(B[i + 1]), f(B[i])); } }
+    for (const end of [0, 13]) { const ys = []; for (let r = 0; r <= 8; r++) ys.push(lerp(.70, 1.075, r / 8)); for (let r = 0; r < 8; r++) { const a0 = path(ys[r], 0)[end], a1 = path(ys[r + 1], 0)[end], b0 = path(ys[r], OF)[end], b1 = path(ys[r + 1], OF)[end]; quad(bz, a0, a1, b1, b0); } } }
+  /* 後保桿（黑色）：圓弧斷面沿著車尾掃過去，兩頭包到後輪拱前 */
+  const bp = grp('trim', 'bumpP', d), R0 = .16, bx = .745, bzb = ZE - .005, path = [];
+  for (let z = 3.16; z < bzb - R0; z += .05) path.push([bx, z, 1, 0]);
+  for (let i = 0; i <= (d ? 5 : 10); i++) { const a = Math.PI / 2 * i / (d ? 5 : 10); path.push([bx - R0 + R0 * Math.cos(a), bzb - R0 + R0 * Math.sin(a), Math.cos(a), Math.sin(a)]); }
+  for (let x = bx - R0 - .06; x > -1e-3; x -= .08) path.push([x, bzb, 0, 1]);
+  const full = path.concat(path.slice(0, -1).reverse().map(([x, z, nx, nzv]) => [-x, z, -nx, nzv]));
+  const sec = [[0, .455], [.055, .462], [.085, .485], [.095, .52], [.092, .575], [.075, .598], [.04, .608], [0, .61]];
+  const pt = (p, q) => { const [x, z, nx, nzv] = p, [o, y] = q; return [x + nx * o, y, z + nzv * o]; };
+  for (let i = 0; i < full.length - 1; i++) for (let j = 0; j < sec.length - 1; j++) { const A = pt(full[i], sec[j]), B = pt(full[i + 1], sec[j]), Cc = pt(full[i + 1], sec[j + 1]), E = pt(full[i], sec[j + 1]), dy = sec[j + 1][1] - sec[j][1], dox = sec[j + 1][0] - sec[j][0], l = Math.hypot(dy, dox), no = dy / l, nyv = -dox / l, nn = (p) => [p[2] * no, nyv, p[3] * no];
+    quad(bp, [...A, ...nn(full[i])], [...B, ...nn(full[i + 1])], [...Cc, ...nn(full[i + 1])], [...E, ...nn(full[i])]); }
+  for (const p of [full[0], full[full.length - 1]]) for (let j = 1; j < sec.length - 1; j++) tri(bp, [...pt(p, sec[0]), 0, 0, -1], [...pt(p, sec[j]), 0, 0, -1], [...pt(p, sec[j + 1]), 0, 0, -1]);
+  /* 保桿上緣的踏板紋（中間一段淺灰） */
+  { const st = grp('metal', '', d); quad(st, [-.36, .6105, bzb + .012, 0, 1, 0], [.36, .6105, bzb + .012, 0, 1, 0], [.36, .6105, bzb + .06, 0, 1, 0], [-.36, .6105, bzb + .06, 0, 1, 0]); }
   fix(bp);
   /* 地板 */
   const fp = grp('trim', '', d); quad(fp, [-.62, .475, ZC, 0, -1, 0], [.62, .475, ZC, 0, -1, 0], [.62, .475, ZE - .02, 0, -1, 0], [-.62, .475, ZE - .02, 0, -1, 0]);
 };
 function fix(g) { /* 上面保桿的第一點寫法修正：確保每個點 6 個值 */ g.V = g.V.map(v => v.length >= 6 ? v : [...v, 0, 1, 0].slice(0, 6)); }
-for (const [d, ds, dz] of [[0, .032, .065], [2, .06, .15]]) { const cap = build(d, ds, dz); details(d, cap); }
+for (const [d, ds, dz] of [[0, .042, .085], [2, .07, .18]]) { const cap = build(d, ds, dz); details(d, cap); grille(d); }
 for (const g of G.values()) orient(g);
 const list = [...G.values()].filter(g => g.T.length);
 write(OUT, { by: 'Jeep Cherokee XJ：前半段改自 aram.firozy25 的 Jeep Comanche（CC BY 4.0，https://sketchfab.com/3d-models/169f1f09ceaf49ccac27760fc1a96c28），後半段程式做' }, list);

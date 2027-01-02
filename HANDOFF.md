@@ -2,11 +2,13 @@
 
 接手先看這份，細節在 `NOTES.md`，檢查腳本在 `tools/t/README.md`。
 
-## 五門 Cherokee XJ 外形（分支 `claude/xj-5door`，從 main 6a7f330 開，還沒進遊戲）
-1/2 使用者要五門切諾基（照他傳的 Axial 遙控車照片的樣子）。這一步只做外形，給使用者看照片，像了才做內裝和細節。
-- `node tools/xj/make.mjs` 產生 `data/car/xj-1.bin`：拿 `comanche-2.bin`（原作 aram.firozy25，CC BY 4.0，已在 main.js 說明裡具名）在前門後縫 z=1.535 切開，前半段照用（拿掉葉子板 COMANCHE 字、B 柱改黑、前門把手複製到後門）；後半段用 Comanche 駕駛室 z=1.56 量到的斷面往後擠到車尾，窗、黑柱、門縫、切割輪眉、輪拱內襯、尾門玻璃、直立尾燈（包到轉角）、第三煞車燈、加油蓋、後保桿、地板都是程式做的。軸距 2.576、全長 4.25（含保桿）。
-- 沒有瀏覽器（這台雲端電腦不能下載 Playwright 的瀏覽器），照片是 `tools/xj/shot.mjs` 軟體算的，只看外形。照片在 `crawler-photos/xj/`。
-- 還沒做：`js/carmodel.js` 的 X.xj／pkg、`js/vehicles.js` 規格、內裝（後座、後車廂）、車頭換 1997–2001 款的水箱罩和大燈（現在是 Comanche 的舊款車頭）、遊戲裡看過。三角形：細 d0 約 6 萬，跟 Comanche 差不多。
+## 五門 Cherokee XJ（分支 `claude/xj-5door`，從 main 6a7f330 開，還沒上線）
+1/2 使用者要五門切諾基（照他傳的 Axial SCX10 III XJ 遙控車照片的樣子），看過外形照片後說繼續做。
+- 車身：`node tools/xj/make.mjs` 產生 `docs/data/car/xj-1.bin`。拿 `comanche-2.bin`（原作 aram.firozy25，CC BY 4.0，main.js 說明已具名）在前門後縫 z=1.535 切開，前半段照用（拿掉葉子板 COMANCHE 字、B 柱改黑、前門把手複製到後門、84–96 年水箱罩換成 97 年後七孔）；後半段用 Comanche 車頂斷面往後擠到車尾，窗、黑柱、門縫、切割輪眉、輪拱內襯、尾門玻璃（後面空著看得到車內）、立體直立尾燈（包到轉角）、第三煞車燈、加油蓋、圓弧斷面後保桿、地板、車內襯（窗戶的地方空著）都是程式做的。軸距 2.576、全長 4.25（含保桿）。
+- 遊戲裡：`vehicles.js` 加 `xj` 規格（4.0 直六 190 匹、五速手排、前後整體橋），`carmodel.js` 的 `X.xj` 和 `pkg('xj','xj-1')`：前面用 Comanche 的儀表和座椅，後座 `fine.rear`、後門 `doors[1]`；改裝選「只裝行李架」時畫 XJ 自己的車頂籠（`xjCage()`，`D.cage` 讓 `parts.js` 不再畫行李架）。`order.js`、`cabin.js`、`audio.js`、`engine.js`、`rimkit.js` 照 Comanche 補。`load.mjs` 30 台都能建。
+- 三角形（程式建出來的整台原廠車，兩級細緻度合計）：XJ 18.4 萬，最重的 Defender 18.5 萬、Comanche 17.4 萬。
+- 照片：這台雲端電腦不能下載 Playwright 的瀏覽器，所以用 `tools/xj/gshot.mjs`：遊戲的程式在 node 裡把整台車（車身、底盤、輪胎、內裝、改裝）建出來，再用 `tools/xj/raster.mjs` 軟體算圖，形狀是遊戲真的，光影不是。照片 `crawler-photos/xj/v2_*`。
+- 還沒做、要真瀏覽器看：遊戲畫面裡的樣子、夜燈、車頂籠和其他車頂貨物一起放、撞車變形（`dmg.mjs`）、碰撞、每格成本（`cost.mjs`）、`docs/` 以外的上線步驟（這台車的車身檔已經放在 `docs/data/car/`，上線前照「上線時照做」檢查）。
 
 ## RC 1:10 場地試玩＋21 個地點新畫質（2027-01-01 晚上線，內容同 claude/rc-scale edf44bd）
 **退回方法**：上一版是 main `5156f66`。在 main 上 `git revert` 這次的上線那一筆再推上去就好，不要改寫歷史。存檔和 `data/` 舊檔都沒動，退回不會壞存檔；只是選在軍艦岩的人會回到泰崗溪。

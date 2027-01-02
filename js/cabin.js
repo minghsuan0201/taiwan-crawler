@@ -1,6 +1,6 @@
 /* 車內：會動的儀表、中控螢幕、照得到車後的後照鏡。只有自己開的那台有，坐進駕駛座才更新 */
 import * as THREE from 'three'; import { Kit, PI } from './carkit.js'; import { F } from './carmodel.js';
-const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, D = 180 / PI, FN = '"Barlow Semi Condensed","Noto Sans TC",sans-serif', RED = '#ff4a3a', GRN = '#46e07a', OLD = ['patrol', 'd90', 'h1', 'delica', 's3', 'tj', 'pajero', 'niva', 'uaz469', 'uaz452', 'gaz69', 'bronco70', 'bj40', 'wpickup', 'comanche', 'k5', 'ramch', 'pinz', 'rrover', 'haflinger'];
+const cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, D = 180 / PI, FN = '"Barlow Semi Condensed","Noto Sans TC",sans-serif', RED = '#ff4a3a', GRN = '#46e07a', OLD = ['patrol', 'd90', 'h1', 'delica', 's3', 'tj', 'pajero', 'niva', 'uaz469', 'uaz452', 'gaz69', 'bronco70', 'bj40', 'wpickup', 'comanche', 'xj', 'k5', 'ramch', 'pinz', 'rrover', 'haflinger'];
 const TAN = 1.19, ASP = 3.2; /* 鏡子往後看的範圍：左右各 50 度 */
 /** 圓角平面；uv 0–1 */
 function plate(w, h, r, u0 = 0, u1 = 1, v0 = 0, v1 = 1) { const s = new THREE.Shape(), a = w / 2, b = h / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); const g = new THREE.ShapeGeometry(s, 5), p = g.attributes.position, t = g.attributes.uv; for (let i = 0; i < p.count; i++) t.setXY(i, u0 + (u1 - u0) * (p.getX(i) / w + .5), v0 + (v1 - v0) * (p.getY(i) / h + .5)); return g; }

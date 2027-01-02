@@ -18,3 +18,5 @@ let marks; const raw = {};
 export async function source(id, root = './data/snd/') {
   const k = SRC[id]; if (!k) return null; return raw[k] ||= (async () => { try { marks ||= fetch(root + 'marks.json').then(r => r.json()); const [M, b] = await Promise.all([marks, fetch(root + k + '.wav').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })]); const v = new DataView(b), d = new Float32Array((b.byteLength - 44) >> 1); for (let i = 0; i < d.length; i++) d[i] = v.getInt16(44 + i * 2, true) / 32768; return { x: d, m: M[k], sr: v.getUint32(24, true) }; } catch { marks = null; delete raw[k]; return null; } })();
 }
+
+SRC.xj = 'six';

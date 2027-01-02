@@ -68,3 +68,5 @@ export class Audio {
     if (V.gear !== this.lg) { if (this.lg != null) this.hit(.25, 'click'); this.lg = V.gear; }
   }
 }
+
+ENG.xj = ENG.comanche; /* 同一具 4.0 直六 */

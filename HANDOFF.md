@@ -8,7 +8,8 @@
 - 遊戲裡：`vehicles.js` 加 `xj` 規格（4.0 直六 190 匹、五速手排、前後整體橋），`carmodel.js` 的 `X.xj` 和 `pkg('xj','xj-1')`：前面用 Comanche 的儀表和座椅，後座 `fine.rear`、後門 `doors[1]`；改裝選「只裝行李架」時畫 XJ 自己的車頂籠（`xjCage()`，`D.cage` 讓 `parts.js` 不再畫行李架）。`order.js`、`cabin.js`、`audio.js`、`engine.js`、`rimkit.js` 照 Comanche 補。`load.mjs` 30 台都能建。
 - 1/2 第三輪：車身每個斷面轉折點都有格線（車頂邊、腰線不再鋸齒）、擋風玻璃飾條改黑、頭燈下方向燈改橘、車角橘燈拿掉、水箱罩直條深灰孔內全黑、後保桿改用 bumpR（裝絞盤保桿時不會一起消失）、車色 0x17352a。
 - 三角形（程式建出來的整台原廠車，兩級細緻度合計）：XJ 18.7 萬，最重的 Defender 18.5 萬、Comanche 17.4 萬。
-- 照片：這台雲端電腦不能下載 Playwright 的瀏覽器，所以用 `tools/xj/gshot.mjs`：遊戲的程式在 node 裡把整台車（車身、底盤、輪胎、內裝、改裝）建出來，再用 `tools/xj/raster.mjs` 軟體算圖，形狀是遊戲真的，光影不是。照片 `crawler-photos/xj/v2_*`。
+- 1/2 使用者同意裝 gl：照 crawler-tools/real-shots（gl@next 10.0.0-rc.4）拍遊戲真正的光影，照片 `crawler-photos/xj/v4_*`（白天、夜燈、駕駛座，旁邊是 Defender 110），主控台錯誤 0。窗邊格線對齊窗框、ZM 改 3.30。
+- 之前的照片：這台雲端電腦不能下載 Playwright 的瀏覽器，所以用 `tools/xj/gshot.mjs`：遊戲的程式在 node 裡把整台車（車身、底盤、輪胎、內裝、改裝）建出來，再用 `tools/xj/raster.mjs` 軟體算圖，形狀是遊戲真的，光影不是。照片 `crawler-photos/xj/v2_*`。
 - 還沒做、要真瀏覽器看：遊戲畫面裡的樣子、夜燈、車頂籠和其他車頂貨物一起放、撞車變形（`dmg.mjs`）、碰撞、每格成本（`cost.mjs`）、`docs/` 以外的上線步驟（這台車的車身檔已經放在 `docs/data/car/`，上線前照「上線時照做」檢查）。
 
 ## RC 1:10 場地試玩＋21 個地點新畫質（2027-01-01 晚上線，內容同 claude/rc-scale edf44bd）

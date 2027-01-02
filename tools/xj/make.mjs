@@ -17,7 +17,7 @@ const atS = s => { const p = at(s), a = at(s - .02), b = at(s + .02), n = nz([p[
 const sOfY = y => { let lo = 0, hi = arc[P0.findIndex(p => p[0] < .59)]; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; at(m)[1] < y ? lo = m : hi = m; } return (lo + hi) / 2; };
 const zend = y => ZE - Math.max(0, y - YL) * LEAN;
 /* 車身表面上一點：s 斷面位置、z、sx 左右、off 沿法線往外 */
-const ZM = 3.0, S = (s, z, sx, off = 0) => { const [x, y, nx, ny] = atS(s), ze = zend(y), z0 = ze - RC; if (z > ZM) z = ZM + (Math.min(z, ZE) - ZM) / (ZE - ZM) * (ze - ZM); let d = 0, c = 1, sn = 0; if (z > z0) { const u = Math.min(1, (z - z0) / RC); sn = u; c = Math.sqrt(1 - u * u); d = RC * (1 - c); z = z0 + RC * u; } const n = [nx * c * sx, ny * c, sn], len = Math.hypot(...n); return [x * sx - nx * d * sx + n[0] / len * off, y - ny * d + n[1] / len * off, z + n[2] / len * off, n[0] / len, n[1] / len, n[2] / len]; };
+const ZM = 3.30, S = (s, z, sx, off = 0) => { const [x, y, nx, ny] = atS(s), ze = zend(y), z0 = ze - RC; if (z > ZM) z = ZM + (Math.min(z, ZE) - ZM) / (ZE - ZM) * (ze - ZM); let d = 0, c = 1, sn = 0; if (z > z0) { const u = Math.min(1, (z - z0) / RC); sn = u; c = Math.sqrt(1 - u * u); d = RC * (1 - c); z = z0 + RC * u; } const n = [nx * c * sx, ny * c, sn], len = Math.hypot(...n); return [x * sx - nx * d * sx + n[0] / len * off, y - ny * d + n[1] / len * off, z + n[2] / len * off, n[0] / len, n[1] / len, n[2] / len]; };
 const SY = (z, y, sx, off) => S(sOfY(y), z, sx, off);
 /* 尾門平面上一點 */
 const hwE = y => { /* 尾端斷面在 y 高度的半寬 */ let best = 0; for (let s = 0; s <= SL; s += .004) { const p = S(s, 9, 1); if (Math.abs(p[1] - y) < .006) best = Math.max(best, p[0]); } return best; };
@@ -68,9 +68,9 @@ const inWin = (z, y) => WIN.some(([a, b]) => z > a && z < b) && y > WY[0] && y <
 const build = (d, ds, dz) => {
   const Ss = []; for (let i = 1; i < arc.length; i++) { const n = Math.max(1, Math.ceil((arc[i] - arc[i - 1]) / ds)); for (let k = 0; k < n; k++) Ss.push(lerp(arc[i - 1], arc[i], k / n)); } Ss.push(SL); /* 斷面每個轉折點都有一條格線，車頂邊和腰線才不會有鋸齒 */
   /* 窗框邊和腰線要有一條格線 */
-  for (const y of [.70, 1.025, WY[0] - .02, WY[1] + .02, YL]) Ss.push(sOfY(y)); Ss.sort((a, b) => a - b);
+  for (const y of [.70, 1.025, WY[0], WY[1], YL]) Ss.push(sOfY(y)); /* 窗的上下緣剛好是格線，車漆不會蓋到玻璃 */ Ss.sort((a, b) => a - b);
   const Zs = []; for (let z = ZC; z < ZE - .08; z += dz) Zs.push(z); for (let u = 0; u <= 1.0001; u += dz > .08 ? .25 : .1) Zs.push(ZE - .08 + u * .08); /* 車尾轉角要細 */
-  for (let z = ZA - RH - .09; z < ZA + RH + .09; z += dz / 2.5) Zs.push(z); for (const [a, b] of WIN) Zs.push(a - .02, b + .02); Zs.sort((a, b) => a - b);
+  for (let z = ZA - RH - .09; z < ZA + RH + .09; z += dz / 2.5) Zs.push(z); for (const [a, b] of WIN) Zs.push(a, b); Zs.sort((a, b) => a - b);
   const zs = [...new Set(Zs.map(z => +z.toFixed(4)))];
   for (const sx of [1, -1]) {
     const paint = grp('paint', '', d), trim = grp('trim', '', d), lin = grp('inter', 'lining', d);

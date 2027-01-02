@@ -9,6 +9,10 @@
 - 新工具 `Kit.stick(f, 'down'|'in', max)`：f 長出來的配件往下或往車身中間移到碰到既有的面（4 毫米到 max 之間才移）。用在脫困板、油桶（車斗的往下）、圓鍬、車頭娃娃、儀表台小鴨和盆栽（`K.late`，等車內做好才放）。天線、車邊帳、行李架的腳、旗桿、搖頭狗和招財貓改用 `surf` 量真的車身。
 - 燈：BJ40 沒有煞車燈材質（尾燈踩煞車變 2.6）、GAZ-69 沒有尾燈材質（夜裡煞車燈當尾燈 1），`carmodel.js` 的 noStop/noTail。
 - 第二輪（1/2 下午）：車門號碼量 9×9 點配一個平面貼在真的車門上（H1 門板的 X 壓紋會壓在號碼上）；後窗貼紙量真的後窗玻璃，沒有玻璃的地方貼車尾板（H1 以前整張藏在車身裡）；後照鏡吊飾改掛在 `cg.dash.mir` 的車內後照鏡正下方（D90 以前線穿過鏡面、得利卡藏在鏡子後面）；Comanche 後面沒有方向燈，`carkit.js` 的 stop 材質加 `uSt`（`lamp.st`，只有 Comanche 是 1），打方向燈時那一邊的煞車燈跟著閃（美規）。燈材質的 `customProgramCacheKey` 以前 head、stop 跟其他燈同一個，改成分開（不然著色器會被共用）。
+- 第三輪：貼紙和車門號碼自己找位置（`charm.js` 的 `spot()`）：在候選位置（前後上下挪，太擠再縮成 80%、65%）量 5×5 或 5×3 個點，點上最外面的東西要是車身漆或玻璃（車門另收 olive、cage，車尾另收 roof、tarp、olive），不能是把手、雨刷、備胎、牌照、燈，而且要平；第一個合格的就用，不合格選壓到最少、最平的。左邊車門先試右邊選的位置。
+  有移動的：門號 Patrol、Raptor（縮 80%）、得利卡、Pajero、Niva、UAZ-469、威利斯皮卡、H2、K5、Pinzgauer、Comanche（縮 80%）、Patriot、Haflinger；小貼紙 Bronco、Defender、Patrol、D90、H1、得利卡、TJ、Pajero、Niva、UAZ-469、BJ40、威利斯皮卡、K5、Pinzgauer、Comanche、Range Rover、Patriot；長條貼紙 Bronco、Defender、Patrol（縮 65%）、D90、H1、TJ、Pajero、Bronco 70、BJ40、Pinzgauer、Comanche、Patriot。
+  還壓到的：Pinzgauer 的長條貼紙碰到備胎上緣（所有位置都會碰到）；H1 車門整片是 X 壓紋，號碼蓋在壓紋下面。
+- 照片裡貼紙、車門號碼、車牌都是白色方塊：拍照工具（real.mjs、node3.mjs）的 2D 畫布是空的假物件，寫字、畫圖都不會留下，不是遊戲的問題（遊戲用瀏覽器真的畫布）。**上線前用真瀏覽器看一次貼紙和車門號碼有字、位置對**，順便看 Comanche 打方向燈時煞車燈會閃。
 - 駕駛小人：腳本量到離座椅 5～6 公分，但車內照片看是坐著的（量的是最近的點），沒改。
 - 沒改：amber 材質也用在脫困板，車頂小黃燈不能跟著頭燈亮。
 - 動到的共用檔：`js/carkit.js`（燈材質、`Kit.stick`）、`js/carmodel.js`（小燈位置給車損、旗桿、尾燈、`K.late`）、`js/charm.js`（`surf`、小燈、天線、車邊帳、脫困板、油桶、車頭娃娃、儀表台、吊飾、貼紙）、`js/parts.js`（行李架腳、圓鍬、儀表台小物）、`js/sky.js`（小燈照明一行）、`js/damage.js`（一行）。沒動 `js/fx.js`、`js/net.js`、`js/game.js`。

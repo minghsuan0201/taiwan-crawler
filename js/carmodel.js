@@ -310,8 +310,9 @@ const xjCage = K => { const r = .021, y = 1.715, zs = [1.00, 1.58, 2.45, 3.28];
   for (const z of zs) K.rod('gloss', [-.632, y, z], [.632, y, z], r); };
 /** XJ 後車廂：地毯地板、兩邊輪拱凸起和側板、左後直立的備胎、尾門門檻護板 */
 /** XJ 後座：60/40 分開的椅墊和椅背（有包邊和縫線），三個頭枕、鍍鉻頭枕桿，中間的安全帶扣，兩側安全帶 */
-const xjRear = K => { const y = .78, z = 2.22, r = .24, a = -PI / 2 + r, by = y + .09, bz = z + .24, up = (x, t) => [x, by + Math.cos(r) * t, bz + Math.sin(r) * t], parts = [[-.25, .735], [.372, .495]];
-  for (const [x, w] of parts) { pad(K, 'seat', w, .50, .16, [x, y + .02, z], [-.10, 0, 0], { n: 4, bol: .16, nv: 22 }); pad(K, 'seat', w, .58, .15, up(x, .29), [a, 0, 0], { n: 5, bol: .16, nv: 22, tp: .14 }); }
+const xjRear = K => { const y = .78, z = 2.22, r = .24, a = -PI / 2 + r, by = y + .09, bz = z + .24, up = (x, t) => [x, by + Math.cos(r) * t, bz + Math.sin(r) * t], parts = [[-.2525, .745], [.3745, .508]]; /* 兩片稍微疊一點，中間只剩正常的縫 */
+  for (const [x, w] of parts) { pad(K, 'seat', w, .50, .16, [x, y + .02, z], [-.10, 0, 0], { n: 4, bol: .09, nv: 40 }); pad(K, 'seat', w, .58, .15, up(x, .29), [a, 0, 0], { n: 5, bol: .09, nv: 40, tp: .14 }); } /* 包邊放緩、直向分段加密，縫線旁不再有鋸齒陰影 */
+  { const c = up(0, .29); K.box('trim', 1.25, .56, .02, 0, c[1] - Math.sin(r) * .085, c[2] + Math.cos(r) * .085, { rot: [r, 0, 0], r: .01 }); } /* 椅背後板，從縫看不到後車廂 */
   for (const x of [-.44, -.06, .40]) { pad(K, 'seat', .24, .15, .09, up(x, .665), [a, 0, 0], { n: 0, seam: 0, bol: 0, nv: 12 }); for (const d of [-1, 1]) { const p = up(x + d * .05, .55), q = up(x + d * .05, .62); K.rod('chrome', p, q, .006); } }
   K.box('trim', 1.24, .14, .42, 0, y - .12, z + .02, { r: .02 }); for (const x of [-.03, .14]) { K.box('liner', .035, .06, .03, x, y + .14, z + .20, { r: .008 }); K.box('steel', .022, .016, .008, x, y + .175, z + .19, { r: .003 }); }
   for (const s of [1, -1]) K.rod('liner', [s * .64, 1.42, 2.50], [s * .56, y + .16, z + .22], .012); };

@@ -43,9 +43,9 @@ export const surf = {
 export function ditch(K, B) {
   const D = B.D, z = D.cowl - .10, h = .085; let x = Math.min(D.hw - .17, B.plan(z) - .15); const y0 = B.hoodY(x, z), top = (x) => { const a = surf.up(K, x, z, y0 - .25, y0 + .08), b = surf.up(K, -x, z, y0 - .25, y0 + .08); return a === undefined ? b : b === undefined ? a : Math.max(a, b); };
   let s = top(x); for (let i = 0; s === undefined && i < 6; i++) { x -= .04; s = top(x); } /* 車身比通用車身窄：往內找到引擎蓋為止 */
-  if (s !== undefined) { const yy = s + h; K.box('gloss', h, h, .06, x, yy, z, { m: 1, r: .014 }); K.box('head', .064, .064, .008, x, yy, z - .032, { m: 1, r: .004 }); K.rod('steel', [x, s + .004, z + .02], [x, yy - .03, z + .02], .011, { m: 1 }); K.box('steel', .07, .008, .06, x, s + .003, z + .02, { m: 1, r: .003 }); return K.ditch = [x, yy, z]; }
+  if (s !== undefined) { const yy = s + h; K.box('gloss', h, h, .06, x, yy, z, { m: 1, r: .014 }); K.box('aux', .064, .064, .008, x, yy, z - .032, { m: 1, r: .004 }); K.rod('steel', [x, s + .004, z + .02], [x, yy - .03, z + .02], .011, { m: 1 }); K.box('steel', .07, .008, .06, x, s + .003, z + .02, { m: 1, r: .003 }); return K.ditch = [x, yy, z]; }
   /* 平頭車：找車頭板，燈用 L 形架子鎖在板子前面 */ x = Math.min(D.hw - .17, B.plan(z) - .15); const y = y0 - .07; let f = surf.front(K, x, y, z - 1.2, z + 1.2); for (let i = 0; f === undefined && i < 6; i++) { x -= .04; f = surf.front(K, x, y, z - 1.2, z + 1.2); } if (f === undefined) return null;
-  const zc = f - .075; K.box('steel', .07, .06, .008, x, y, f - .003, { m: 1, r: .003 }); K.rod('steel', [x, y, f - .004], [x, y, zc + .03], .011, { m: 1 }); K.box('gloss', h, h, .06, x, y, zc, { m: 1, r: .014 }); K.box('head', .064, .064, .008, x, y, zc - .032, { m: 1, r: .004 }); return K.ditch = [x, y, zc];
+  const zc = f - .075; K.box('steel', .07, .06, .008, x, y, f - .003, { m: 1, r: .003 }); K.rod('steel', [x, y, f - .004], [x, y, zc + .03], .011, { m: 1 }); K.box('gloss', h, h, .06, x, y, zc, { m: 1, r: .014 }); K.box('aux', .064, .064, .008, x, y, zc - .032, { m: 1, r: .004 }); return K.ditch = [x, y, zc];
 }
 /** 車外配件 */
 export function gear(K, B, m, RP) {

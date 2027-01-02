@@ -98,7 +98,7 @@ function stitch(lines) {
 }
 /** 建立查詢結構；每個執行緒各做一次 */
 function init(data) {
-  W = Object.assign({}, data); const S = [], lakes = []; W.rivers = []; W.bridges = [];
+  W = Object.assign({}, data); O.reed = O.cob = 0; const S = [], lakes = []; W.rivers = []; W.bridges = [];
   data.lines.forEach((l, li) => {
     if (l.kind === 11) { lakes.push(l); return; }
     if (l.kind === 8) { W.bridges.push(l); return; }
@@ -246,6 +246,8 @@ function real(x, z, lod) {
   O.tree = tree * (1 - bed) * (1 - road) * (1 - bad * .8) * (1 - rock * .75); O.rough = rock; O.crop = crop * (1 - bed); O.built = built; O.shrub = shrub * (1 - bed); O.grass = grass; O.bed = bed; O.bad = bad; O.sand = sand;
   return O;
 }
+/* ---------- 手工場地（js/rcplace.js 的 site）----------
+   20 公尺網格看不到的懸崖、溝、卵石灘在這裡補。真車比例 mag 是空的，RC 1:10 的是 10，同一個函式兩邊共用。 */
 /* ---------- RC 1:10 場地 ----------
    車子、輪胎、物理都照原尺寸不動，改把「周圍」放大 W.mag 倍：地形、樹、草都從這裡取樣，所以只要在這裡換算一次。
    遊戲座標 1 公尺＝真實 1/mag 公尺；下面 SITE 裡的函式用真實公尺寫，車子在裡面就是 40 公分長的小車。 */
@@ -271,9 +273,43 @@ const SITE = {
     const k = Math.max(1 - sst(1.0, 1.16, q + noise(x / 1.3, z / 1.3) * .10), sst(.01, .05, bo)), s = k * clamp(.10 + noise(x / 2.1, z / 2.1) * .5, 0, .30); for (let i = 0; i < 8; i++) w[i] *= 1 - k; w[1] += k - s; w[5] += s * .7; w[2] += s * .3; o.rough = o.rough * (1 - k) + k * (.03 + .16 * sst(.75, 1, q)) /* 山頂乾淨，碎石都在邊緣和坡腳 */; o.bed *= 1 - k; o.h = h;
   },
 };
-/** 完整取樣（遊戲座標）。一般地點 mag 是空的，跟 real() 一樣 */
+const wset = (k, a) => { for (let i = 0; i < 8; i++) w[i] = w[i] * (1 - k) + a[i] * k; };
+/** 水牛坑：林口台地邊的砂泥岩崩崖。位置照 OpenStreetMap 的懸崖線，形狀是手工做的（谷底沙地、溝紋崖面、南邊緩坡可以開上去） */
+SITE.shuiniu = (x, z, lod, o) => {
+  const E = x + W.cx - 282182, N = W.cy - z - 2779118; if (Math.abs(E - 120) > 420 || Math.abs(N) > 260) return; const h0 = o.h, sl = o.slope;
+  const n1 = noise(x / 31, z / 31), n2 = noise(x / 11.5 + 4, z / 11.5), det = lod < 2.5 ? noise(x / 4.1, z / 4.1 + 8) : 0;
+  /* 右邊大山坡：沿坡往下的雨溝 */
+  const rg = (1 - sst(.72, 1, Math.hypot((E - 300) / 250, (N + 40) / 150))) * sst(.22, .46, sl); let h = o.h;
+  if (rg > .01) { const s = sl + 1e-3, a = (-x * gzz + z * gxx) / s + n1 * 9, b = (x * gxx + z * gzz) / s; let q = (Math.abs(noise(a / 13, b / 95)) * 2.3 - .75) * 6.5; if (lod < 5) q += (Math.abs(noise(a / 5.1 + 9, b / 42)) * 2.1 - .7) * 2.3; if (lod < 1.2) q += (Math.abs(noise(a / 1.9, b / 16)) * 2 - .7) * .62; if (lod < .4) q += (Math.abs(noise(a / .7, b / 6)) * 2 - .7) * .16; h += q * rg; }
+  /* 左邊的崖塊：四方圓角，邊緣被溝切得一凹一凸 */
+  const c = .97, t = -.10, X = E * c + N * t, Z = N * c - E * t, dx = Math.abs(X) - 68, dz = Math.abs(Z) - 10, sd = Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(Math.max(dx, dz), 0) - 19, far = 1 - sst(10, 26, sd); let cl = 0, top = 0;
+  if (far > 0) { let s = -sd + n1 * 5 + (Math.abs(n2) * 2.4 - .75) * 5.5; if (lod < 2.5) s += (Math.abs(det) * 2.2 - .7) * 1.5; const n3 = noise(x / 23 + 11, z / 23), south = sst(2, -14, Z + n1 * 6) * sst(-40, 10, X), wd = 8.5 + 5 * n3 + 22 * south, fl = Math.min(h, 11.6 + N * -.012 + E * .006 + n1 * .5), T = 17 + n1 * 2.5, u = clamp(s / wd, 0, 1); cl = far * sst(-5, 0, s) * (1 - sst(wd, wd + 7, s)); top = sst(wd, wd + 6, s) * far;
+    const ben = clamp(.50 + .30 * n3 + .12 * n2, .2, .8), uu = u + .16 * Math.sin((u - ben) * 6.28) * u * (1 - u) * 4; /* 中間緩一點，像崩過的平台 */ let y = fl + T * (lerp(uu, u, south) * .86 + .14 * sst(wd, wd + 20, s)) + (lod < 2 ? (noise(x / 2.3, z / 2.3) * .5 + (lod < .7 ? noise(x / .95, h / 1.3) * .22 : 0)) * 4 * u * (1 - u) : 0) + 2.6 * Math.exp(Math.min(0, s) / 3.4) * (1 - u); const m = 1 - sst(4, 24, sd); h = lerp(h, y, m);
+    if (lod < 1.6 && south < .9) { const q = 1.1 + .3 * n3, a = h + X * .03 + n2 * .4, f = a / q - Math.floor(a / q); h += q * (sst(.5 - Math.max(.2, lod * .4), .5 + Math.max(.2, lod * .4), f) - f) * .7 * cl * (1 - south); } }
+  /* 前後的沙地：車壓過的車痕與小坡 */
+  let flr = (1 - sst(.8, 1.05, Math.hypot((E - 20) / 190, (N - 14) / 92) + n1 * .18)) * (1 - sst(.16, .34, sl)) * (1 - top) * (1 - cl) * (1 - clamp(o.road, 0, 1)); if (flr > 0) { if (lod < 5) h += noise(x / 19 + 2, z / 19) * .8 * flr; if (lod < 2) h += noise(x / 6.3, z / 6.3) * .30 * flr; if (lod < .6) { h += noise(x / 1.7, z / 1.7) * .07 * flr; const a = Math.abs(Math.sin((N + noise(x / 27, 5) * 22) / 3.4)); h -= .10 * sst(.93, 1, a) * flr; } if (lod < .15) h += (noise(x / .5, z / .5) * .03 + noise(x / .17, z / .17) * .009) * flr; }
+  /* 從南邊斜切上平台的土路：93 公尺升 16 公尺 */
+  let rp = 0; { const ax = E + 75, az = N + 44, L = 93.1, ux = .913, uz = .408, t = ax * ux + az * uz, s = Math.abs(ax * uz - az * ux + Math.sin(t / 17) * 1.2), y = 12 + 16 * clamp(t / L, 0, 1) + (lod < 1.5 ? noise(x / 3.1, z / 3.1) * .10 : 0) + (lod < .4 ? noise(x / .8, z / .8) * .03 : 0) + (lod < .1 ? noise(x / .22, z / .22) * .012 : 0); rp = (1 - sst(2.1, 2.5 + Math.abs(h - y) * .8, s)) * sst(-14, -2, t) * (1 - sst(L - 1, L + 12, t)); h = lerp(h, y, rp); cl *= 1 - rp; top *= 1 - rp; }
+  flr = Math.max(flr, rp); const cr = Math.max(cl, rg * (1 - far) * (1 - rp)), bare = clamp(Math.max(cr, flr), 0, 1); if (lod < .15 && cr > 0) h += (noise(x / .42, z / .42) * .035 + noise(x / .15, z / .15) * .012) * cr;
+  const keep = (1 - bare) * (1 - top); o.tree *= keep; o.built *= keep; o.crop *= keep; o.shrub *= keep; o.h = h; if (bare + top < .01) return;
+  const v = clamp(.5 + n2 * .8 + det * .3, 0, 1), st = clamp(.5 + Math.sin(h * 2.1 + n2 * 2) * .5, 0, 1); wset(cr, [.16 * st, .10 + .16 * (1 - st), .30 + .30 * st, 0, 0, 0, .44 - .30 * st, 0]); /* 沙子的貼圖有波紋，貼在崖面會像木紋，所以不用 */ wset(flr * (1 - cr), [.14 + .10 * v, 0, .50 + .10 * v, .04, 0, .12 - .06 * v, .20 - .14 * v, 0]); wset(top, [0, 0, .30, .52, 0, .18, 0, 0]);
+  o.reed = Math.max(top * .16, flr * sst(.30, .55, n1 + n2 * .4) * .30) * (1 - cr); o.bad = Math.max(o.bad, bare * .9); o.sand = Math.max(flr, cr) * .8; o.bed *= 1 - bare; o.rough = cr * .10; o.slope = Math.max(o.slope, cr * .8);
+};
+/** 大甲溪花樑鋼橋：橋從 (224214.4, 2685935) 往北 381.3 公尺到九號隧道口。p 沿橋、q 往東；河床改成卵石灘，兩端做出鐵路路基與隧道口的山壁 */
+const BR = { E: 224214.4, N: 2685935, L: 381.3, a: -47.4 / 381.35, b: 378.4 / 381.35, y: 240.5 };
+SITE.dajia = (x, z, lod, o) => {
+  const e = x + W.cx - BR.E, n = W.cy - z - BR.N, p = e * BR.a + n * BR.b, q = e * BR.b - n * BR.a, aq = Math.abs(q); if (aq > 460 || p < -170 || p > 470) return; let h = o.h; const n1 = noise(x / 33 + 2, z / 33), n2 = noise(x / 12, z / 12 + 6);
+  const m = (1 - sst(300, 440, aq)) * sst(20, 44, p + n1 * 7) * (1 - sst(326, 346, p + n1 * 8 - q * .02)); o.cob = 0;
+  if (m > .001) { const dry = m * sst(.02, .5, o.wl > -999 ? h - o.wl : 1); let d = 0; if (lod < 9) d += (ridge(x / 52, z / 30) - .5) * 1.0; if (lod < 4) d += n2 * .38; if (lod < 1.2) d += noise(x / 4.6, z / 4.6) * .15; if (lod < .6) d += noise(x / 1.9, z / 1.9) * .085; if (lod < .3) d += noise(x / .9, z / .9) * .05; if (lod < .08) d += noise(x / .33, z / .33) * .022 + noise(x / .12, z / .12) * .009; const rd = clamp(o.road, 0, 1); h += d * dry * (1 - rd * .75); if (o.wl > -999 && dry > .3) h = Math.max(h, o.wl + .12);
+    const isl = sst(.16, .42, n1 * .8 + n2 * .35) * sst(60, 110, p), sd = sst(.20, .45, noise(x / 17 + 9, z / 17)) * (1 - isl), k = m * (1 - sst(.3, 1.2, o.wl - h)); wset(k, [.80 - .38 * sd - .30 * isl, 0, .10 + .08 * isl, .24 * isl, 0, .10 + .30 * sd - .02 * isl, 0, 0]);
+    o.tree *= 1 - m; o.built *= 1 - m; o.crop *= 1 - m; o.shrub *= 1 - m; o.sand = 0; o.grass *= 1 - m; o.bed = Math.max(o.bed, m * (1 - isl * .6)); o.cob = m; o.reed = k * isl * .5 * (1 - rd); }
+  /* 兩端路基：跟橋面一樣高 */
+  const mat = [.55, 0, .30, .10, 0, .05, 0, 0]; if (p < 2.2) { const k = (1 - sst(3.4, 4.2 + Math.abs(h - BR.y) * 1.5, aq)) * sst(-150, -60, p) * (1 - sst(.3, 1.8, p)); if (k > 0) { h = lerp(h, BR.y, k); const c = 1 - sst(2.5, 4, aq); wset(k * c, mat); } } if (p > 300 && p < 412) { const k = (1 - sst(3.2, 4.4, aq)) * sst(BR.L - 2.4, BR.L - .6, p) * (1 - sst(BR.L + 15, BR.L + 15.6, p)); if (k > 0) { h = lerp(h, BR.y, k); wset(k, mat); } const r = sst(BR.L - 26, BR.L - 6, p) * (1 - sst(60, 90, aq)) * sst(.5, .9, o.slope); wset(r * .6 * (1 - k), [0, .7, .3, 0, 0, 0, 0, 0]); }
+  if (aq < 16 && p > -150 && p < BR.L + 22) { const k = sst(7, 12, aq); o.tree *= k; o.shrub *= k; o.reed = (o.reed || 0) * k; o.built *= k; } o.h = h;
+};
+/** 完整取樣（遊戲座標）。一般地點 mag、site 都是空的，跟 real() 一樣 */
 function sample(x, z, lod) {
-  const k = W.mag; if (!k) return real(x, z, lod); const o = real(x / k, z / k, lod / k); SITE[W.site]?.(x / k, z / k, lod / k, o); o.h *= k; if (o.wl > -999) o.wl *= k; o.depth = o.wl > -999 ? o.wl - o.h : -1; o.rd *= k; o.coast *= k; return o; }
+  if (!W.mag) { const o = real(x, z, lod); if (W.site) { o.reed = o.cob = 0; SITE[W.site]?.(x, z, lod, o); o.depth = o.wl > -999 ? o.wl - o.h : -1; } return o; } const k = W.mag; O.reed = O.cob = 0; const o = real(x / k, z / k, lod / k); SITE[W.site]?.(x / k, z / k, lod / k, o); o.h *= k; if (o.wl > -999) o.wl *= k; o.depth = o.wl > -999 ? o.wl - o.h : -1; o.rd *= k; o.coast *= k; return o; }
 const height = (x, z) => sample(x, z, .25).h;
 
 G.TC = { TS, TN, OX, OY, NX, NY, HALF, N20, clamp, sst, lerp, noise, ridge, hash, rng, unpng, undem, decodeTile, decodeVec, assemble, init, base, wide, sample, height, inside, ROADW, get W() { return W; }, set W(v) { W = v; } };

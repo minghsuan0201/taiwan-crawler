@@ -46,7 +46,7 @@ export class Fx {
   }
   /** 原地燒胎的黑胎痕：在輪子底下補一段前後約 30 公分的黑，前後各斷開，不跟一般胎痕連在一起 */
   patch(t, c, B, tw, a, g) { const l = Math.hypot(B[0], B[2]) || 1, fx = B[0] / l, fz = B[2] / l, hx = -fz * tw * .5, hz = fx * tw * .5, o = this._o ||= new Float64Array(4), U = [];
-    for (const s of [-.15, .15]) { const j = t.i = (t.i + 1) % TR; U.push(j); t.d += .15; for (const e of [0, 1]) { const x = c[0] + fx * s + hx * (e ? 1 : -1), z = c[2] + fz * s + hz * (e ? 1 : -1), k = (j * 2 + e) * 3; g.h(x, z, o); t.p[k] = x; t.p[k + 1] = o[0] + .013; t.p[k + 2] = z; t.a[k] = e ? 1 : -1; t.a[k + 1] = t.d; t.a[k + 2] = a; } }
+    for (const [s, m] of [[-.24, 0], [-.08, 1], [.08, 1], [.24, 0]]) { const j = t.i = (t.i + 1) % TR; U.push(j); t.d += .08; for (const e of [0, 1]) { const x = c[0] + fx * s + hx * (e ? 1 : -1), z = c[2] + fz * s + hz * (e ? 1 : -1), k = (j * 2 + e) * 3; g.h(x, z, o); t.p[k] = x; t.p[k + 1] = o[0] + .013; t.p[k + 2] = z; t.a[k] = e ? 1 : -1; t.a[k + 1] = t.d; t.a[k + 2] = a * m; } } /* 兩頭淡掉，不會像一塊方磚 */
     const n = (t.i + 1) % TR; U.push(n); for (let q = 0; q < 6; q++) t.p[n * 6 + q] = t.p[t.i * 6 + q]; t.a[n * 6 + 2] = t.a[n * 6 + 5] = 0; t.gap = true;
     const G = t.m.geometry.attributes; for (const X of [G.position, G.ta]) { for (const j of U) X.addUpdateRange(j * 6, 6); X.needsUpdate = true; } }
   /** 排氣煙：重踩油門才冒，柴油黑、汽油很淡，遙控車（電動）沒有；從 CarModel.exh 的管口往管口方向噴 */

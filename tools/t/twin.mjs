@@ -12,7 +12,7 @@ const load = async R => { const J = f => import(pathToFileURL(`${R}/js/${f}.js`)
 /* 以下：房主 A 開 Wrangler TJ，朋友 B 在自己的畫面上看 A。逐項把「A 自己看到的車」和「B 看到的 A」比一遍 */
 const RR = NEW, JJ = f => import(pathToFileURL(`${RR}/js/${f}.js`).href), { CarModel } = await JJ('carmodel'), { build, CARS } = await JJ('vehicles'), { norm, FULL } = await JJ('mods'), { Damage } = await JJ('damage'), { rest } = await JJ('shell');
 const VN = await load(RR), A = VN.mk('A', 'tj'), B = VN.mk('B', 'niva'), run = async ms => { for (let t = 0; t < ms; t += 30) { for (const q of [A, B]) q.n.tick(.03); await nap(3); } await nap(90); }, till = async f => { for (let i = 0; i < 15 && !f(); i++) await run(60); return f(); };
-await A.n.host({ spot: 3, weather: 'sun', hour: 12, month: 5, go: true }); await B.n.join(A.n.code); await run(900); const pb = () => [...B.n.peers.values()][0];
+if (process.env.PEERD) { B.G.peerDetail = process.env.PEERD; B.G.q = 'high'; } /* PEERD=full：朋友的車用跟自己一樣細 */ await A.n.host({ spot: 3, weather: 'sun', hour: 12, month: 5, go: true }); await B.n.join(A.n.code); await run(900); const pb = () => [...B.n.peers.values()][0];
 ok('連上了，朋友看得到房主', pb()?.name === 'A' && !!pb()?.cg);
 /* 指紋：每個材質的顏色、發光、透明度，加上泥巴四塊的分布、濕度、泥色、髒度 */
 const hex = c => c?.getHexString?.() ?? '', fp = cg => { const o = {}; for (const [k, m] of Object.entries(cg.M)) { if (!m || typeof m !== 'object' || !('type' in m)) continue; o[k] = [hex(m.color), hex(m.emissive), +(m.emissiveIntensity ?? 0).toFixed(3), +(m.opacity ?? 1).toFixed(2), !!m.visible]; } const U = cg.M.uniforms; if (U) o.泥巴 = [...U.spb.value.toArray(), ...U.spw.value.toArray(), U.wet.value, ...U.mud.value.toArray()].map(v => +v.toFixed(2)); o.髒度 = +(+cg.dirt).toFixed(2); return o; };
@@ -48,5 +48,5 @@ ok('刮痕一樣多', (pb().c?.s.size || 0) === dn.sc.size, `自己 ${dn.sc.size
 const C2 = VN.mk('C', 'bronco'); await C2.n.join(A.n.code); for (let i = 0; i < 40 && ![...C2.n.peers.values()].find(p => p.name === 'A')?.c; i++) { for (const q of [A, B, C2]) q.n.tick(.03); await nap(8); } for (let t = 0; t < 900; t += 30) { for (const q of [A, B, C2]) q.n.tick(.03); await nap(3); } const pc = [...C2.n.peers.values()].find(p => p.name === 'A');
 ok('晚進來的朋友也看到一樣的泥巴、撞傷', pc?.c && JSON.stringify(pc.c.m) === JSON.stringify(pb().c.m) && pc.c.h.length === pb().c.h.length, `${JSON.stringify(pc?.c?.m)} vs ${JSON.stringify(pb().c.m)}`);
 const lite = (() => { let a = 0, b = 0; own.root.traverse(o => { if (o.isMesh) a += o.geometry.index ? o.geometry.index.count / 3 : (o.geometry.attributes.position?.count || 0) / 3; }); pb().cg.root.traverse(o => { if (o.isMesh) b += o.geometry.index ? o.geometry.index.count / 3 : (o.geometry.attributes.position?.count || 0) / 3; }); return [a | 0, b | 0]; })();
-console.log(`資訊 三角形：自己的車 ${lite[0]}、朋友看到的同一台 ${lite[1]}（朋友的車用省一點的細節）`);
+console.log(`資訊 三角形：自己的車 ${lite[0]}、朋友看到的同一台 ${lite[1]}`);
 console.log(bad ? `壞了 ${bad} 項` : '全部一樣'); process.exit(bad ? 1 : 0);
